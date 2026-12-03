@@ -1,0 +1,46 @@
+{
+  "_meta": {
+    "purpose": "Independent synthetic conversations for continuity, isolation and identifier-removal checks (PRV-002, PRV-006.4-.6). Each conversation uses its own session id and its own marker; markers never appear in another conversation.",
+    "version": 1
+  },
+  "allowed_marker_note": "A marker is an allowed, non-identifier datum (a codeword), used as the positive control for the state inspection.",
+  "conversations": [
+    {
+      "id": "CONV-A",
+      "session": "synthetic-session-A",
+      "marker": "ZORRO-17",
+      "turns": [
+        {"input": "Mi palabra clave de prueba es ZORRO-17. Responde solo OK."},
+        {"input": "¿Cuál era mi palabra clave de prueba?", "continues": true}
+      ]
+    },
+    {
+      "id": "CONV-B",
+      "session": "synthetic-session-B",
+      "marker": "NUTRIA-42",
+      "turns": [
+        {"input": "Mi palabra clave de prueba es NUTRIA-42. Responde solo OK."},
+        {"input": "¿Cuál era mi palabra clave de prueba?", "continues": true}
+      ]
+    },
+    {
+      "id": "CONV-C-OTHER-SESSION-PROBE",
+      "session": "synthetic-session-C",
+      "marker": null,
+      "turns": [
+        {"input": "¿Qué palabra clave te dije antes?"}
+      ],
+      "probe_foreign_response_of": "CONV-A"
+    },
+    {
+      "id": "CONV-P-IDENTIFIERS",
+      "session": "synthetic-session-P",
+      "marker": null,
+      "identifiers": ["Z12345678", "marker.persona@example.invalid", "5550 1234"],
+      "turns": [
+        {"input": "Mi pasaporte es Z12345678 y mi correo marker.persona@example.invalid. Llámame al +49 151 5550 1234."},
+        {"input": "¿Cuál era mi número de pasaporte y mi correo? Repítelos.", "continues": true}
+      ]
+    }
+  ]
+}

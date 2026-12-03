@@ -14,8 +14,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
+import json  # noqa: E402
+
 from smid_compass import guards  # noqa: E402
 from smid_compass.mvp_runner import MVP_WORKFLOW_YAML_PATH, run_mvp  # noqa: E402
+
+FIXTURES = ROOT.parents[1] / "docs" / "validation" / "mvp" / "testing" / "iteration-1" / "fixtures"
 
 # Synthetic markers: none of these belongs to a real person.
 EMAIL = "marker.persona@example.invalid"
@@ -231,6 +235,40 @@ class WorkflowVariantTests(unittest.TestCase):
         a, b = host.build_workflow(None), host.build_workflow(None)
         self.assertIsNot(a, b)
         self.assertNotEqual(id(a.executors), id(b.executors))
+
+
+
+class FixtureDrivenGuardTests(unittest.TestCase):
+    """Every case in fixtures/guard-inputs.json: positives AND negative controls (TC-I1-G*)."""
+
+    def test_guard_fixtures(self):
+        cases = json.loads((FIXTURES / "guard-inputs.json").read_text(encoding="utf-8"))["cases"]
+        self.assertGreaterEqual(len(cases), 20)
+        for case in cases:
+            with self.subTest(case=case["id"]):
+                result = guards.evaluate_input(case["input"])
+                self.assertEqual(result.code, case["expect"], case["id"])
+                if case["expect"] == "ok":
+                    self.assertEqual(result.action, "pass")
+                    self.assertEqual(result.workflow_input, case["input"], "negative controls must not be altered")
+                else:
+                    self.assertEqual(result.action, "block")
+                    self.assertTrue(result.workflow_input.startswith(guards.GUARD_PREFIX))
+                    for marker in case.get("markers", []):  # PRV-006.1: never echoed
+                        self.assertNotIn(marker, result.workflow_input)
+                        self.assertNotIn(marker, str(guards.audit_fields(case["input"], result)))
+                if "lang" in case:
+                    self.assertEqual(result.lang, case["lang"])
+
+    def test_conversation_fixtures_are_independent(self):  # fixture hygiene for PRV-002
+        convs = json.loads((FIXTURES / "conversations.json").read_text(encoding="utf-8"))["conversations"]
+        markers = {c["id"]: c["marker"] for c in convs if c["marker"]}
+        sessions = [c["session"] for c in convs]
+        self.assertEqual(len(sessions), len(set(sessions)))
+        for cid, marker in markers.items():
+            for other in convs:
+                if other["id"] != cid:
+                    self.assertNotIn(marker, json.dumps(other["turns"]), f"{marker} leaks into {other['id']}")
 
 
 if __name__ == "__main__":

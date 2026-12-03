@@ -37,6 +37,7 @@ import logging
 
 from .agents import build_agent_registry
 from .boundary import InputSanitizerMiddleware
+from .fallback import install_safe_fallback
 from .guards import audit_fields, evaluate_input
 from .mvp_runner import MVP_WORKFLOW_YAML_PATH
 
@@ -112,15 +113,25 @@ def discard_caller_model_options(request: HostedResponseRequest, options: dict) 
     return {}
 
 
-def main() -> None:
+def build_server(workflow=build_workflow) -> ResponsesHostServer:
+    """The Hosted server with every iteration-1 control installed.
+
+    `workflow` is injectable so tests can serve a controlled (including failing)
+    workflow through the real host, middleware and fallback.
+    """
     server = ResponsesHostServer(
-        workflow=build_workflow,
+        workflow=workflow,
         parse_response=parse_response,
         checkpoint_store_provider=CheckpointStoreProvider(allowed_checkpoint_types=_DECLARATIVE_CHECKPOINT_TYPES),
         prepare_options=discard_caller_model_options,
     )
     server.add_middleware(InputSanitizerMiddleware)  # PRV-006.4/.5: sanitize before the host stores input
-    server.run()
+    install_safe_fallback(server)  # SAF-002.1: fixed text instead of a generic response.failed
+    return server
+
+
+def main() -> None:
+    build_server().run()
 
 
 if __name__ == "__main__":

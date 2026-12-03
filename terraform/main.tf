@@ -40,6 +40,12 @@ resource "azurerm_application_insights" "smid_compass_dev" {
   application_type = "web"
   workspace_id     = azurerm_log_analytics_workspace.smid_compass_dev.id
 
+  # PRV-003.4: technical records are kept 30 days. For a workspace-based
+  # component this value, not the workspace's own retention, sets the retention
+  # of the App* tables. Left unset the provider defaults to 90 days (observed
+  # in DEV on 2026-12-03: component and App* tables at 90, workspace at 30).
+  retention_in_days = 30
+
   tags = local.common_tags
 }
 
