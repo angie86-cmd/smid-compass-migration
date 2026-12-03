@@ -65,7 +65,7 @@ Each ID identifies a verifiable obligation. *Shall* indicates an obligation, *ma
 | PRV-003.5 | El sistema debe restringir el acceso a la telemetría al personal técnico autorizado de SMID. | The system shall restrict telemetry access to authorized SMID technical staff. |
 | PRV-003.6 | Las evidencias de prueba no deben incluir mensajes completos. | Test evidence shall not include full messages. |
 | PRV-003.7 | Las evidencias de prueba no deben incluir identificadores personales. | Test evidence shall not include personal identifiers. |
-| PRV-004 | El sistema debe mostrar en el acceso al piloto un aviso que explique el uso de datos. | The system shall display a notice at the pilot entry point explaining data use. |
+| PRV-004 | El sistema debe mostrar en el chat un aviso que explique cómo utiliza los datos. | The system shall display a notice in the chat explaining how it uses data. |
 | PRV-004.1 | El aviso debe indicar cómo contactar a SMID por consultas de privacidad. | The notice shall explain how to contact SMID about privacy. |
 | PRV-004.2 | El sistema debe permitir enviar comentarios sin proporcionar datos personales. | The system shall allow users to submit feedback without providing personal data. |
 | PRV-005 | El sistema debe informar que es un asistente para aclarar dudas. | The system shall explain that it is an informational assistant. |
@@ -128,9 +128,10 @@ Las comprobaciones de carga en PROD usan solicitudes sintéticas en una ventana 
 
 | ID | Referencia / Reference | Español | English |
 | --- | --- | --- | --- |
-| GDPR-003 | Art. 12–13 | El sistema debe presentar el aviso de privacidad aplicable antes de recoger datos personales en el piloto. | The system shall present the applicable privacy notice before collecting personal data in the pilot. |
-| GDPR-008 | Art. 32 | El sistema debe cifrar en tránsito los datos personales que transmite. | The system shall encrypt personal data it transmits in transit. |
-| GDPR-009 | Art. 32 | El sistema debe cifrar en reposo los datos personales que conserva. | The system shall encrypt personal data it retains at rest. |
+| GDPR-003 | Art. 12–13 | El sistema debe mostrar el aviso de privacidad antes de aceptar datos personales. | The system shall display the privacy notice before accepting personal data. |
+| GDPR-008 | Art. 32 | El sistema debe usar HTTPS para proteger los datos personales que se transmiten entre el navegador y el servicio de chat. | The system shall use HTTPS to protect personal data transmitted between the browser and the chat service. |
+| GDPR-008.1 | Art. 32 | El sistema debe proteger mediante TLS los datos personales que se transmiten entre el servicio de chat y los servicios que este utiliza. | The system shall use TLS to protect personal data transmitted between the chat service and the services it calls. |
+| GDPR-009 | Art. 32 | Si el sistema conserva datos personales, debe cifrarlos mientras están almacenados. | If the system retains personal data, it shall encrypt them while stored. |
 
 ### EU AI Act / Reglamento de IA de la UE
 
