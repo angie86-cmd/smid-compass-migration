@@ -25,8 +25,13 @@ from agent_framework_foundry_hosting import (
     WorkflowTurn,
 )
 
+import logging
+
 from .agents import build_agent_registry
-from .run_workflow import WORKFLOW_YAML_PATH
+from .guards import audit_fields, evaluate_input
+from .mvp_runner import MVP_WORKFLOW_YAML_PATH
+
+audit_log = logging.getLogger("smid_compass.audit")
 
 # The hosting library checkpoints workflow state between supersteps (for
 # resumability/background execution) by pickling it, and — reasonably, for
@@ -56,7 +61,7 @@ def build_workflow(request: HostedResponseRequest):
     """
     agents = build_agent_registry()
     factory = WorkflowFactory(agents=agents)
-    return factory.create_workflow_from_yaml_path(WORKFLOW_YAML_PATH)
+    return factory.create_workflow_from_yaml_path(MVP_WORKFLOW_YAML_PATH)
 
 
 async def parse_response(request: HostedResponseRequest) -> WorkflowTurn:
@@ -67,7 +72,13 @@ async def parse_response(request: HostedResponseRequest) -> WorkflowTurn:
     calling it without `await` silently returns a coroutine object instead of
     a string, which the workflow's typed-input validation then rejects.
     """
-    return WorkflowTurn(input=await request.get_input_text())
+    raw = await request.get_input_text()
+    # Boundary guard (FUN-003, SAF-001, PRV-001): identifiers are redacted and
+    # blocked messages are answered by the workflow's guard_gate without any
+    # agent seeing them. Telemetry gets metadata only (PRV-003).
+    guard = evaluate_input(raw)
+    audit_log.info("request %s", audit_fields(raw, guard))
+    return WorkflowTurn(input=guard.workflow_input)
 
 
 def discard_caller_model_options(request: HostedResponseRequest, options: dict) -> dict:

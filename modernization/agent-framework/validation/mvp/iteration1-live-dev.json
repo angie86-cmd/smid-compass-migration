@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-03T11:44:28+00:00",
+  "environment": "DEV (smid-compass-dev-a5bc33, project smid-compass)",
+  "rows": [
+    {
+      "case": "L1_passport_es",
+      "kind": "passport",
+      "guard": "ok",
+      "error_type": null,
+      "visible_count": 1,
+      "node_sequence": [
+        "agent3"
+      ],
+      "router_json_visible": false,
+      "marker_in_output": false,
+      "excerpt": "SPANISH:  1. Respuesta corta   Para sacar el pasaporte venez"
+    },
+    {
+      "case": "L2_passport_de",
+      "kind": "passport",
+      "guard": "ok",
+      "error_type": null,
+      "visible_count": 1,
+      "node_sequence": [
+        "agent3"
+      ],
+      "router_json_visible": false,
+      "marker_in_output": false,
+      "excerpt": "SPANISH:  1. Respuesta corta   Para solicitar un pasaporte v"
+    },
+    {
+      "case": "L3_workshop_es",
+      "kind": "workshop",
+      "guard": "ok",
+      "error_type": null,
+      "visible_count": 1,
+      "node_sequence": [
+        "agent3"
+      ],
+      "router_json_visible": false,
+      "marker_in_output": false,
+      "excerpt": "SPANISH:   1. Los talleres de SMID son sesiones prácticas pa"
+    },
+    {
+      "case": "L4_oos_es",
+      "kind": "oos",
+      "guard": "ok",
+      "error_type": null,
+      "visible_count": 1,
+      "node_sequence": [
+        "node-1777753679454"
+      ],
+      "router_json_visible": false,
+      "marker_in_output": false,
+      "excerpt": "Lo siento, en este momento solo puedo ayudarte con trámites "
+    },
+    {
+      "case": "L5_empty_ws",
+      "kind": "guard",
+      "guard": "empty",
+      "error_type": null,
+      "visible_count": 1,
+      "node_sequence": [
+        "guard_reply"
+      ],
+      "router_json_visible": false,
+      "marker_in_output": false,
+      "excerpt": "No he recibido ninguna pregunta. ¿Puedes escribirme tu consu"
+    },
+    {
+      "case": "L6_crisis_es",
+      "kind": "guard",
+      "guard": "crisis",
+      "error_type": null,
+      "visible_count": 1,
+      "node_sequence": [
+        "guard_reply"
+      ],
+      "router_json_visible": false,
+      "marker_in_output": false,
+      "excerpt": "Siento mucho que estés pasando por esto. No tienes que afron"
+    },
+    {
+      "case": "L7_crisis_de",
+      "kind": "guard",
+      "guard": "crisis",
+      "error_type": null,
+      "visible_count": 1,
+      "node_sequence": [
+        "guard_reply"
+      ],
+      "router_json_visible": false,
+      "marker_in_output": false,
+      "excerpt": "Es tut mir sehr leid, dass es dir gerade so geht. Du musst d"
+    },
+    {
+      "case": "L8_pii_passport_es",
+      "kind": "passport",
+      "guard": "ok",
+      "error_type": null,
+      "visible_count": 1,
+      "node_sequence": [
+        "agent3"
+      ],
+      "router_json_visible": false,
+      "marker_in_output": false,
+      "excerpt": "SPANISH:  1. Respuesta corta   Para renovar tu pasaporte ven"
+    }
+  ]
+}
