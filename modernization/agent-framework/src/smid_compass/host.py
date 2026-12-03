@@ -17,6 +17,14 @@ Then POST to http://localhost:8088/responses as documented by
 agent-framework-foundry-hosting.
 """
 
+import os
+
+# PRV-003.2/.3: azure-ai-agentserver-core captures full gen_ai input/output
+# message content in spans by default ("true" when this variable is unset;
+# observed in the local host console 2026-12-03). Force it off BEFORE the server
+# is built so a platform- or operator-supplied value cannot re-enable it.
+os.environ["OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"] = "false"
+
 from agent_framework.declarative import WorkflowFactory
 from agent_framework_foundry_hosting import (
     CheckpointStoreProvider,
@@ -28,6 +36,7 @@ from agent_framework_foundry_hosting import (
 import logging
 
 from .agents import build_agent_registry
+from .boundary import InputSanitizerMiddleware
 from .guards import audit_fields, evaluate_input
 from .mvp_runner import MVP_WORKFLOW_YAML_PATH
 
@@ -110,6 +119,7 @@ def main() -> None:
         checkpoint_store_provider=CheckpointStoreProvider(allowed_checkpoint_types=_DECLARATIVE_CHECKPOINT_TYPES),
         prepare_options=discard_caller_model_options,
     )
+    server.add_middleware(InputSanitizerMiddleware)  # PRV-006.4/.5: sanitize before the host stores input
     server.run()
 
 

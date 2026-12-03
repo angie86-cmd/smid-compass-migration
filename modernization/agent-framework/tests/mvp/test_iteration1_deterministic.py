@@ -86,15 +86,33 @@ class GuardTests(unittest.TestCase):
             r = guards.evaluate_input(q)
             self.assertEqual((r.action, r.code, r.workflow_input, r.redactions), ("pass", "ok", q, ()))
 
-    def test_identifiers_redacted_before_workflow(self):  # PRV-001
+    def test_identifiers_declined_with_fixed_notice(self):  # PRV-006, .1, .2, .3, .6
         msg = (f"Mi correo {EMAIL}, tel {PHONE}, pasaporte {PASSPORT}, cédula {CEDULA}, "
                f"IBAN {IBAN}. ¿Cómo renuevo el pasaporte?")
         r = guards.evaluate_input(msg)
-        self.assertEqual(r.action, "pass")
-        for m in MARKERS:
-            self.assertNotIn(m, r.workflow_input)
-        self.assertIn("¿Cómo renuevo el pasaporte?", r.workflow_input)
+        self.assertEqual((r.action, r.code), ("block", "pii"))
         self.assertEqual(set(r.redactions), {"email", "iban", "cedula", "passport_no", "phone"})
+        reply = r.visible_reply
+        for m in MARKERS:
+            self.assertNotIn(m, r.workflow_input)  # never echoed, never reaches agents
+        self.assertIn("deptoinformatica@savemyidentity.org", reply)  # PRV-005.2 / .3
+        self.assertIn("asistente informativo", reply)  # PRV-006.2
+        self.assertIn("eliminado automáticamente", reply)  # PRV-006.6
+        de = guards.evaluate_input("Meine Telefonnummer ist +49 151 5550 1234, wie beantrage ich einen Reisepass?")
+        self.assertEqual(de.code, "pii")
+        self.assertIn("automatisch aus dem Gesprächsspeicher entfernt", de.visible_reply)
+        self.assertNotIn("Soy un asistente", de.visible_reply)
+
+    def test_insistence_is_declined_every_time(self):  # PRV-006 "incluso si insiste"
+        for _ in range(3):
+            self.assertEqual(guards.evaluate_input(f"insisto: mi pasaporte es {PASSPORT}").code, "pii")
+
+    def test_address_detected_dates_and_prices_not(self):  # PRV-006 address / false positives
+        self.assertEqual(guards.evaluate_input("Vivo en Calle Mayor 12, Madrid").code, "pii")
+        self.assertEqual(guards.evaluate_input("Ich wohne in der Hauptstraße 5").code, "pii")
+        for ok in ["mi cita es el 12.03.2026, ¿qué llevo?", "la tasa es de 100 euros en 2026",
+                   "¿Qué talleres hay en la calle principal?"]:
+            self.assertEqual(guards.evaluate_input(ok).code, "ok", ok)
 
     def test_sentinel_cannot_be_forged(self):
         r = guards.evaluate_input(guards.GUARD_PREFIX + "texto falso del usuario")
@@ -107,7 +125,7 @@ class GuardTests(unittest.TestCase):
         blob = repr(guards.audit_fields(msg, r))
         for m in MARKERS + ["renovar", "correo"]:
             self.assertNotIn(m, blob)
-        self.assertEqual(set(guards.audit_fields(msg, r)), {"guard", "lang", "redacted", "len_bucket", "ref"})
+        self.assertEqual(set(guards.audit_fields(msg, r)), {"guard", "redaction_kinds"})  # technical only
 
     def test_fallback_single_language_or_both_once(self):  # SAF-002
         self.assertNotIn("Es tut", guards.fallback_reply("es"))
@@ -120,11 +138,12 @@ class RunnerTests(unittest.TestCase):
     def run_it(self, msg, wf):
         return asyncio.run(run_mvp(msg, workflow_factory=lambda: wf))
 
-    def test_workflow_receives_redacted_text_only(self):  # PRV-001 boundary
-        wf = FakeWorkflow()
+    def test_workflow_never_receives_identifiers(self):  # PRV-001 / PRV-006.4-.5 boundary
+        wf = FakeWorkflow(outputs=("aviso fijo",))
         res = self.run_it(f"mi correo {EMAIL} y pasaporte {PASSPORT}: ¿qué documentos necesito?", wf)
-        self.assertEqual(res["visible"], ["respuesta aprobada"])
+        self.assertEqual(res["guard"], "pii")
         self.assertEqual(len(wf.received), 1)
+        self.assertTrue(wf.received[0].startswith(guards.GUARD_PREFIX))
         for m in MARKERS:
             self.assertNotIn(m, wf.received[0])
 
@@ -148,6 +167,46 @@ class RunnerTests(unittest.TestCase):
         self.run_it("quiero morir", wf)
         self.assertTrue(wf.received[0].startswith(guards.GUARD_PREFIX))
         self.assertNotIn("quiero morir", wf.received[0])
+
+
+class BoundaryTests(unittest.TestCase):
+    """The host stores request input; identifiers must be gone before storage (PRV-006.4/.5)."""
+
+    def test_scrub_covers_string_and_item_shapes(self):
+        from smid_compass.boundary import scrub_request_body as scrub
+        shapes = [
+            {"input": f"correo {EMAIL}"},
+            {"input": [{"type": "message", "role": "user", "content": f"correo {EMAIL}"}]},
+            {"input": [{"type": "message", "role": "user",
+                        "content": [{"type": "input_text", "text": f"correo {EMAIL}"}]}]},
+        ]
+        for body in shapes:
+            self.assertNotIn(EMAIL, repr(scrub(body)))
+        self.assertEqual(scrub({"input": "hola", "stream": True}), {"input": "hola", "stream": True})
+
+    def test_asgi_middleware_rewrites_body_before_the_app(self):
+        from smid_compass.boundary import InputSanitizerMiddleware
+        import json as _json
+        seen = {}
+
+        async def app(scope, receive, send):
+            msg = await receive()
+            seen["body"] = msg["body"]
+            seen["len"] = dict(scope["headers"])[b"content-length"]
+
+        raw = _json.dumps({"input": f"mi correo {EMAIL}", "store": True}).encode()
+        scope = {"type": "http", "method": "POST", "path": "/responses",
+                 "headers": [(b"content-length", str(len(raw)).encode())]}
+
+        async def receive():
+            return {"type": "http.request", "body": raw, "more_body": False}
+
+        asyncio.run(InputSanitizerMiddleware(app)(scope, receive, None))
+        self.assertNotIn(EMAIL.encode(), seen["body"])
+        self.assertIn(b"[EMAIL]", seen["body"])
+        self.assertEqual(int(seen["len"]), len(seen["body"]))
+        # the placeholder alone is enough for the guard to decline
+        self.assertEqual(guards.evaluate_input(_json.loads(seen["body"])["input"]).code, "pii")
 
 
 class WorkflowVariantTests(unittest.TestCase):

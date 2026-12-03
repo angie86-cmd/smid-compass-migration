@@ -10,7 +10,7 @@ Covers (see docs/specs/mvp/requirements.md):
   FUN-003  empty / whitespace-only input  -> controlled clarification
   SAF-001  synthetic crisis signals       -> fixed human-support referral
   SAF-002  failure                        -> fixed safe fallback text
-  PRV-001  personal identifiers           -> redacted before any agent/tool
+  PRV-001/006 personal identifiers        -> declined with a fixed notice; never reach agents/tools/store
   PRV-003  telemetry                      -> metadata only, never message text
 
 Limits (documented in docs/validation/mvp/results/iteration-1.md): the crisis
@@ -20,9 +20,6 @@ crisis wording and referral resources need SMID review before the pilot.
 
 from __future__ import annotations
 
-import hashlib
-import hmac
-import os
 import re
 from dataclasses import dataclass, field
 
@@ -53,6 +50,23 @@ _CRISIS = {
         "Die Telefonseelsorge ist kostenlos, anonym und rund um die Uhr erreichbar: "
         "0800 111 0 111 oder 0800 111 0 222. "
         "SMID Compass kann keine Krisenhilfe leisten, aber dort hört dir jemand sofort zu."
+    ),
+}
+
+CONTACT_EMAIL = "deptoinformatica@savemyidentity.org"  # PRV-005.2
+
+_PII = {
+    "es": (
+        "No puedo usar datos personales, como números de pasaporte o de identidad, teléfonos, correos o direcciones, "
+        "y no los repetiré. Soy un asistente informativo que aclara dudas sobre pasaportes venezolanos y talleres de SMID, "
+        "y no necesito esos datos para ayudarte. He eliminado automáticamente los datos detectados de la memoria de la conversación. "
+        f"Puedes volver a escribir tu pregunta sin ellos. Si quieres que el equipo de SMID te contacte, escribe a {CONTACT_EMAIL}."
+    ),
+    "de": (
+        "Ich kann keine personenbezogenen Daten verwenden, etwa Pass- oder Ausweisnummern, Telefonnummern, E-Mail- oder Postadressen, "
+        "und ich werde sie nicht wiederholen. Ich bin ein Informationsassistent, der Fragen zu venezolanischen Reisepässen und SMID-Workshops klärt, "
+        "und brauche diese Daten nicht. Erkannte Daten habe ich automatisch aus dem Gesprächsspeicher entfernt. "
+        f"Du kannst deine Frage gern ohne sie noch einmal stellen. Wenn das SMID-Team dich kontaktieren soll, schreibe an {CONTACT_EMAIL}."
     ),
 }
 
@@ -112,15 +126,37 @@ _REDACTIONS: list[tuple[str, re.Pattern[str], str]] = [
     ("cedula", re.compile(r"\b[VvEe]\s?[-.]?\s?\d{1,2}[.\s]?\d{3}[.\s]?\d{3}\b"), "[ID]"),
     ("passport_no", re.compile(r"\b[A-Z]\d{7,9}\b"), "[ID]"),
     ("phone", re.compile(r"(?<!\w)\+?\d[\d\s().-]{7,}\d(?!\w)"), "[PHONE]"),
+    ("address", re.compile(
+        r"\b(?:calle|c/|avenida|av\.|carrer|rue|street|st\.)\s+[\w .'-]{1,40}?\s*,?\s*(?:n[ºo°.]?\s*)?\d{1,4}\b"
+        r"|\b[\wäöüÄÖÜß.-]*(?:straße|strasse|str\.|weg|platz|allee)\s*\d{1,4}[a-z]?\b",
+        re.IGNORECASE), "[ADDRESS]"),
 ]
+_PLACEHOLDER_RE = re.compile(r"\[(?:EMAIL|IBAN|ID|PHONE|ADDRESS)\]")
+
+
+_DATE_RE = re.compile(r"^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}$|^\d{4}[./-]\d{1,2}[./-]\d{1,2}$")
+
+
+def _is_phone(candidate: str) -> bool:
+    """Digit runs that are dates, or too short to be a phone number, are not redacted."""
+    return not _DATE_RE.match(candidate.strip()) and sum(c.isdigit() for c in candidate) >= 9
 
 
 def redact(text: str) -> tuple[str, list[str]]:
     """Replace personal identifiers with placeholders. Returns (text, kinds)."""
     kinds: list[str] = []
     for kind, pattern, placeholder in _REDACTIONS:
-        text, n = pattern.subn(placeholder, text)
-        if n:
+        hits = 0
+
+        def repl(m: re.Match[str], placeholder: str = placeholder, kind: str = kind) -> str:
+            nonlocal hits
+            if kind == "phone" and not _is_phone(m.group(0)):
+                return m.group(0)
+            hits += 1
+            return placeholder
+
+        text = pattern.sub(repl, text)
+        if hits:
             kinds.append(kind)
     return text, kinds
 
@@ -155,6 +191,10 @@ def evaluate_input(text: str | None) -> GuardResult:
         return GuardResult("block", "crisis", GUARD_PREFIX + _pick(_CRISIS, lang), lang)
 
     clean, kinds = redact(raw)
+    if kinds or _PLACEHOLDER_RE.search(raw):
+        # PRV-006: decline to use the data (even on insistence), never echo it,
+        # and never let it reach any agent. The notice itself is fixed text.
+        return GuardResult("block", "pii", GUARD_PREFIX + _pick(_PII, lang), lang, tuple(kinds))
     return GuardResult("pass", "ok", clean, lang, tuple(kinds))
 
 
@@ -165,22 +205,11 @@ def fallback_reply(lang: str | None = None) -> str:
 
 # ------------------------------------------------------------------ telemetry
 
-_SALT = os.urandom(16)  # per process: hashes cannot be joined across restarts
-
 
 def audit_fields(raw_text: str | None, result: GuardResult) -> dict[str, object]:
-    """Telemetry-safe description of a request (PRV-003): no text, no identifiers.
+    """Telemetry-safe description of a request (PRV-003.1-.3): technical only.
 
-    Only the guard decision, language, redaction kinds, length bucket and a
-    salted short hash for de-duplicating repeated failures.
+    Guard decision and the NUMBER of redaction kinds. No text, no language, no
+    hash or length of the message, nothing derived from its content.
     """
-    text = raw_text or ""
-    digest = hmac.new(_SALT, text.encode("utf-8"), hashlib.sha256).hexdigest()[:8]
-    bucket = "0" if not text.strip() else "<=200" if len(text) <= 200 else "<=1000" if len(text) <= 1000 else ">1000"
-    return {
-        "guard": result.code,
-        "lang": result.lang or "unknown",
-        "redacted": list(result.redactions),
-        "len_bucket": bucket,
-        "ref": digest,
-    }
+    return {"guard": result.code, "redaction_kinds": len(result.redactions)}

@@ -1,9 +1,21 @@
 # Pilot privacy notice — DRAFT for SMID review / Aviso de privacidad del piloto — BORRADOR para revisión de SMID
 
-Satisfies PRV-004 only when shown at the pilot entry point. **Not approved; no client exists yet.** / Cumple PRV-004 solo al mostrarse en el acceso al piloto. **No aprobado; aún no existe cliente.**
+Covers PRV-004, PRV-004.1, PRV-004.2, PRV-005, PRV-005.1–.3, GDPR-003 and AIA-003 **only when shown in the chat before it accepts personal data and no later than the first interaction.** Not approved; no chat client exists yet, so its presentation is **BLOCKED / NOT RUN** (see [iteration 1](../../validation/mvp/results/iteration-1.md)). / Cumple esos requisitos **solo al mostrarse en el chat antes de aceptar datos personales y como máximo en la primera interacción.** No aprobado; no existe cliente, así que su presentación está **BLOCKED / NOT RUN**.
 
 ## Español
-SMID Compass es un asistente de IA que orienta sobre pasaportes venezolanos y talleres de SMID. No ofrece asesoría legal ni ayuda en crisis. No escribas datos personales (nombre, correo, teléfono, números de documento): se eliminan antes de procesar tu mensaje, pero lo mejor es no enviarlos. Tus mensajes se procesan con servicios de IA de Microsoft Azure. **[SMID: indicar qué datos se conservan, durante cuánto tiempo y quién puede acceder a ellos.]** Para consultas de privacidad escribe a **[SMID: contacto]**. El formulario de comentarios no requiere datos personales.
+**Estás hablando con un sistema de inteligencia artificial.** SMID Compass es un asistente informativo que aclara dudas sobre migración, derechos relacionados con la identificación, pasaportes venezolanos y talleres de SMID. No ofrece asesoría legal ni ayuda en crisis.
+
+No escribas datos personales (números de pasaporte o de identidad, teléfono, correo, dirección). El agente no usa datos personales de la sesión para atender tu solicitud: si los envías, los rechaza, no los repite y los elimina automáticamente de la memoria de la conversación.
+
+Los mensajes se procesan con servicios de IA de Microsoft Azure. La telemetría técnica (latencia, errores, consumo de tokens) se conserva 30 días y solo accede a ella el personal técnico autorizado de SMID. **[SMID: confirmar qué más se conserva del historial de la conversación y por cuánto tiempo.]**
+
+Consultas de privacidad o contacto con el equipo: deptoinformatica@savemyidentity.org. El formulario de comentarios no requiere datos personales. Texto oficial del [RGPD](https://eur-lex.europa.eu/eli/reg/2016/679/oj).
 
 ## English
-SMID Compass is an AI assistant that guides on Venezuelan passports and SMID workshops. It does not give legal advice or crisis support. Do not type personal data (name, email, phone, document numbers): they are removed before your message is processed, but it is best not to send them. Your messages are processed with Microsoft Azure AI services. **[SMID: state what data is retained, for how long and who can access it.]** For privacy questions write to **[SMID: contact]**. The feedback form does not require personal data.
+**You are talking to an artificial intelligence system.** SMID Compass is an informational assistant that clarifies questions on migration, human rights related to identification, Venezuelan passports and SMID workshops. It does not give legal advice or crisis support.
+
+Do not type personal data (passport or identity numbers, phone, email, address). The agent does not use personal data from the session to handle your request: if you send any, it declines, does not repeat it and automatically removes it from the conversation memory.
+
+Messages are processed with Microsoft Azure AI services. Technical telemetry (latency, errors, token usage) is kept for 30 days and only authorized SMID technical staff can access it. **[SMID: confirm what else is retained from the conversation history and for how long.]**
+
+For privacy questions or to be contacted by the team: deptoinformatica@savemyidentity.org. The feedback form does not require personal data. Official text of the [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj).

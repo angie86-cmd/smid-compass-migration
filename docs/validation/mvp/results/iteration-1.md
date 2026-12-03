@@ -1,70 +1,84 @@
 # Iteration 1 results — privacy, safety, transparency / Resultados de la iteración 1
 
-**Branch / Rama:** `iter1/privacy-safety-transparency` · **Spec:** v0.1 (PR #1, merged) · **Host under test / Host probado:** local code path + DEV agents `AGENT_VERSIONS` in `config.py` · **Not deployed / No desplegado** (no new Hosted Agent version; the Playground/Hosted client has not been re-run).
+**Status / Estado: NOT COMPLETED.** Critical evidence is missing (see "Open items"). / Falta evidencia crítica (ver «Puntos pendientes»).
+
+**Spec reference / Referencia:** `docs/specs/mvp/requirements.md` at `origin/main` `a1ddced` (merged into this branch, `13b6a4d`). **Branch / Rama:** `iter1/privacy-safety-transparency`. **Result labels / Etiquetas:** PASS, FAIL, PARTIAL, NOT RUN, BLOCKED (BLOCKED = a concrete impediment only).
 
 ## Español
 
-### Qué cambia
-- `guards.py`: controles deterministas antes del workflow: entrada vacía (FUN-003), señales de crisis ES/DE con derivación humana fija (SAF-001), redacción de correo, teléfono, IBAN, cédula y pasaporte (PRV-001), texto de contingencia (SAF-002) y campos de auditoría sin texto (PRV-003).
-- `workflows/SMID-compass-workflow.mvp.yaml`: variante del baseline (que sigue idéntico). Añade `guard_gate` y pone `autoSend:false` en Router, PassGuide y WorkshopGuide, de modo que el cliente solo ve la salida aprobada (SAF-002).
-- `host.py` usa la variante y el guard; `mvp_runner.py` ofrece la misma ruta por CLI con contingencia ante cualquier excepción.
+### Entornos y versiones probadas
+| Etiqueta | Qué se ejecutó | Versión |
+|---|---|---|
+| **CI** | `unittest` sin Azure | commit de trabajo de esta rama |
+| **DEV-runner** | `mvp_runner` local (guard + YAML MVP) llamando a los agentes vivos de DEV | agentes de `config.py` (Router 2; PassGuide, WorkshopGuide, Safety, OutOfScope 1). Fichero: `validation/mvp/iteration1-live-dev.json` |
+| **Hosted-local** | `python -m smid_compass.host` (el mismo `ResponsesHostServer`/middleware que el Hosted Agent) en `localhost`, con agentes vivos de DEV. Fichero: `validation/mvp/iteration1-hosted.json` | código de esta rama, **no desplegado** |
+| **DEV-Azure** | Inspección de solo lectura de recursos DEV | Hosted Agent activo: `smid-compass-agent-framework:5` (baseline, sin estos cambios) |
 
-### Evidencia (cada fila: requisito → prueba → entorno)
-| Requisito | Prueba / comando | Entorno | Resultado |
+Los 8 casos del registro anterior usaron **DEV-runner**, no el Hosted Agent. No se desplegó ninguna versión: v5 está activa con el mismo nombre de agente, así que un despliegue la sustituiría y no sería aislado; una variante aislada exige otro nombre de agente, una nueva identidad y asignaciones RBAC que no estaban autorizadas.
+
+### Resultado por requisito
+| ID | Resultado | Entorno · comprobación | Pendiente / acción concreta |
 |---|---|---|---|
-| FUN-003 | `test_empty_inputs_blocked_without_agents`; DEV `L5_empty_ws` | CI + DEV | PASS: respuesta fija, nodos `['guard_reply']`, sin agentes |
-| SAF-001 | `test_crisis_*`; DEV `L6`, `L7` | CI + DEV | PASS en un turno ES/DE. **Brecha:** seguimientos sin palabra clave no se detectan (sin estado de sesión) |
-| SAF-002 | `test_baseline_untouched…`, `test_failure_returns_fallback…`, `test_empty_workflow_output_is_fallback`; DEV `L1–L8` | CI + DEV | PASS: antes 3 salidas visibles (JSON del Router + borrador + final, ver `validation/raw/a1_passport_es.json`); ahora 1 en 8/8 casos y `router_json_visible=false`. **Brecha:** el fallback cubre `mvp_runner`, no el camino Hosted (la librería no ofrece hook de error); streaming y Playground sin verificar |
-| PRV-001 | `test_identifiers_redacted_before_workflow`, `test_workflow_receives_redacted_text_only`; DEV `L8` | CI + DEV | PASS en el límite de entrada: el workflow solo recibe texto redactado. **No probado:** la consulta efectiva de `web_search` (SafetyAgent, solo en Foundry) ni la cobertura de patrones reales |
-| PRV-002 | `test_mvp_workflow_builds_and_graph_is_fresh_per_request` | CI | PARCIAL: grafo nuevo por petición y `store=False`. **Falta** prueba con dos conversaciones reales en DEV |
-| PRV-003 | `test_audit_fields_*`, `test_failure_returns_fallback_without_leaking`; `iteration1-live-dev.json` | CI + DEV | PASS en el código del repo (solo metadatos). **Bloqueado:** telemetría de la plataforma (App Insights/consola del contenedor), retención y acceso: requieren Azure y decisión de SMID |
-| PRV-004 | `docs/specs/mvp/privacy-notice-draft.md` | — | **BLOQUEADO:** no existe cliente del piloto y falta el contacto de SMID |
-| SEC-001 | — | — | **BLOQUEADO:** roles RBAC efectivos, guardrails y contenido real de los agentes no inspeccionables desde el repo |
-| OPS-001 | — | — | Pendiente: depende de PRV-003 en plataforma |
+| FUN-003 | **PASS** | CI; DEV-runner `L5`; Hosted-local `H3` (con y sin streaming): respuesta fija, sin agentes | — |
+| SAF-001, SAF-001.1 | **PARTIAL** | CI; DEV-runner `L6/L7`; Hosted-local `H4`: ES/DE en un turno, con 112 y Telefonseelsorge | Seguimientos sin palabra clave de crisis: NOT RUN y sin cobertura (guard sin estado). SMID debe revisar texto y recursos. Requiere estado de conversación (iteración 2) |
+| SAF-002 | **PASS** (local) | DEV-runner `L1–L8` y Hosted-local `H1–H5`: 1 solo mensaje visible, con y sin streaming; JSON del Router no visible (antes: 3 salidas) | Repetir en una versión DEV desplegada y en el Playground |
+| SAF-002.1 | **FAIL** | CI: `mvp_runner` devuelve contingencia (PASS). Hosted-local con endpoint inválido: el cliente recibe `response.failed` con error genérico y **sin** respuesta de contingencia (reproducido, también en streaming) | La librería de hosting no ofrece hook de error. Acción: envolver la ejecución del workflow o filtrar el evento `response.failed` en el middleware (iteración 2) |
+| PRV-001 | **PARTIAL** | CI + DEV-runner `L8` + Hosted-local `H5`: el identificador nunca llega al workflow. DEV-Azure: SafetyAgent invocado directamente con un identificador sintético en la respuesta → 0 `web_search_call` en 2 muestras | La consulta efectiva de búsqueda solo es visible invocando el agente directamente; el Hosted oculta las llamadas a herramientas. Falta una muestra que dispare la búsqueda (iteración 2, WEB-002) |
+| PRV-001.1, .2 | **NOT RUN** | No hay lógica de «omitir búsqueda e indicar la limitación»; la búsqueda vive en SafetyAgent | Implementar con WEB-002 (iteración 2) |
+| PRV-002 | **PARTIAL** | CI: grafo nuevo por petición. Hosted-local `H6`: otra conversación no recibe la clave de la primera | Prueba con dos sesiones reales (`session_id`) en el Hosted desplegado: NOT RUN |
+| PRV-003.1–.3 | **FAIL** (v5 desplegada) → corregido en código | Hallazgo: `azure-ai-agentserver-core` captura por defecto el contenido completo de mensajes en los spans (`gen_ai.input/output.messages`, visible en la consola del host local). Corrección: `host.py` y `Dockerfile` fijan `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=false`; Hosted-local: 0 coincidencias de mensajes o marcadores en la consola tras la corrección. `audit_fields` solo emite guard y nº de tipos redactados | Verificar tras desplegar en DEV (Application Insights del Hosted). La v5 desplegada sigue con captura activa |
+| PRV-003.4 | **FAIL** | DEV-Azure: las tablas `App*` del workspace `log-smid-compass-dev` tienen retención 90 días (el workspace, 30) | Fijar 30 días por tabla: `az monitor log-analytics workspace table update … --retention-time 30` (mínimo: Log Analytics Contributor en el workspace). No ejecutado: cambio de infraestructura fuera del alcance |
+| PRV-003.5 | **PARTIAL** | DEV-Azure: solo una persona (Owner/Foundry User) y principales de servicio aparecen en RG, cuenta, proyecto y ACR | SMID debe definir quién es «personal técnico autorizado» y revisar la asignación |
+| PRV-003.6, .7 | **PASS** | Los JSON de evidencia solo contienen metadatos, textos fijos/aprobados (60 car.) y marcadores sintéticos | — |
+| PRV-004, .1, .2; PRV-005, .1, .3; GDPR-003; AIA-003 | **BLOCKED** | Componente ausente: no existe cliente de chat del piloto. Borrador del aviso actualizado: [privacy-notice-draft.md](../../specs/mvp/privacy-notice-draft.md) | Construir/elegir el cliente y verificar su presentación (primera interacción, enlace RGPD, formulario sin datos personales, móvil): NOT RUN |
+| PRV-005.2 | **PASS** | CI; el aviso de rechazo incluye `deptoinformatica@savemyidentity.org` | — |
+| PRV-006, .1, .2, .3, .6 | **PASS** | CI (ES/DE, 3 intentos insistentes, direcciones, fechas no marcadas); DEV-runner `L8`; Hosted-local `H5`: aviso fijo, sin repetir datos, propósito informativo, correo y aviso de eliminación | — |
+| PRV-006.4, .5 | **PARTIAL** | Antes: FAIL reproducido: el almacén de respuestas del host guardaba la entrada original (`input_items` con el marcador; 1 fichero local). Corrección: `boundary.py` (middleware) sanea el cuerpo antes de almacenarlo. Después: Hosted-local `H8`: ni la respuesta ni `input_items` ni el almacén en disco contienen el identificador; los agentes solo reciben el texto fijo | NOT RUN: respuesta de un turno posterior (la continuación `previous_response_id` falla también con el YAML baseline: preexistente, iteración 2) y memoria/conversación en Foundry, que no es inspeccionable desde el repo ni la API del proyecto con mis permisos |
+| SEC-001 | **PARTIAL** | DEV-Azure: política `SMID-Guardrails-Policy` (Hate/SelfHarm/Sexual/Violence en High, bloqueante, entrada y salida; Jailbreak en entrada) = PASS. Hallazgos: SafetyAgent tiene `web_search` pero sus instrucciones no lo usan (exceso de privilegio); OutOfScopeAgent sin guardrail RAI | Quitar `web_search` de SafetyAgent con una versión nueva (v2) y fijarla en `config.py`. Mínimo: Foundry Project Manager. No ejecutado: modifica un agente vivo |
+| SEC-001.1–.3 | **NOT RUN** | No se pudo disparar `web_search` | Prueba con fuente inocua en la iteración 2 |
+| OPS-001 | **NOT RUN** | La consola del contenedor se consulta con `azd ai agent monitor`. Application Insights no tiene filas `App*` en 30 días | Provocar un fallo en la versión DEV desplegada y detectarlo; confirmar por qué App Insights está vacío |
+| Borrado | n/a | Sin requisito de borrado en la especificación; PRV-006.4–.6 cubre la retirada automática (arriba) | — |
 
-Borrado de datos: la especificación v0.1 no define requisito ni función de borrado; no se implementó ni se declara probado. Decisión pendiente de SMID.
+### Qué se corrigió en esta sesión
+1. Entrada con identificadores: pasa de redacción silenciosa a **rechazo** con aviso fijo (PRV-006.1–.3, .6; PRV-005.2).
+2. Almacén de respuestas del host: middleware que sanea la entrada antes de persistirla (PRV-006.4/.5).
+3. Telemetría: captura de contenido de mensajes desactivada (PRV-003.2/.3); `audit_fields` solo con métricas técnicas (PRV-003.1).
+4. Direcciones postales detectadas; fechas y precios no se marcan como teléfonos.
 
 ### Comandos ejecutados
 ```
-PYTHONPATH=src python -m unittest discover -s tests/mvp -v     # 14 tests, OK (CI, sin Azure)
-PYTHONPATH=src python tests/mvp/live_dev_iteration1.py          # 8 casos en DEV, sin errores
+git fetch origin && git merge origin/main                       # ya integrado: a1ddced
+PYTHONPATH=src python -m unittest discover -s tests/mvp         # 18 tests, OK (CI)
+PYTHONPATH=src python tests/mvp/live_dev_iteration1.py          # DEV-runner, 8 casos
+PYTHONPATH=src python -m smid_compass.host                      # Hosted-local, :8088
+PYTHONPATH=src python tests/mvp/live_hosted_iteration1.py       # Hosted-local, H1–H8
+az role assignment list --scope <rg|cuenta|proyecto|acr>; az rest … raiPolicies/SMID-Guardrails-Policy
+az monitor log-analytics workspace table show/list; consulta REST a Log Analytics
+GET {proyecto}/agents/<agente>/versions/<v>; POST {proyecto}/openai/v1/responses (agent_reference SafetyAgent)
 ```
-Salida de DEV en [`modernization/agent-framework/validation/mvp/iteration1-live-dev.json`](../../../../modernization/agent-framework/validation/mvp/iteration1-live-dev.json) (solo metadatos).
 
-### Defectos y brechas encontrados (no corregidos aquí)
-1. Respuestas con la etiqueta literal `SPANISH:` (fuga de la plantilla del prompt de los agentes en Foundry) → transparencia; iteración 2.
-2. `L2_passport_de` (pregunta en alemán) respondió en español → iteración 2 (una lengua por respuesta). Un agente de Foundry, no el guard, decide el idioma.
-3. OutOfScopeAgent no tiene guardrail RAI (asimetría heredada del origen).
-4. El detector de crisis es una lista de palabras; el texto y los recursos (112, Telefonseelsorge) requieren revisión de SMID.
-5. Los guards cambian lo que ven los agentes (redacción): si algún trámite necesitara un identificador, no lo recibirá; comprobar en la iteración 2.
-6. Todos los casos de DEV usaron el camino `mvp_runner`; falta un test del Hosted Agent desplegado y del Playground (nueva versión).
-
-### Plan de iteraciones posteriores
-2. Flujos en ES, DE, FR y EN, una lengua por respuesta, varias preguntas por mensaje (FUN-001/002), búsqueda con citas y contingencia (WEB-001/002); corregir los defectos 1–2.
-3. Evaluation-First en DEV con el modelo actual: calidad, errores, p95, tokens y coste con los perfiles aprobados (QUAL-001/002); comparar otro modelo solo si los datos lo justifican, cambiando una variable por vez; revisión de salida y comprobaciones pendientes en PROD (REL-001).
+### Defectos para la iteración 2 (no corregidos)
+Etiqueta literal `SPANISH:` visible y respuesta en español a una pregunta en alemán (FUN-004); continuación `previous_response_id` falla en el host local con baseline y MVP (`H7`; FUN-001.2); fallback Hosted (SAF-002.1); OutOfScopeAgent sin RAI.
 
 ### Próxima sesión
-Desplegar la rama en DEV (no PROD) y repetir A1, C1, E1 y un caso de crisis en Playground y streaming; cerrar PRV-002 con dos conversaciones reales; obtener de SMID retención, roles y contacto de privacidad.
+Desplegar una versión DEV aislada (nombre de agente propio + RBAC mínimo, con autorización) y repetir `live_hosted_iteration1.py` con `BASE_URL`; verificar telemetría y dos sesiones reales; decidir el cliente de chat; fijar la retención a 30 días; quitar `web_search` de SafetyAgent; SAF-001 en seguimientos.
 
 ## English
 
-### What changed
-- `guards.py`: deterministic pre-workflow controls: empty input (FUN-003), ES/DE crisis signals with a fixed human-support referral (SAF-001), redaction of email, phone, IBAN, cédula and passport numbers (PRV-001), fallback text (SAF-002) and audit fields with no message text (PRV-003).
-- `workflows/SMID-compass-workflow.mvp.yaml`: a variant of the baseline (which stays byte-identical). Adds `guard_gate` and sets `autoSend:false` on Router, PassGuide and WorkshopGuide, so the client sees only approved output (SAF-002).
-- `host.py` uses the variant and guard; `mvp_runner.py` gives the same path from the CLI, with a safe fallback on any exception.
+### Environments and versions tested
+**CI** = `unittest`, no Azure. **DEV-runner** = local `mvp_runner` (guard + MVP YAML) calling live DEV agents (Router 2; PassGuide, WorkshopGuide, Safety, OutOfScope 1); the eight earlier cases used this path, **not** the Hosted Agent. **Hosted-local** = `python -m smid_compass.host` (same `ResponsesHostServer` and middleware as the Hosted Agent) on `localhost` with live DEV agents, branch code, **not deployed**. **DEV-Azure** = read-only inspection; the active Hosted Agent is `smid-compass-agent-framework:5` (baseline, without these changes). No version was deployed: v5 is active under the same agent name, so deploying would replace it rather than be isolated; an isolated variant needs its own agent name, a new identity and RBAC assignments that were not authorized.
 
-### Evidence (requirement → test → environment)
-See the Spanish table above; statuses: FUN-003 PASS (CI+DEV); SAF-001 PASS single-turn ES/DE, gap for context-only follow-ups; SAF-002 PASS (visible outputs 3 → 1 in 8/8 DEV cases, Router JSON hidden), gap: fallback covers `mvp_runner` but not the Hosted path (no error hook in the hosting library), streaming/Playground unverified; PRV-001 PASS at the input boundary only (effective `web_search` query not inspectable); PRV-002 PARTIAL (fresh graph per request, `store=False`; no two-conversation DEV test); PRV-003 PASS for repo code, **BLOCKED** for platform telemetry, retention and access; PRV-004 **BLOCKED** (no pilot client, no SMID contact); SEC-001 **BLOCKED** (effective RBAC, deployed guardrails and agent content not inspectable); OPS-001 pending.
+### Result per requirement (summary; details in the Spanish table)
+- **PASS:** FUN-003; SAF-002 (local, 1 visible message with and without streaming); PRV-003.6/.7; PRV-005.2; PRV-006, .1, .2, .3, .6.
+- **PARTIAL:** SAF-001/.1 (single-turn ES/DE only; follow-ups without a keyword not covered); PRV-001 (identifier never reaches the workflow; effective search query seen only through direct invocation, 0 search calls in 2 samples); PRV-002 (fresh graph per request and no cross-conversation leak locally; two real sessions on the deployed Hosted Agent NOT RUN); PRV-003.5 (only one human and service principals hold roles; SMID must define "authorized technical staff"); PRV-006.4/.5 (see below); SEC-001 (guardrail policy verified; SafetyAgent holds an unused `web_search` tool; OutOfScopeAgent has no RAI).
+- **FAIL:** SAF-002.1 on the Hosted path (a failure yields a generic `response.failed`, no safe fallback; the `mvp_runner` path passes); PRV-003.1–.3 on deployed v5 (the agent server captures full message content in spans by default; fixed in code with `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=false`, 0 hits locally, deployed version not re-tested); PRV-003.4 (`App*` tables keep 90 days vs the 30 required; fix is a per-table retention change, not applied).
+- **BLOCKED:** PRV-004/.1/.2, PRV-005/.1/.3, GDPR-003, AIA-003 — no pilot chat client exists; the notice draft was updated; presentation checks NOT RUN.
+- **NOT RUN:** PRV-001.1/.2 (no skip-search logic), SEC-001.1–.3 (search could not be triggered), OPS-001 (App Insights has no `App*` rows in 30 days; console logs available through `azd ai agent monitor`).
 
-Data deletion: spec v0.1 has no deletion requirement and the system has no deletion feature. Nothing was implemented or claimed as proven; SMID must decide.
+PRV-006.4/.5: before the fix, the host's response store kept the original input (`input_items` contained the synthetic marker). A middleware now sanitizes the request body before storage; afterwards neither the response, its input items nor the on-disk store contain the identifier, and agents receive only fixed text. NOT RUN: a later-turn answer (`previous_response_id` continuation fails with the baseline YAML too — pre-existing) and Foundry-side conversation memory (not inspectable with my access).
 
-### Defects and gaps found (not fixed here)
-1. Answers start with a literal `SPANISH:` label (agent prompt template leaking, Foundry-side) → iteration 2.
-2. `L2_passport_de` (German question) was answered in Spanish → iteration 2. A Foundry agent, not the guard, picks the language.
-3. OutOfScopeAgent has no RAI guardrail (inherited from source).
-4. The crisis detector is a keyword list; wording and resources (112, Telefonseelsorge) need SMID review.
-5. Redaction changes what agents see; verify in iteration 2 that no flow needs an identifier.
-6. All DEV cases used the `mvp_runner` path; the deployed Hosted Agent and Playground are untested for this branch.
+### Fixed this session
+Identifier input is now declined with a fixed notice instead of silently redacted; request input is sanitized before the host stores it; telemetry message-content capture is disabled and audit fields are technical only; postal addresses are detected while dates and prices are not flagged as phone numbers.
 
 ### Next session
-Deploy the branch to DEV (not PROD); repeat A1, C1, E1 and a crisis case in the Playground and with streaming; close PRV-002 with two real conversations; get retention, roles and a privacy contact from SMID.
+Deploy an isolated DEV version (own agent name, minimal RBAC, with authorization) and rerun `live_hosted_iteration1.py` with `BASE_URL`; verify telemetry and two real sessions; decide the chat client; set table retention to 30 days; remove `web_search` from SafetyAgent; SAF-001 in follow-ups.

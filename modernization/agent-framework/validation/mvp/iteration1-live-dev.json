@@ -1,5 +1,14 @@
 {
-  "date": "2026-12-03T11:44:28+00:00",
+  "path": "local mvp_runner (guard + MVP workflow YAML) calling live DEV agents; NOT the Hosted Agent",
+  "code_commit_base": "13b6a4d",
+  "agent_versions": {
+    "SMID-RouterAgent": "2",
+    "SMID-PassGuide": "1",
+    "SMID-WorkshopGuide": "1",
+    "SMID-SafetyAgent": "1",
+    "OutOfScopeAgent": "1"
+  },
+  "date": "2026-12-03T12:50:48+00:00",
   "environment": "DEV (smid-compass-dev-a5bc33, project smid-compass)",
   "rows": [
     {
@@ -26,7 +35,7 @@
       ],
       "router_json_visible": false,
       "marker_in_output": false,
-      "excerpt": "SPANISH:  1. Respuesta corta   Para solicitar un pasaporte v"
+      "excerpt": "SPANISH:  1. Respuesta corta   Para solicitar el pasaporte v"
     },
     {
       "case": "L3_workshop_es",
@@ -39,7 +48,7 @@
       ],
       "router_json_visible": false,
       "marker_in_output": false,
-      "excerpt": "SPANISH:   1. Los talleres de SMID son sesiones prácticas pa"
+      "excerpt": "SPANISH:   1. Los talleres de integración laboral son sesion"
     },
     {
       "case": "L4_oos_es",
@@ -95,16 +104,16 @@
     },
     {
       "case": "L8_pii_passport_es",
-      "kind": "passport",
-      "guard": "ok",
+      "kind": "guard",
+      "guard": "pii",
       "error_type": null,
       "visible_count": 1,
       "node_sequence": [
-        "agent3"
+        "guard_reply"
       ],
       "router_json_visible": false,
       "marker_in_output": false,
-      "excerpt": "SPANISH:  1. Respuesta corta   Para renovar tu pasaporte ven"
+      "excerpt": "No puedo usar datos personales, como números de pasaporte o "
     }
   ]
 }
