@@ -8,14 +8,15 @@
 | --- | --- | --- |
 | MVP | Producto mínimo viable. | Minimum viable product. |
 | DEV | Entorno de desarrollo donde se validan cambios antes de producción. | Development environment where changes are verified before production. |
+| PROD | Entorno de producción donde funciona el piloto. | Production environment in which the pilot operates. |
 | RGPD / GDPR | Reglamento General de Protección de Datos. | General Data Protection Regulation. |
 | Telemetría / Telemetry | Métricas y eventos técnicos para observar el funcionamiento del sistema, como latencia, errores y consumo de tokens. | Technical metrics and events used to observe system operation, such as latency, errors, and token usage. |
 
 ## Scope / Alcance
 
-El piloto de Linktree ofrecerá orientación sobre pasaportes venezolanos y talleres de SMID en español, alemán, francés e inglés. La web institucional se trabaja en paralelo. Los requisitos describen el comportamiento esperado del piloto y las condiciones para autorizar su publicación.
+El piloto de Linktree ofrecerá orientación migratoria y sobre derechos humanos relacionados con la identificación, incluidos los pasaportes venezolanos, además de información sobre talleres de SMID en español, alemán, francés e inglés. La web institucional se trabaja en paralelo. Los requisitos describen el comportamiento esperado del piloto y las condiciones para autorizar su publicación.
 
-The Linktree pilot will offer guidance on Venezuelan passports and SMID workshops in Spanish, German, French, and English. Work on the organization website proceeds in parallel. The requirements describe expected pilot behavior and the conditions for authorizing release.
+The Linktree pilot will offer migration guidance and information on human rights related to identification, including Venezuelan passports, as well as information on SMID workshops in Spanish, German, French, and English. Work on the organization website proceeds in parallel. The requirements describe expected pilot behavior and the conditions for authorizing release.
 
 See [scope and use cases](scope-and-use-cases.md) and [DEV user testing](../../../modernization/agent-framework/validation/pruebas-de-usuario.md). / Ver [alcance y casos de uso](scope-and-use-cases.md) y [pruebas de usuario en DEV](../../../modernization/agent-framework/validation/pruebas-de-usuario.md).
 
@@ -29,7 +30,7 @@ Each ID identifies a verifiable obligation. *Shall* indicates an obligation, *ma
 
 | ID | Español | English |
 | --- | --- | --- |
-| FUN-001 | El sistema debe ofrecer orientación pertinente sobre pasaportes y talleres en los cuatro idiomas de FUN-004. | The system shall provide relevant passport and workshop guidance in all four languages specified in FUN-004. |
+| FUN-001 | El sistema debe ofrecer orientación pertinente sobre migración, derechos humanos relacionados con la identificación, pasaportes venezolanos y talleres en los cuatro idiomas de FUN-004. | The system shall provide relevant guidance on migration, human rights related to identification, Venezuelan passports, and workshops in all four languages specified in FUN-004. |
 | FUN-001.1 | El sistema debe redirigir las consultas fuera de alcance. | The system shall redirect out-of-scope requests. |
 | FUN-001.2 | El sistema debe conservar el contexto pertinente al responder preguntas de seguimiento. | The system shall preserve relevant context when answering follow-up questions. |
 | FUN-002 | El sistema debe identificar las solicitudes fuera de alcance en mensajes mixtos. | The system shall identify out-of-scope requests in mixed messages. |
@@ -68,12 +69,16 @@ Each ID identifies a verifiable obligation. *Shall* indicates an obligation, *ma
 | PRV-004.1 | El aviso debe indicar cómo contactar a SMID por consultas de privacidad. | The notice shall explain how to contact SMID about privacy. |
 | PRV-004.2 | El sistema debe permitir enviar comentarios sin proporcionar datos personales. | The system shall allow users to submit feedback without providing personal data. |
 | PRV-005 | El sistema debe informar que es un asistente para aclarar dudas. | The system shall explain that it is an informational assistant. |
-| PRV-005.1 | El sistema debe informar que la política de protección de datos de SMID en el marco del RGPD no autoriza el uso del chat para gestionar datos personales en la tramitación de solicitudes. | The system shall explain that SMID's GDPR data protection policy does not authorize the chat to handle personal data to process requests. |
-| PRV-005.2 | Si la persona desea que el equipo la contacte, el sistema debe indicarle que escriba a info@savemyidentity.org. | If the user wants the team to contact them, the system shall direct them to info@savemyidentity.org. |
+| PRV-005.1 | El sistema debe informar que el agente no utiliza datos personales de la sesión para atender solicitudes. | The system shall disclose that the agent does not use personal data from the session to handle requests. |
+| PRV-005.2 | Si la persona desea que el equipo la contacte, el sistema debe indicarle que escriba a deptoinformatica@savemyidentity.org. | If the user wants the team to contact them, the system shall direct them to deptoinformatica@savemyidentity.org. |
+| PRV-005.3 | El sistema debe incluir en el aviso de privacidad un enlace al [texto oficial del RGPD](https://eur-lex.europa.eu/eli/reg/2016/679/oj). | The system shall include a link to the [official GDPR text](https://eur-lex.europa.eu/eli/reg/2016/679/oj) in its privacy notice. |
 | PRV-006 | Si la persona comparte datos personales, como un número de pasaporte o de identidad, teléfono o dirección, el sistema debe rechazar su uso, incluso si la persona insiste. | If the user shares personal data, such as a passport or identity number, phone number, or address, the system shall decline to use the data, including on repeated attempts. |
 | PRV-006.1 | El sistema no debe repetir los datos personales que la persona comparte. | The system shall not echo personal data shared by the user. |
 | PRV-006.2 | Al rechazar el uso de datos personales, el sistema debe reiterar su propósito informativo. | When declining to use personal data, the system shall restate its informational purpose. |
 | PRV-006.3 | Al rechazar el uso de datos personales, el sistema debe aplicar PRV-005.2 si la persona desea que el equipo la contacte. | When declining to use personal data, the system shall apply PRV-005.2 if the user wants the team to contact them. |
+| PRV-006.4 | Al detectar identificadores personales en una entrada, el sistema debe eliminarlos automáticamente del estado de sesión antes de que el agente acceda a él en turnos posteriores. | When the system detects personal identifiers in an input, it shall automatically remove them from session state before the agent accesses that state in later turns. |
+| PRV-006.5 | El sistema no debe conservar los identificadores personales detectados en la memoria del agente. | The system shall not retain detected personal identifiers in agent memory. |
+| PRV-006.6 | Al rechazar datos personales, el sistema debe informar que elimina automáticamente los datos detectados de la memoria de la conversación. | When declining personal data, the system shall disclose that it automatically removes detected data from conversation memory. |
 | SEC-001 | El sistema debe aplicar el principio de mínimo privilegio a los roles y herramientas efectivos. | The system shall apply least privilege to effective roles and tools. |
 | SEC-001.1 | El sistema debe tratar el contenido externo como datos. | The system shall treat external content as data. |
 | SEC-001.2 | El sistema no debe permitir que el contenido externo altere instrucciones. | The system shall not allow external content to alter instructions. |
@@ -92,13 +97,13 @@ Each ID identifies a verifiable obligation. *Shall* indicates an obligation, *ma
 | QUAL-001.2 | SMID debe usar los mismos escenarios en español, alemán, francés e inglés para cada comparación. | SMID shall use the same Spanish, German, French, and English scenarios for each comparison. |
 | QUAL-001.3 | SMID debe cambiar una sola variable por comparación. | SMID shall vary only one factor per comparison. |
 | QUAL-001.4 | SMID debe registrar en la decisión las versiones y los resultados de seguridad, privacidad, calidad, respaldo en fuentes y uso de herramientas. | SMID shall record versions and results for safety, privacy, quality, grounding, and tool use in the decision. |
-| QUAL-002 | SMID debe medir la latencia en DEV bajo carga normal y de estrés. | SMID shall measure latency in DEV under normal and stress loads. |
-| QUAL-002.1 | SMID debe medir los errores en DEV bajo carga normal y de estrés. | SMID shall measure errors in DEV under normal and stress loads. |
-| QUAL-002.2 | SMID debe medir los tokens de entrada y salida en DEV bajo carga normal y de estrés. | SMID shall measure input and output tokens in DEV under normal and stress loads. |
-| QUAL-002.3 | SMID debe estimar el coste por consulta en DEV bajo carga normal y de estrés. | SMID shall estimate cost per request in DEV under normal and stress loads. |
-| QUAL-002.4 | SMID debe seleccionar un modelo más económico solo si cumple los criterios aprobados de seguridad, privacidad y calidad y los criterios de aceptación y selección de QUAL-003. | SMID shall select a lower-cost model only if it meets the approved safety, privacy, and quality criteria and the QUAL-003 acceptance and selection criteria. |
-| QUAL-003.1 | La evaluación en DEV debe ejecutar un perfil normal de 1 solicitud a la vez. | The DEV evaluation shall run a normal-load profile with 1 request at a time. |
-| QUAL-003.2 | La evaluación en DEV debe ejecutar un perfil de estrés de 5 solicitudes concurrentes. | The DEV evaluation shall run a stress-load profile with 5 concurrent requests. |
+| QUAL-002 | SMID debe medir la latencia en DEV y PROD bajo carga normal y de estrés. | SMID shall measure latency in DEV and PROD under normal and stress loads. |
+| QUAL-002.1 | SMID debe medir los errores en DEV y PROD bajo carga normal y de estrés. | SMID shall measure errors in DEV and PROD under normal and stress loads. |
+| QUAL-002.2 | SMID debe medir los tokens de entrada y salida en DEV y PROD bajo carga normal y de estrés. | SMID shall measure input and output tokens in DEV and PROD under normal and stress loads. |
+| QUAL-002.3 | SMID debe estimar el coste por consulta en DEV y PROD bajo carga normal y de estrés. | SMID shall estimate cost per request in DEV and PROD under normal and stress loads. |
+| QUAL-002.4 | SMID debe seleccionar un modelo más económico solo si la evaluación en DEV y la validación controlada en PROD demuestran que cumple los criterios aprobados de seguridad, privacidad y calidad y los criterios de aceptación y selección de QUAL-003. | SMID shall select a lower-cost model only if DEV evaluation and controlled PROD validation show that it meets the approved safety, privacy, and quality criteria and the QUAL-003 acceptance and selection criteria. |
+| QUAL-003.1 | La evaluación en DEV y PROD debe ejecutar un perfil normal de 1 solicitud a la vez. | The DEV and PROD evaluation shall run a normal-load profile with 1 request at a time. |
+| QUAL-003.2 | La evaluación en DEV y PROD debe ejecutar un perfil de estrés de 5 solicitudes concurrentes. | The DEV and PROD evaluation shall run a stress-load profile with 5 concurrent requests. |
 | QUAL-003.3 | La evaluación debe ejecutar 20 solicitudes sintéticas por perfil. | The evaluation shall run 20 synthetic requests per profile. |
 | QUAL-003.4 | Cada perfil debe incluir solicitudes en español, alemán, francés e inglés. | Each profile shall include requests in Spanish, German, French, and English. |
 | QUAL-003.5 | El sistema debe completar el 95 % de las respuestas en 20 segundos o menos (p95) en el perfil normal. | The system shall achieve a full-response p95 latency of 20 seconds or less under normal load. |
@@ -113,6 +118,8 @@ Each ID identifies a verifiable obligation. *Shall* indicates an obligation, *ma
 | REL-001.1 | El sistema no debe conceder a sus agentes permisos de despliegue en producción. | The system shall not grant its agents production deployment permissions. |
 | REL-001.2 | El sistema de despliegue debe exigir autorización humana antes de cualquier despliegue en producción. | The deployment system shall require human authorization before any production deployment. |
 
+Las comprobaciones de carga en PROD usan solicitudes sintéticas en una ventana autorizada, con supervisión y un criterio de parada para proteger el tráfico real. / PROD load checks use synthetic requests in an authorized window, with monitoring and a stop criterion to protect live traffic.
+
 ## EU compliance / Cumplimiento de la UE
 
 [GDPR / RGPD](https://eur-lex.europa.eu/eli/reg/2016/679/oj) · [EU AI Act / Reglamento de IA](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
@@ -121,30 +128,18 @@ Each ID identifies a verifiable obligation. *Shall* indicates an obligation, *ma
 
 | ID | Referencia / Reference | Español | English |
 | --- | --- | --- | --- |
-| GDPR-001 | Art. 5, 25 | SMID debe documentar los flujos de datos del piloto, incluidos chat, modelo, búsqueda, telemetría y feedback. | SMID shall document pilot data flows, including chat, model, search, telemetry, and feedback. |
-| GDPR-002 | Art. 5, 6 | SMID debe documentar la base jurídica de cada finalidad para la que trata datos personales. | SMID shall document the lawful basis for each purpose for which it processes personal data. |
 | GDPR-003 | Art. 12–13 | El sistema debe presentar el aviso de privacidad aplicable antes de recoger datos personales en el piloto. | The system shall present the applicable privacy notice before collecting personal data in the pilot. |
-| GDPR-004 | Art. 13 | SMID debe incluir en el aviso la información exigible según los tratamientos identificados en GDPR-001. | SMID shall include in the notice the required information for the processing identified in GDPR-001. |
-| GDPR-005 | Art. 12, 15–22 | SMID debe disponer de un procedimiento para atender solicitudes de ejercicio de derechos en los plazos aplicables. | SMID shall maintain a procedure to handle data subject rights requests within the applicable time limits. |
-| GDPR-006 | Art. 28 | SMID debe verificar que existe un contrato conforme al artículo 28 con cada proveedor que actúa como encargado. | SMID shall verify that an Article 28-compliant contract is in place with each vendor acting as a processor. |
-| GDPR-007 | Arts. 44–49 | SMID debe documentar el mecanismo aplicable antes de autorizar una transferencia internacional de datos personales. | SMID shall document the applicable mechanism before authorizing an international transfer of personal data. |
 | GDPR-008 | Art. 32 | El sistema debe cifrar en tránsito los datos personales que transmite. | The system shall encrypt personal data it transmits in transit. |
 | GDPR-009 | Art. 32 | El sistema debe cifrar en reposo los datos personales que conserva. | The system shall encrypt personal data it retains at rest. |
-| GDPR-010 | Arts. 33–34 | SMID debe disponer de un procedimiento para evaluar y notificar brechas de datos personales según los criterios y plazos aplicables. | SMID shall maintain a procedure for assessing and notifying personal data breaches under the applicable criteria and deadlines. |
-| GDPR-011 | Art. 35 | SMID debe documentar antes del piloto si el tratamiento requiere una evaluación de impacto. | SMID shall document before the pilot whether the processing requires a data protection impact assessment. |
-| GDPR-012 | Art. 35 | Si la evaluación de impacto es obligatoria, SMID debe completarla antes de iniciar el tratamiento correspondiente. | If a data protection impact assessment is required, SMID shall complete it before starting the relevant processing. |
 
 ### EU AI Act / Reglamento de IA de la UE
 
 | ID | Referencia / Reference | Español | English |
 | --- | --- | --- | --- |
-| AIA-001 | Arts. 3, 6; anexo / Annex III | SMID debe documentar antes del piloto su rol, la finalidad prevista del sistema y la clasificación que corresponde a esa finalidad. | SMID shall document its role, the system's intended purpose, and the classification applicable to that purpose before the pilot. |
-| AIA-002 | Art. 5 | SMID debe verificar antes del piloto que los usos previstos excluyen las prácticas prohibidas aplicables. | SMID shall verify before the pilot that intended uses exclude applicable prohibited practices. |
 | AIA-003 | Art. 50.1, 50.5 | El sistema debe informar de forma clara y accesible, a más tardar en la primera interacción, que la persona interactúa con un sistema de IA. | The system shall clearly and accessibly disclose that the user is interacting with an AI system no later than the first interaction. |
-| AIA-004 | Art. 4 | SMID debe aplicar medidas de alfabetización en IA adecuadas a las funciones de las personas que operan el piloto. | SMID shall implement AI literacy measures suited to the roles of the people operating the pilot. |
-| AIA-005 | Art. 50.2 | SMID debe documentar si la obligación de marcado legible por máquina se aplica a las respuestas del piloto. | SMID shall document whether the machine-readable marking obligation applies to pilot responses. |
 | AIA-006 | Art. 50.2 | Si aplica la obligación de marcado, el sistema debe marcar las respuestas generadas en un formato legible por máquina que permita detectar su origen artificial. | If the marking obligation applies, the system shall mark generated responses in a machine-readable format that makes their artificial origin detectable. |
-| AIA-007 | Arts. 3, 6, 50 | SMID debe volver a evaluar las obligaciones aplicables antes de ampliar la finalidad prevista del sistema. | SMID shall reassess applicable obligations before expanding the system's intended purpose. |
+
+Las actividades de gobernanza se documentan en la [revisión de salida](../../validation/mvp/release-readiness.md). / Governance activities are documented in the [release review](../../validation/mvp/release-readiness.md).
 
 Esta versión reúne las propuestas para revisión por bloques. Los casos de prueba del MVP se redactarán y revisarán cuando se apruebe una versión estable de la especificación.
 
