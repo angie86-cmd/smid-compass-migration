@@ -8,15 +8,15 @@
 | --- | --- | --- |
 | MVP | Producto mínimo viable. | Minimum viable product. |
 | DEV | Entorno de desarrollo donde se validan cambios antes de producción. | Development environment where changes are verified before production. |
-| PROD | Entorno de producción donde funciona el piloto. | Production environment in which the pilot operates. |
+| PROD | Entorno de producción donde funciona el sistema. | Production environment in which the system operates. |
 | RGPD / GDPR | Reglamento General de Protección de Datos. | General Data Protection Regulation. |
 | Telemetría / Telemetry | Métricas y eventos técnicos para observar el funcionamiento del sistema, como latencia, errores y consumo de tokens. | Technical metrics and events used to observe system operation, such as latency, errors, and token usage. |
 
 ## Scope / Alcance
 
-El piloto de Linktree ofrecerá orientación migratoria y sobre derechos humanos relacionados con la identificación, incluidos los pasaportes venezolanos, además de información sobre talleres de SMID en español, alemán, francés e inglés. La web institucional se trabaja en paralelo. Los requisitos describen el comportamiento esperado del piloto y las condiciones para autorizar su publicación.
+El sistema ofrece orientación migratoria y sobre derechos humanos relacionados con la identificación, incluidos los pasaportes venezolanos, además de información sobre talleres de SMID en español, alemán, francés e inglés. La web institucional se trabaja en paralelo. Los requisitos describen el comportamiento esperado del sistema y las condiciones para autorizar su publicación.
 
-The Linktree pilot will offer migration guidance and information on human rights related to identification, including Venezuelan passports, as well as information on SMID workshops in Spanish, German, French, and English. Work on the organization website proceeds in parallel. The requirements describe expected pilot behavior and the conditions for authorizing release.
+The system offers migration guidance and information on human rights related to identification, including Venezuelan passports, as well as information on SMID workshops in Spanish, German, French, and English. Work on the organization website proceeds in parallel. The requirements describe expected system behavior and the conditions for authorizing release.
 
 See [scope and use cases](scope-and-use-cases.md) and [DEV user testing](../../../modernization/agent-framework/validation/pruebas-de-usuario.md). / Ver [alcance y casos de uso](scope-and-use-cases.md) y [pruebas de usuario en DEV](../../../modernization/agent-framework/validation/pruebas-de-usuario.md).
 
