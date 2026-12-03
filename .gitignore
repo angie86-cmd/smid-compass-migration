@@ -47,3 +47,6 @@ Thumbs.db
 *.tmp
 *.bak
 .cache/
+
+# Terraform plan files (can contain resource data)
+*.tfplan

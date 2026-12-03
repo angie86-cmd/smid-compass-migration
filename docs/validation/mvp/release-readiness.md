@@ -2,6 +2,8 @@
 
 **Current decision / Decisión actual: NO-GO.** Acceptance review pending. / Revisión de aceptación pendiente.
 
+Test flow and gates / Flujo de pruebas: [testing-strategy.md](../testing-strategy.md).
+
 | Español | English |
 | --- | --- |
 | Aprobar las pruebas críticas de la versión candidata y resolver los defectos críticos. | Pass critical tests for the release candidate and resolve critical defects. |
