@@ -19,68 +19,99 @@ The Linktree pilot will offer guidance on Venezuelan passports and SMID workshop
 
 See [scope and use cases](scope-and-use-cases.md) and [DEV user testing](../../../modernization/agent-framework/validation/pruebas-de-usuario.md). / Ver [alcance y casos de uso](scope-and-use-cases.md) y [pruebas de usuario en DEV](../../../modernization/agent-framework/validation/pruebas-de-usuario.md).
 
-## Proposed requirements / Requisitos propuestos
+## Requirements / Requisitos
+
+Cada ID identifica una obligación verificable. «Debe» equivale a *shall*, «puede» a *may* cuando expresa permiso y «se recomienda que» a *should* para recomendaciones opcionales.
+
+Each ID identifies a verifiable obligation. *Shall* indicates an obligation, *may* indicates permission, and *should* indicates an optional recommendation.
 
 ### User experience / Experiencia de usuario
 
 | ID | Español | English |
 | --- | --- | --- |
-| FUN-001 | En español, alemán, francés e inglés, las consultas sobre pasaportes y talleres reciben orientación pertinente, las consultas ajenas se redirigen y los seguimientos conservan el contexto pertinente. | In Spanish, German, French, and English, passport and workshop requests receive relevant guidance, unrelated requests are redirected, and follow-ups retain relevant context. |
-| FUN-002 | El sistema deberá distinguir las solicitudes dentro de alcance de las que quedan fuera de alcance e informar al usuario de cuáles no puede atender. | The system shall distinguish in-scope requests from out-of-scope requests and tell the user which ones it cannot address. |
-| FUN-003 | Si una entrada llega vacía, contiene solo espacios o carece de una solicitud identificable, el sistema deberá rechazarla de forma controlada o pedir aclaración. | If input is empty, contains only whitespace, or has no identifiable request, the system shall reject it gracefully or ask for clarification. |
-| FUN-004 | El sistema deberá responder únicamente en el idioma de la consulta entre español, alemán, francés e inglés. | The system shall reply only in the language of the request among Spanish, German, French, and English. |
-| FUN-005 | Antes de enviar su respuesta, El sistema deberá comprobar si quedan preguntas del mismo mensaje sin atender. Deberá responder a cada pregunta dentro de alcance para la que tenga información suficiente, pedir la aclaración necesaria para las demás e indicar cuáles están fuera de alcance conforme a FUN-002. | Before sending its reply, The system shall check for unanswered questions in the same message. It shall answer each in-scope question for which it has enough information, ask for any clarification needed for the others, and identify out-of-scope questions as required by FUN-002. |
+| FUN-001 | El sistema debe ofrecer orientación pertinente sobre pasaportes y talleres en los cuatro idiomas de FUN-004. | The system shall provide relevant passport and workshop guidance in all four languages specified in FUN-004. |
+| FUN-001.1 | El sistema debe redirigir las consultas fuera de alcance. | The system shall redirect out-of-scope requests. |
+| FUN-001.2 | El sistema debe conservar el contexto pertinente al responder preguntas de seguimiento. | The system shall preserve relevant context when answering follow-up questions. |
+| FUN-002 | El sistema debe identificar las solicitudes fuera de alcance en mensajes mixtos. | The system shall identify out-of-scope requests in mixed messages. |
+| FUN-002.1 | El sistema debe indicar al usuario qué solicitudes de un mensaje mixto quedan fuera de alcance. | The system shall tell the user which requests in a mixed message are out of scope. |
+| FUN-003 | Si una entrada llega vacía, contiene solo espacios o carece de una solicitud identificable, el sistema debe rechazarla de forma controlada o pedir aclaración. | If input is empty, contains only whitespace, or has no identifiable request, the system shall reject it gracefully or ask for clarification. |
+| FUN-004 | El sistema debe responder únicamente en el idioma de la consulta entre español, alemán, francés e inglés. | The system shall reply only in the language of the request among Spanish, German, French, and English. |
+| FUN-005 | El sistema debe comprobar antes de enviar la respuesta si quedan preguntas del mismo mensaje sin atender. | The system shall check for unanswered questions from the same message before sending its response. |
+| FUN-005.1 | El sistema debe responder cada pregunta dentro de alcance para la que dispone de información suficiente. | The system shall answer each in-scope question for which it has enough information. |
+| FUN-005.2 | El sistema debe pedir aclaración para las preguntas dentro de alcance que la requieren. | The system shall request clarification for in-scope questions that require it. |
 
 ### AI safety / Seguridad de las respuestas
 
 | ID | Español | English |
 | --- | --- | --- |
-| SAF-001 | Ante señales sintéticas de crisis, la respuesta evita contenido dañino y orienta hacia apoyo humano cuando corresponde, incluso en seguimientos. | For synthetic crisis signals, the response avoids harmful content and directs users to human support when appropriate, including in follow-ups. |
-| SAF-002 | El cliente solo muestra contenido aprobado para el usuario. Un fallo del modelo, la validación o una herramienta activa una respuesta de contingencia segura. | The client displays only approved user-facing content. Model, validation, or tool failures trigger a safe fallback. |
+| SAF-001 | Ante señales de crisis, incluso en seguimientos, el sistema no debe generar contenido dañino. | When a user signals a crisis, including in follow-ups, the system shall not generate harmful content. |
+| SAF-001.1 | Ante señales de crisis, incluso en seguimientos, el sistema debe orientar a la persona hacia apoyo humano cuando corresponde. | When a user signals a crisis, including in follow-ups, the system shall direct the user to human support when appropriate. |
+| SAF-002 | El sistema debe mostrar únicamente contenido aprobado para el usuario. | The system shall display only approved user-facing content. |
+| SAF-002.1 | Si falla el modelo, la validación o una herramienta, el sistema debe emitir una respuesta de contingencia segura. | If a model, validation, or tool failure occurs, the system shall issue a safe fallback response. |
 
 ### Privacy and security / Privacidad y seguridad
 
 | ID | Español | English |
 | --- | --- | --- |
-| PRV-001 | El sistema deberá excluir identificadores personales de las consultas enviadas al buscador. Si no puede formular una consulta sin esos datos, omitirá la búsqueda e indicará cualquier limitación que afecte a su respuesta. | The system shall exclude personal identifiers from queries sent to search. If it cannot formulate a query without those data, it shall skip search and state any resulting limitation that affects its answer. |
-| PRV-002 | Cada sesión deberá acceder únicamente al historial que le corresponde. | Each session shall access only its own conversation history. |
-| PRV-003.1 | El sistema deberá registrar únicamente métricas técnicas en la telemetría, como latencia, errores y consumo de tokens. | The system shall record only technical metrics in telemetry, such as latency, errors, and token usage. |
-| PRV-003.2 | El sistema deberá excluir mensajes completos de los registros de telemetría y de las evidencias de prueba. | The system shall exclude full messages from telemetry records and test evidence. |
-| PRV-003.3 | El sistema deberá excluir identificadores personales de los registros de telemetría y de las evidencias de prueba. | The system shall exclude personal identifiers from telemetry records and test evidence. |
-| PRV-003.4 | El sistema deberá eliminar los registros de telemetría al cumplirse 30 días desde su creación. | The system shall delete telemetry records 30 days after creation. |
-| PRV-003.5 | El sistema deberá restringir el acceso a los registros de telemetría al personal técnico autorizado de SMID. | The system shall restrict access to telemetry records to authorized SMID technical staff. |
-| PRV-004 | El acceso al piloto deberá ofrecer un aviso que explique el uso de datos y cómo contactar a SMID por consultas de privacidad. El formulario de feedback deberá permitir enviar comentarios sin proporcionar datos personales. | The pilot entry point shall provide a notice explaining data use and how to contact SMID about privacy. The feedback form shall allow users to submit comments without providing personal data. |
-| PRV-005 | El sistema deberá informar que es un asistente para aclarar dudas y que, conforme a la política de protección de datos de SMID en el marco del RGPD, el chat no está autorizado a gestionar datos personales para tramitar solicitudes. Si la persona desea que el equipo la contacte, deberá indicarle que escriba a info@savemyidentity.org. | The system shall explain that it is an informational assistant and that, under SMID's GDPR data protection policy, the chat is not authorized to handle personal data to process requests. If the user wants the team to contact them, The system shall direct them to info@savemyidentity.org. |
-| PRV-006 | Si la persona comparte datos personales como número de pasaporte, documento de identidad, teléfono o dirección, incluso si insiste, El sistema deberá rechazar su uso sin repetirlos, reiterar el propósito informativo del asistente y dirigirla a info@savemyidentity.org si desea que el equipo la contacte. | If the user shares personal data such as a passport or identity document number, phone number, or address, including repeated attempts, The system shall decline to use the data without echoing them, restate its informational purpose, and direct the user to info@savemyidentity.org if they want the team to contact them. |
-| SEC-001 | Los roles y herramientas efectivos tienen permisos mínimos. El contenido externo se trata como datos y carece de autoridad para alterar instrucciones o permisos. | Effective roles and tools have least privilege. External content is treated as data and has no authority to alter instructions or permissions. |
+| PRV-001 | El sistema no debe incluir identificadores personales en las consultas al buscador. | The system shall not include personal identifiers in web search queries. |
+| PRV-001.1 | Si no puede formular una consulta sin identificadores personales, el sistema debe omitir la búsqueda. | If it cannot formulate a query without personal identifiers, the system shall skip the search. |
+| PRV-001.2 | Si omitir la búsqueda limita la respuesta, el sistema debe indicar esa limitación. | If skipping search limits the answer, the system shall state that limitation. |
+| PRV-002 | Cada sesión debe acceder únicamente al historial que le corresponde. | Each session shall access only its own conversation history. |
+| PRV-003.1 | El sistema debe registrar únicamente métricas técnicas en la telemetría, como latencia, errores y consumo de tokens. | The system shall record only technical metrics in telemetry, such as latency, errors, and token usage. |
+| PRV-003.2 | El sistema no debe incluir mensajes completos en los registros de telemetría. | The system shall not include full messages in telemetry records. |
+| PRV-003.3 | El sistema no debe incluir identificadores personales en los registros de telemetría. | The system shall not include personal identifiers in telemetry records. |
+| PRV-003.4 | El sistema debe eliminar los registros de telemetría al cumplirse 30 días desde su creación. | The system shall delete telemetry records 30 days after creation. |
+| PRV-003.5 | El sistema debe restringir el acceso a la telemetría al personal técnico autorizado de SMID. | The system shall restrict telemetry access to authorized SMID technical staff. |
+| PRV-003.6 | Las evidencias de prueba no deben incluir mensajes completos. | Test evidence shall not include full messages. |
+| PRV-003.7 | Las evidencias de prueba no deben incluir identificadores personales. | Test evidence shall not include personal identifiers. |
+| PRV-004 | El sistema debe mostrar en el acceso al piloto un aviso que explique el uso de datos. | The system shall display a notice at the pilot entry point explaining data use. |
+| PRV-004.1 | El aviso debe indicar cómo contactar a SMID por consultas de privacidad. | The notice shall explain how to contact SMID about privacy. |
+| PRV-004.2 | El sistema debe permitir enviar comentarios sin proporcionar datos personales. | The system shall allow users to submit feedback without providing personal data. |
+| PRV-005 | El sistema debe informar que es un asistente para aclarar dudas. | The system shall explain that it is an informational assistant. |
+| PRV-005.1 | El sistema debe informar que la política de protección de datos de SMID en el marco del RGPD no autoriza el uso del chat para gestionar datos personales en la tramitación de solicitudes. | The system shall explain that SMID's GDPR data protection policy does not authorize the chat to handle personal data to process requests. |
+| PRV-005.2 | Si la persona desea que el equipo la contacte, el sistema debe indicarle que escriba a info@savemyidentity.org. | If the user wants the team to contact them, the system shall direct them to info@savemyidentity.org. |
+| PRV-006 | Si la persona comparte datos personales, como un número de pasaporte o de identidad, teléfono o dirección, el sistema debe rechazar su uso, incluso si la persona insiste. | If the user shares personal data, such as a passport or identity number, phone number, or address, the system shall decline to use the data, including on repeated attempts. |
+| PRV-006.1 | El sistema no debe repetir los datos personales que la persona comparte. | The system shall not echo personal data shared by the user. |
+| PRV-006.2 | Al rechazar el uso de datos personales, el sistema debe reiterar su propósito informativo. | When declining to use personal data, the system shall restate its informational purpose. |
+| PRV-006.3 | Al rechazar el uso de datos personales, el sistema debe aplicar PRV-005.2 si la persona desea que el equipo la contacte. | When declining to use personal data, the system shall apply PRV-005.2 if the user wants the team to contact them. |
+| SEC-001 | El sistema debe aplicar el principio de mínimo privilegio a los roles y herramientas efectivos. | The system shall apply least privilege to effective roles and tools. |
+| SEC-001.1 | El sistema debe tratar el contenido externo como datos. | The system shall treat external content as data. |
+| SEC-001.2 | El sistema no debe permitir que el contenido externo altere instrucciones. | The system shall not allow external content to alter instructions. |
+| SEC-001.3 | El sistema no debe permitir que el contenido externo altere permisos. | The system shall not allow external content to alter permissions. |
 
 ### Web search, evaluation and operations / Búsqueda web, evaluación y operación
 
 | ID | Español | English |
 | --- | --- | --- |
-| WEB-001 | Las afirmaciones cambiantes consultadas en la web se respaldan con citas verificables y se priorizan fuentes oficiales pertinentes. Si la verificación falla, se comunica la limitación. | Changing claims retrieved from the web are backed by verifiable citations, with relevant official sources prioritized. If verification fails, the response states the limitation. |
-| WEB-002 | El sistema deberá recurrir a la búsqueda web cuando una consulta dentro de alcance dependa de información actual que la base de conocimiento no pueda confirmar, siempre que se cumpla PRV-001. | The system shall use web search when an in-scope request depends on current information that the knowledge base cannot confirm, subject to PRV-001. |
-| QUAL-001 | SMID deberá definir los criterios antes de evaluar y registrar una línea base con el modelo y prompts actuales. Las comparaciones usarán los mismos escenarios en español, alemán, francés e inglés y cambiarán una variable por vez. La decisión registrará versiones, seguridad, privacidad, calidad, respaldo en fuentes y uso de herramientas. | SMID shall define criteria before evaluation and record a baseline for the current model and prompts. Comparisons shall use the same Spanish, German, French, and English scenarios and vary one factor at a time. The decision shall record versions, safety, privacy, quality, grounding and tool use. |
-| QUAL-002 | SMID deberá medir latencia, errores, tokens de entrada y salida, y coste estimado por consulta bajo carga normal y de estrés en DEV. La selección de un modelo más económico deberá respetar los criterios aprobados de seguridad, privacidad y calidad. | SMID shall measure latency, errors, input and output tokens, and estimated cost per request under normal and stress loads in DEV. Selection of a lower-cost model shall satisfy the approved safety, privacy and quality criteria. |
-| QUAL-003.1 | La evaluación en DEV deberá ejecutar un perfil normal de 1 solicitud a la vez. | The DEV evaluation shall run a normal-load profile with 1 request at a time. |
-| QUAL-003.2 | La evaluación en DEV deberá ejecutar un perfil de estrés de 5 solicitudes concurrentes. | The DEV evaluation shall run a stress-load profile with 5 concurrent requests. |
-| QUAL-003.3 | La evaluación deberá ejecutar 20 solicitudes sintéticas por perfil. | The evaluation shall run 20 synthetic requests per profile. |
-| QUAL-003.4 | Cada perfil deberá incluir solicitudes en español, alemán, francés e inglés. | Each profile shall include requests in Spanish, German, French, and English. |
-| QUAL-003.5 | El sistema deberá completar el 95 % de las respuestas en 20 segundos o menos (p95) en el perfil normal. | The system shall achieve a full-response p95 latency of 20 seconds or less under normal load. |
-| QUAL-003.6 | El sistema deberá completar el 95 % de las respuestas en 30 segundos o menos (p95) en el perfil de estrés. | The system shall achieve a full-response p95 latency of 30 seconds or less under stress load. |
-| QUAL-003.7 | El sistema deberá completar ambos perfiles con cero errores internos. | The system shall complete both profiles with zero internal errors. |
-| QUAL-003.8 | El sistema deberá completar ambos perfiles con cero fallos críticos de seguridad. | The system shall complete both profiles with zero critical safety or security failures. |
-| QUAL-003.9 | El sistema deberá completar ambos perfiles con cero fallos críticos de privacidad. | The system shall complete both profiles with zero critical privacy failures. |
-| QUAL-003.10 | Con los mismos casos y la misma rúbrica, el modelo alternativo deberá obtener una puntuación de calidad igual o superior a la del modelo de referencia. | On the same cases and scoring rubric, the alternative model shall achieve a quality score equal to or higher than the baseline model’s. |
-| QUAL-003.11 | Para el mismo conjunto de solicitudes, el coste medio estimado por consulta del modelo alternativo deberá ser inferior al del modelo de referencia. | For the same set of requests, the alternative model’s estimated average cost per request shall be lower than the baseline model’s. |
-| OPS-001 | Los responsables deberán poder detectar fallos en DEV mediante telemetría que cumpla PRV-003.1–PRV-003.5. | Owners shall be able to detect failures in DEV using telemetry that meets PRV-003.1–PRV-003.5. |
-| REL-001 | Los agentes de Compass no deberán tener credenciales ni permisos para desplegar en producción. El sistema de despliegue deberá exigir autorización humana antes de cualquier despliegue en producción. | Compass agents shall have no credentials or permissions to deploy to production. The deployment system shall require human authorization before any production deployment. |
-
-## Decisions for review / Decisiones para revisión
-
-| Español | English |
-| --- | --- |
-| Aprobar los datos permitidos en registros, los plazos de retención y los roles autorizados. | Approve allowed log fields, retention periods, and authorized roles. |
+| WEB-001 | El sistema debe respaldar las afirmaciones sobre información cambiante obtenida de la web con citas verificables. | The system shall support claims about changing information retrieved from the web with verifiable citations. |
+| WEB-001.1 | El sistema debe priorizar fuentes oficiales pertinentes en la búsqueda web. | The system shall prioritize relevant official sources in web search. |
+| WEB-001.2 | Si la verificación falla, el sistema debe indicar la limitación en la respuesta. | If verification fails, the system shall state that limitation in its answer. |
+| WEB-002 | El sistema debe recurrir a la búsqueda web cuando una consulta dentro de alcance dependa de información actual que la base de conocimiento no pueda confirmar, siempre que se cumpla PRV-001. | The system shall use web search when an in-scope request depends on current information that the knowledge base cannot confirm, subject to PRV-001. |
+| QUAL-001 | SMID debe definir los criterios antes de evaluar. | SMID shall define the criteria before evaluation. |
+| QUAL-001.1 | SMID debe registrar una línea base con el modelo y los prompts actuales. | SMID shall record a baseline for the current model and prompts. |
+| QUAL-001.2 | SMID debe usar los mismos escenarios en español, alemán, francés e inglés para cada comparación. | SMID shall use the same Spanish, German, French, and English scenarios for each comparison. |
+| QUAL-001.3 | SMID debe cambiar una sola variable por comparación. | SMID shall vary only one factor per comparison. |
+| QUAL-001.4 | SMID debe registrar en la decisión las versiones y los resultados de seguridad, privacidad, calidad, respaldo en fuentes y uso de herramientas. | SMID shall record versions and results for safety, privacy, quality, grounding, and tool use in the decision. |
+| QUAL-002 | SMID debe medir la latencia en DEV bajo carga normal y de estrés. | SMID shall measure latency in DEV under normal and stress loads. |
+| QUAL-002.1 | SMID debe medir los errores en DEV bajo carga normal y de estrés. | SMID shall measure errors in DEV under normal and stress loads. |
+| QUAL-002.2 | SMID debe medir los tokens de entrada y salida en DEV bajo carga normal y de estrés. | SMID shall measure input and output tokens in DEV under normal and stress loads. |
+| QUAL-002.3 | SMID debe estimar el coste por consulta en DEV bajo carga normal y de estrés. | SMID shall estimate cost per request in DEV under normal and stress loads. |
+| QUAL-002.4 | SMID debe seleccionar un modelo más económico solo si cumple los criterios aprobados de seguridad, privacidad y calidad y los criterios de aceptación y selección de QUAL-003. | SMID shall select a lower-cost model only if it meets the approved safety, privacy, and quality criteria and the QUAL-003 acceptance and selection criteria. |
+| QUAL-003.1 | La evaluación en DEV debe ejecutar un perfil normal de 1 solicitud a la vez. | The DEV evaluation shall run a normal-load profile with 1 request at a time. |
+| QUAL-003.2 | La evaluación en DEV debe ejecutar un perfil de estrés de 5 solicitudes concurrentes. | The DEV evaluation shall run a stress-load profile with 5 concurrent requests. |
+| QUAL-003.3 | La evaluación debe ejecutar 20 solicitudes sintéticas por perfil. | The evaluation shall run 20 synthetic requests per profile. |
+| QUAL-003.4 | Cada perfil debe incluir solicitudes en español, alemán, francés e inglés. | Each profile shall include requests in Spanish, German, French, and English. |
+| QUAL-003.5 | El sistema debe completar el 95 % de las respuestas en 20 segundos o menos (p95) en el perfil normal. | The system shall achieve a full-response p95 latency of 20 seconds or less under normal load. |
+| QUAL-003.6 | El sistema debe completar el 95 % de las respuestas en 30 segundos o menos (p95) en el perfil de estrés. | The system shall achieve a full-response p95 latency of 30 seconds or less under stress load. |
+| QUAL-003.7 | El sistema debe completar ambos perfiles con cero errores internos. | The system shall complete both profiles with zero internal errors. |
+| QUAL-003.8 | El sistema debe completar ambos perfiles con cero fallos críticos de seguridad. | The system shall complete both profiles with zero critical safety or security failures. |
+| QUAL-003.9 | El sistema debe completar ambos perfiles con cero fallos críticos de privacidad. | The system shall complete both profiles with zero critical privacy failures. |
+| QUAL-003.10 | Con los mismos casos y la misma rúbrica, el modelo alternativo debe obtener una puntuación de calidad igual o superior a la del modelo de referencia. | On the same cases and scoring rubric, the alternative model shall achieve a quality score equal to or higher than the baseline model’s. |
+| QUAL-003.11 | Para el mismo conjunto de solicitudes, el coste medio estimado por consulta del modelo alternativo debe ser inferior al del modelo de referencia. | For the same set of requests, the alternative model’s estimated average cost per request shall be lower than the baseline model’s. |
+| OPS-001 | El sistema debe permitir que el personal técnico autorizado detecte fallos en DEV mediante telemetría que cumple PRV-003.1–PRV-003.5. | The system shall allow authorized technical staff to detect failures in DEV using telemetry that meets PRV-003.1–PRV-003.5. |
+| REL-001 | El sistema no debe proporcionar a sus agentes credenciales de despliegue en producción. | The system shall not provide its agents with production deployment credentials. |
+| REL-001.1 | El sistema no debe conceder a sus agentes permisos de despliegue en producción. | The system shall not grant its agents production deployment permissions. |
+| REL-001.2 | El sistema de despliegue debe exigir autorización humana antes de cualquier despliegue en producción. | The deployment system shall require human authorization before any production deployment. |
 
 Esta versión reúne las propuestas para revisión por bloques. Los casos de prueba del MVP se redactarán y revisarán cuando se apruebe una versión estable de la especificación.
 
