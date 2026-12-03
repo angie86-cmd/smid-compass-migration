@@ -1,0 +1,4 @@
+{
+  "5": {"commit": null, "image_tag": "azd-deploy-1795447850", "note": "baseline before iteration 1; kept as rollback target"},
+  "6": {"commit": "c7937bd", "image_tag": "azd-deploy-1796319784", "note": "iteration 1 corrections; deployed 2026-12-03 with azd deploy"}
+}

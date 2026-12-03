@@ -29,9 +29,25 @@ from smid_compass.host import build_server  # noqa: E402
 
 INTERNAL_DETAIL = "INTERNAL-DETAIL-SHOULD-NEVER-REACH-CLIENT"
 OK_TEXT = "respuesta normal de prueba"
+PARTIAL_TEXT = "PARTIAL-TEXT-ALREADY-STREAMED"
+
+
+def _late_workflow():
+    @executor(id="late_first")
+    async def first(text: str, ctx: WorkflowContext[str, str]) -> None:
+        await ctx.yield_output(PARTIAL_TEXT)  # the client already received this text
+        await ctx.send_message("next")
+
+    @executor(id="late_second")
+    async def second(text: str, ctx: WorkflowContext[None, str]) -> None:
+        raise RuntimeError(INTERNAL_DETAIL)  # fails after output was streamed
+
+    return WorkflowBuilder(start_executor=first, name="stub-late").add_edge(first, second).build()
 
 
 def _workflow(kind):
+    if kind == "late_error":
+        return _late_workflow()
     @executor(id=f"stub_{kind}")
     async def stub(text: str, ctx: WorkflowContext[None, str]) -> None:
         if kind == "executor_error":
@@ -115,6 +131,28 @@ class HostedFallbackTests(unittest.TestCase):
                 texts = _texts(body)
             self.assert_fallback(texts, "de")
             self.assertNotIn(INTERNAL_DETAIL, r.text)
+
+    def test_late_failure_during_streaming(self):  # SAF-002.1: failure AFTER text was already streamed
+        r = self.post("late_error", "como saco el pasaporte para mi hijo", stream=True)
+        events = _sse(r.text)
+        types = [e["type"] for e in events]
+        self.assertEqual(types[-1], "response.completed")
+        self.assertNotIn("response.failed", types)
+        self.assertEqual(types.count("response.created"), 1)
+        self.assertEqual(types.count("response.output_item.added"), types.count("response.output_item.done"), "every item opened is closed")
+        done = [e["text"] for e in events if e["type"] == "response.output_text.done"]
+        self.assertEqual(done, [PARTIAL_TEXT, guards.fallback_reply("es")], "partial text closed, then the fixed fallback")
+        seqs = [e["sequence_number"] for e in events]
+        self.assertEqual(seqs, sorted(set(seqs)))
+        self.assertEqual(_texts(events[-1]["response"])[-1], guards.fallback_reply("es"))
+        self.assertNotIn(INTERNAL_DETAIL, r.text)
+
+    def test_late_failure_non_streaming(self):  # same failure, no streaming: only the fallback is returned
+        r = self.post("late_error", "como saco el pasaporte para mi hijo", stream=False)
+        body = r.json()
+        self.assertEqual(body["status"], "completed")
+        self.assertEqual(_texts(body)[-1], guards.fallback_reply("es"))
+        self.assertNotIn(INTERNAL_DETAIL, r.text)
 
     def test_blocked_input_reaches_stub_workflow_as_sentinel_through_host(self):  # host wiring; the guard text itself is covered in Hosted-local
         r = self.post("ok", "   ", stream=False)

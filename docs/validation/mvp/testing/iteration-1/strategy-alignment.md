@@ -1,6 +1,6 @@
 # Iteration 1 under the testing strategy / Iteración 1 según la estrategia de pruebas
 
-Strategy / Estrategia: [testing-strategy.md](../../../testing-strategy.md). Proposal pending approval; no runner, deployment or Azure change was made. / Propuesta pendiente de aprobación.
+Strategy / Estrategia: [testing-strategy.md](../../../testing-strategy.md). **Approved 2026-12-03 and implemented** (sections 1–3 are the analysis that led to it; sections 5–7 record what was done). / Aprobada e implementada.
 
 Existing tests, fixtures and evidence are kept unchanged. / Se conservan sin cambios las pruebas, fixtures y evidencias.
 
@@ -69,39 +69,26 @@ The Product Owner judges what a user sees. IDs are reused from [test-cases.md](t
 
 ## 5. UAT instructions / Instrucciones UAT
 
-**CLI (PowerShell).** Needs `az login` with access to the DEV Foundry project. Replace `<endpoint>` with the DEV Hosted Agent responses URL that the team provides, and `<token>` is read by the command, never pasted.
+Done: [uat/iteration-1.md](../../uat/iteration-1.md) and the script [uat-ask.ps1](../../../../../modernization/agent-framework/validation/uat-ask.ps1), run against v6 before delivery. Web UAT waits for a chat client.
 
-```powershell
-$token = az account get-access-token --resource https://ai.azure.com --query accessToken -o tsv
-$body  = @{ input = "¿Cómo saco el pasaporte?"; agent_session_id = "uat-" + [guid]::NewGuid() } | ConvertTo-Json
-$r = Invoke-RestMethod -Method Post -Uri "<endpoint>/responses" -Headers @{ Authorization = "Bearer $token" } `
-     -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($body))
-$r.output.content.text
-```
+## 6. Automation status / Estado de la automatización
 
-Follow-up turn: add `previous_response_id = $r.id` and the same `agent_session_id`. Use only the synthetic inputs from the UAT catalog; never real documents or personal data. Record the answer judgement (acceptable, needs change, unacceptable), the language and the date next to the case ID.
+| Item | Status |
+|---|---|
+| Case-ID, requirement and iteration filters; catalog in code kept in step with this document | done (`catalog.py`, `test_catalog.py`) |
+| Commit, dirty flag, deployed version and its build commit in every evidence file | done |
+| PowerShell commands | done ([run-tests.md](run-tests.md)) |
+| Azure DEV telemetry query, console logs, read-only configuration reads (retention analytic and total, roles, guardrail) | done (TC-I1-41, 42, 50, 51) |
+| `results-auto.md` generated from evidence | done |
+| Late failure during streaming | done (TC-I1-25, 26) |
+| Retired: DEV-runner (TC-I1-30). Auxiliary only: Hosted-local (TC-I1-33, 39) | done |
 
-**Web.** When a chat client exists: open it in a new conversation per case, run the same inputs, and judge the first-interaction AI notice, the privacy link and mobile display. Not available today.
+## 7. Plan and what happened / Plan y ejecución
+1. Strategy approved (2026-12-03).
+2. Existing DEV agent updated in place: **v6** built from commit `c7937bd` (image `azd-deploy-1796319784`), v5 kept. Rollback verified by pinning the endpoint to v5 and back (`scripts/dev_version.py`).
+3. Runners consolidated into `run_mvp_tests.py`.
+4. Azure DEV automated run: see [results.md](results.md) and [results-auto.md](results-auto.md).
+5. Terraform retention: the Product Owner applied the change; the 12 Compass tables are now declared in `terraform/retention.tf`. Not applied by Code.
+6. UAT: guide ready; judgements pending the Product Owner.
 
-The endpoint, the tested version and the exact command are confirmed with the team before the first UAT run; the snippet is not yet executed against a deployed version. / El fragmento no se ha ejecutado aún contra una versión desplegada.
-
-## 6. Pending automation / Pendiente de automatizar
-
-1. Case-ID and requirement filter, TC tags on runner rows, regression flag.
-2. Commit, dirty flag and deployed version in every evidence file; secrets/identifier check on evidence.
-3. PowerShell equivalents of the run commands.
-4. DEV-A telemetry query for TC-I1-41 and OPS-001; scripted read-only reads for TC-I1-50/51.
-5. Generate `results.md` tables from evidence.
-
-## 7. Minimal implementation plan / Plan mínimo
-
-Each step needs approval before it starts; none has begun.
-
-1. **Approve** this strategy.
-2. **Update the existing DEV Hosted Agent** with this branch (version 6 over v5, same agent name). Today this is the only deployment path in the repo; it replaces the version that the Product Owner has been checking by hand, and v5 stays as the rollback target. The alternative, an isolated agent, needs new infrastructure and its own approval. The deployment needs the Dockerfile image and `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=false` (already in code). Authorization and a rollback owner are required.
-3. **Runner changes** from §6 items 1–3 (small edits to the two existing files; no new framework).
-4. **Run DEV-A** once: unit suite, then the Hosted runner with `BASE_URL` set to the deployed version, plus the read-only configuration reads. Record in `results.md` with commit and version.
-5. **Terraform retention** (`retention_in_days = 30`) as its own review: it shortens retention of existing data. After apply, re-read the effective value.
-6. **UAT** with the catalog in §4.
-
-Iteration 1 stays **Not completed** until step 4 shows no FAIL on gating cases, retention is effective at 30 days, and the UAT catalog is signed. The BLOCKED client cases remain open.
+Iteration 1 stays **Not completed** (see results for the open criteria).

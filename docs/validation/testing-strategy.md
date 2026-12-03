@@ -1,6 +1,8 @@
 # SMID Compass testing strategy and governance / Estrategia y gobernanza de pruebas
 
-**Status / Estado:** proposal for Product Owner approval / propuesta pendiente de aprobación. Nothing in runners, Azure or PROD has been changed to implement it. / No se ha modificado ningún runner, Azure ni PROD para implementarla.
+**Status / Estado:** approved by the Product Owner on 2026-12-03 and implemented for iteration 1 (see [strategy-alignment.md](mvp/testing/iteration-1/strategy-alignment.md)). / Aprobada por la Product Owner el 2026-12-03 e implementada para la iteración 1.
+
+**Unit tests are not a CI pipeline / Las pruebas unitarias no son una pipeline CI:** "Unit tests / CI" below means the automated unit suite, run by hand before each commit. The repository has no pipeline (no `.github/workflows`), so nothing runs it automatically. A real pipeline is a later, separate decision. / "CI" significa la suite unitaria automatizada, ejecutada a mano; no existe pipeline real.
 
 **Origin of the previous approach / Origen del enfoque anterior:** [test-plan.md](mvp/test-plan.md) (commit `3773c62`, 2026-11-25) put the manual [DEV user checklist](../../modernization/agent-framework/validation/pruebas-de-usuario.md) (from `20d184b`, 2026-11-23) first and mixed technical checks with user checks. Hosted-local and DEV-runner were added in iteration 1 as diagnostic tools and drifted into de facto phases. This document replaces that sequence. / El plan anterior ponía primero la checklist manual y mezclaba pruebas técnicas con pruebas de usuario. Hosted-local y DEV-runner nacieron en la iteración 1 como herramientas de diagnóstico y acabaron funcionando como fases. Este documento sustituye esa secuencia.
 
@@ -44,13 +46,13 @@ Reuse what exists; do not build a new framework. / Reutilizar; no crear un frame
 
 | Need / Necesidad | Existing component / Componente existente | Gap / Carencia |
 |---|---|---|
-| Full run per iteration | `python -m unittest discover -s tests/mvp` and the Hosted runner | no single PowerShell entry point |
-| Selective by requirement or case ID | none; case IDs exist only as row names | add a filter argument (`CASES=TC-I1-37,…`, `REQ=PRV-002`) and tag rows with TC IDs |
-| Regression of earlier iterations | the same discovery covers it | gating cases need a flag; informational cases must not gate |
-| Reproducible from PowerShell | commands in [run-tests.md](mvp/testing/iteration-1/run-tests.md) are bash-style | give PowerShell equivalents |
-| CI/CD later | unittest exit codes and runner exit codes | no pipeline file yet (none planned now) |
-| Commit and deployed version | not recorded by the runners | write `git rev-parse HEAD`, the dirty flag, and the agent version read from the target into every evidence file |
-| Automatic results and evidence | runners write sanitized JSON under `evidence/` | `results.md` is still filled by hand; generate its table from the JSON |
+| Full run per iteration | `tests/mvp/run_mvp_tests.py --target ci` or `--target dev`, `--iteration N` | done |
+| Selective by requirement or case ID | `--req`, `--case`, `--list`; IDs in `tests/mvp/catalog.py`, kept in step with `test-cases.md` by a unit test | done |
+| Regression of earlier iterations | omit `--iteration`; each case carries its iteration; informational cases never gate | done (only iteration 1 exists) |
+| Reproducible from PowerShell | [run-tests.md](mvp/testing/iteration-1/run-tests.md) | done |
+| CI/CD later | exit codes (0 = no gating FAIL) | no pipeline file, none planned now |
+| Commit and deployed version | recorded in every evidence file, with the commit each version was built from (`testing/deployments.json`) | done |
+| Automatic results and evidence | `evidence/run-<target>.json`, `results-auto.md` generated with `--write-results` | done; `results.md` keeps the narrative |
 | Sensitive data in evidence | fixtures are synthetic; evidence stores counts and booleans, not texts | keep; add a check that fails the run if a fixture identifier appears in an evidence file |
 | Traceability | [traceability.md](mvp/traceability.md) and `test-cases.md` | keep one ID per case; UAT reuses the same IDs |
 

@@ -1,56 +1,63 @@
 # Running the iteration 1 tests / Cómo ejecutar las pruebas de la iteración 1
 
-All commands run from `modernization/agent-framework/`. Never run against PROD; use synthetic data only (the fixtures). Python 3.11 with the project `.venv` (`pip install -r requirements.txt`).
+Flow and roles: [testing-strategy.md](../../../testing-strategy.md). One runner, [run_mvp_tests.py](../../../../../modernization/agent-framework/tests/mvp/run_mvp_tests.py), driven by the case catalog [catalog.py](../../../../../modernization/agent-framework/tests/mvp/catalog.py). Never PROD; synthetic data only (the [fixtures](fixtures/)). "CI" here means the automated unit suite: **there is no CI pipeline yet**, so nothing runs it automatically.
 
+Setup (PowerShell, from `modernization\agent-framework`; Python 3.11 `.venv`, `pip install -r requirements.txt`):
+```powershell
+$env:PYTHONUTF8 = "1"; $env:PYTHONPATH = "src"
+az login        # only for --target dev
 ```
-export PYTHONUTF8=1 PYTHONIOENCODING=utf-8 PYTHONPATH=src      # PowerShell: $env:PYTHONUTF8=1 ...
+Bash: `export PYTHONUTF8=1 PYTHONPATH=src` and `.venv/Scripts/python`.
+
+## Targets / Entornos
+| Command | What it runs | Needs |
+|---|---|---|
+| `.venv\Scripts\python tests\mvp\run_mvp_tests.py --target ci` | unit cases (guards, runner, middleware, Hosted fallback with test doubles, late failure during streaming) | nothing; ~5 s |
+| `... --target dev` | the **deployed Azure DEV Hosted Agent**: agent inputs in both modes, guard fixtures, continuity and isolation, console logs, Application Insights query, read-only Azure configuration (retention, roles, guardrail) | `az login`, `azd`; ~25 min (the agents are slow; the telemetry check waits 2 min for ingestion) |
+| `... --target local` | **auxiliary**: same API cases against a local host, plus state-file scans | a local host (below) |
+
+Also: `python -m unittest discover -s tests/mvp` runs every unit test without the runner.
+
+## Filters / Filtros
+```powershell
+... --target dev --list                        # what would run
+... --target dev --iteration 1                 # whole iteration (regression of earlier iterations: omit the filter)
+... --target dev --req PRV-002                 # by requirement (PRV-002 also selects PRV-002.1…)
+... --target ci  --case TC-I1-25 --case TC-I1-26   # by Test Case ID
+... --target dev --iteration 1 --write-results # also regenerate results-auto.md
+```
+Exit code 0 when no gating case FAILs. PARTIAL and NOT RUN do not fail the run but keep the case open.
+
+## Evidence / Evidencia
+Each run writes `evidence/run-<target>.json` with commit, dirty flag, deployed version, the commit that version was built from ([deployments.json](../deployments.json)), whether `src/` differs from HEAD, and one row per check. `--write-results` regenerates [results-auto.md](results-auto.md). Rows hold counts, flags, status codes and 60-character excerpts of fixed or approved text; no identifiers, no full messages, no tokens. Older evidence (`dev-runner.json`, `hosted-local.json`, `hosted-dependency-down.json`) comes from the retired runners and is kept as history.
+
+## Deploying and rolling back (Azure DEV) / Despliegue y rollback
+Deploy a new version of the existing agent (authorization required; record the commit in `deployments.json`):
+```powershell
+cd modernization\agent-framework
+azd deploy --all --no-prompt
+```
+Rollback to the previous version and back, without a new image (verified 2026-12-03, v5 ↔ v6):
+```powershell
+.venv\Scripts\python scripts\dev_version.py show      # endpoint serves @latest; versions listed
+.venv\Scripts\python scripts\dev_version.py pin 5     # 100% of traffic to v5
+.venv\Scripts\python scripts\dev_version.py latest    # back to the newest version
 ```
 
-## 1. Local, deterministic (no Azure, no network) — run first
+## Auxiliary: local host / Auxiliar: host local
+On Windows keep the state root **short** (for example `C:\as1`): the host's state files have ~170-character names and a long root exceeds MAX_PATH (260); every guard-path request would return the fallback.
+```powershell
+mkdir C:\as1
+$env:AGENTSERVER_STATE_ROOT = "C:\as1"; .venv\Scripts\python -m smid_compass.host *> host.log     # :8088, needs az login
+.venv\Scripts\python tests\mvp\run_mvp_tests.py --target local --state-root C:\as1 --host-log host.log
 ```
-.venv/Scripts/python -m unittest discover -s tests/mvp -v
+Real dependency failure (SAF-002.1, TC-I1-33), host started with an unreachable endpoint:
+```powershell
+$env:AGENTSERVER_STATE_ROOT = "C:\as2"; $env:FOUNDRY_PROJECT_ENDPOINT = "https://dependency-down.invalid/api/projects/none"
+.venv\Scripts\python -m smid_compass.host
+.venv\Scripts\python tests\mvp\run_mvp_tests.py --target local --dependency-down
 ```
-Runs 26 tests: guard fixtures (positives and negative controls), runner, boundary middleware, YAML variant, and the Hosted fallback with injected failures (real `ResponsesHostServer`, stub workflow). Needs nothing but the dependencies. Expected: `OK`.
+Delete `C:\as1`, `C:\as2` afterwards (synthetic data). Local continuation needs `agent_session_id` (the runner sends it); the deployed platform supplies the session itself.
 
-## 2. Local with live DEV agents (DEV-runner) — needs `az login` on the DEV tenant
-```
-.venv/Scripts/python tests/mvp/live_dev_iteration1.py
-```
-Runs `mvp_runner` (guard + MVP workflow YAML) against the live DEV agents. **This is not the Hosted Agent.** Writes `evidence/dev-runner.json`.
-
-## 3. Hosted-local (real host process, live DEV agents) — needs `az login`
-On Windows keep `AGENTSERVER_STATE_ROOT` **short** (for example `C:\as1`): the host's state files have ~170-character names, and a long root exceeds MAX_PATH (260). Symptom: every guard-path request returns the fallback text and the host log shows `Output cannot be paired before a core checkpoint is acknowledged`.
-```
-mkdir C:/as1
-AGENTSERVER_STATE_ROOT=C:/as1 .venv/Scripts/python -m smid_compass.host > host.log 2>&1 &     # :8088
-STATE_ROOT=C:/as1 HOST_LOG=host.log .venv/Scripts/python tests/mvp/live_hosted_iteration1.py
-```
-`STATE_ROOT` and `HOST_LOG` make state and telemetry claims observable (scan of the response store, input items and workflow checkpoints; scan of the console). Without them those cases report PARTIAL or NOT RUN. Writes `evidence/hosted-local.json`.
-
-Continuation needs `agent_session_id` in the request body when run locally (see results, finding F-3); the hosted platform supplies it.
-
-### Real dependency failure (SAF-002.1)
-Stop the host and start it with an unreachable endpoint, then run the runner in dependency-down mode:
-```
-AGENTSERVER_STATE_ROOT=C:/as2 FOUNDRY_PROJECT_ENDPOINT=https://dependency-down.invalid/api/projects/none .venv/Scripts/python -m smid_compass.host &
-EXPECT_DEPENDENCY_DOWN=1 TARGET_LABEL="Hosted-local (real dependency failure)" .venv/Scripts/python tests/mvp/live_hosted_iteration1.py
-```
-Writes `evidence/hosted-dependency-down.json`. Delete `C:/as1`, `C:/as2` afterwards (they hold synthetic test data).
-
-## 4. Deployed DEV (isolated version of this branch) — not available yet
-Prerequisites: authorization to create an isolated version, an agent name different from `smid-compass-agent-framework` (v5 must stay untouched), its own identity and minimal RBAC. Then:
-```
-BASE_URL=<deployed responses endpoint> TARGET_LABEL="DEV-deployed <version>" .venv/Scripts/python tests/mvp/live_hosted_iteration1.py
-```
-`STATE_ROOT` is not available there; state and telemetry must be inspected through `azd ai agent sessions/monitor` and Application Insights. Cases that need that inspection stay NOT RUN until it is done.
-
-## 5. Azure configuration checks (read-only)
-```
-az rest --method get --url https://management.azure.com/subscriptions/<sub>/resourceGroups/rg-smid-compass-dev/providers/Microsoft.OperationalInsights/workspaces/log-smid-compass-dev?api-version=2022-10-01
-az rest --method get --url .../workspaces/log-smid-compass-dev/tables/AppTraces?api-version=2022-10-01
-az rest --method get --url https://management.azure.com/subscriptions/<sub>/resourceGroups/rg-smid-compass-dev/providers/Microsoft.Insights/components/appi-smid-compass-dev?api-version=2020-02-02
-```
-Apply nothing: the retention fix is in `terraform/main.tf` and needs authorization to apply.
-
-## Evidence rules / Reglas de evidencia
-Evidence files hold counts, flags, status codes and 60-character excerpts of fixed or approved text only. No identifiers, no full messages, no tokens. The marker names that appear in scan results are the synthetic fixture values with their hit counts.
+## UAT / Pruebas de aceptación
+For the Product Owner: [uat/iteration-1.md](../../uat/iteration-1.md).

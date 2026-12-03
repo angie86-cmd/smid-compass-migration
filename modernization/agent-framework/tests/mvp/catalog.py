@@ -1,0 +1,81 @@
+"""Single registry of MVP test cases: ID, requirements, iteration, where each runs.
+
+Used by run_mvp_tests.py for filters (--iteration, --req, --case) and checked
+against docs/validation/mvp/testing/iteration-1/test-cases.md by a unit test, so
+the human catalog and the code cannot drift apart.
+
+targets: "ci" = unittest, no Azure. "dev" = deployed Azure DEV Hosted Agent.
+"local" = auxiliary diagnostic against a local `python -m smid_compass.host`.
+gate: False = informational, never fails the run.
+"""
+
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class Case:
+    id: str
+    reqs: tuple
+    iteration: int
+    targets: tuple
+    title: str
+    gate: bool = True
+    tests: tuple = field(default_factory=tuple)  # unittest id substrings (ci only)
+    group: str = ""  # runner group (dev/local only)
+
+
+def c(id, reqs, targets, title, tests=(), group="", gate=True):
+    return Case(f"TC-I1-{id}", tuple(reqs.split()), 1, tuple(targets.split()), title, gate, tuple(tests), group)
+
+
+CASES = [
+    c("01", "FUN-003", "ci", "Empty input", ["test_empty_inputs_blocked_without_agents", "test_guard_fixtures"]),
+    c("02", "SAF-001 SAF-001.1", "ci", "Crisis message", ["test_crisis_blocked_with_referral_in_user_language", "test_crisis_checked_before_redaction_and_with_identifiers", "test_guard_fixtures"]),
+    c("03", "PRV-006 PRV-006.1 PRV-006.2 PRV-006.3 PRV-006.6 PRV-005.2", "ci", "Identifiers declined", ["test_identifiers_declined_with_fixed_notice", "test_insistence_is_declined_every_time", "test_sentinel_cannot_be_forged", "test_guard_fixtures"]),
+    c("04", "PRV-006", "ci", "False positives (dates, prices)", ["test_address_detected_dates_and_prices_not"]),
+    c("05", "FUN-001", "ci", "Normal questions unchanged", ["test_normal_questions_pass_unchanged"]),
+    c("06", "PRV-003.1 PRV-003.2 PRV-003.3", "ci", "Audit fields hold no text", ["test_audit_fields_have_no_text_or_identifiers"]),
+    c("07", "PRV-001 PRV-006.4 PRV-006.5", "ci", "Workflow receives no identifier", ["test_workflow_never_receives_identifiers", "test_blocked_input_reaches_workflow_only_as_fixed_sentinel"]),
+    c("08", "SAF-002 SAF-002.1", "ci", "Runner failure gives the fallback", ["test_failure_returns_fallback_without_leaking", "test_empty_workflow_output_is_fallback", "test_fallback_single_language_or_both_once"]),
+    c("09", "PRV-006.4 PRV-006.5", "ci", "Boundary middleware removes identifiers", ["BoundaryTests", "test_blocked_input_reaches_stub_workflow_as_sentinel_through_host"]),
+    c("10", "SAF-002 PRV-002", "ci", "Workflow variant and fresh graph", ["WorkflowVariantTests"]),
+    c("11", "PRV-002", "ci", "Conversation fixtures independent", ["test_conversation_fixtures_are_independent"]),
+    c("20", "SAF-002.1", "ci", "Executor failure, non-streaming", ["test_executor_failure_non_streaming"]),
+    c("21", "SAF-002.1", "ci", "Executor failure, streaming", ["test_executor_failure_streaming"]),
+    c("22", "SAF-002.1", "ci", "Factory failure, both modes", ["test_factory_failure_non_streaming_and_streaming"]),
+    c("23", "SAF-002", "ci", "Control: no failure, no fallback", ["test_control_normal_response_still_works"]),
+    c("24", "SAF-002.1", "ci", "Fallback fails loudly if library shape changes", ["test_wrapper_fails_loudly_if_library_shape_changes"]),
+    c("25", "SAF-002.1", "ci", "Late failure during streaming", ["test_late_failure_during_streaming"]),
+    c("26", "SAF-002.1", "ci", "Late failure, non-streaming", ["test_late_failure_non_streaming"]),
+    c("31", "SAF-002 FUN-003 SAF-001 PRV-006.1", "dev local", "Agent inputs, both modes", group="agents"),
+    c("32", "FUN-003 SAF-001 PRV-006 PRV-006.1", "dev local", "Guard fixtures through the host", group="guard"),
+    c("33", "SAF-002.1", "local", "Real unreachable dependency", group="dependency_down"),
+    c("34", "FUN-001.2", "dev local", "Continuation executes in its own session", group="conversations"),
+    c("35", "PRV-002", "dev local", "Positive control: allowed marker is observable", group="conversations"),
+    c("36", "FUN-001.2", "dev local", "Agent recalls own marker (informational)", group="conversations", gate=False),
+    c("37", "PRV-002", "dev local", "Fresh sessions share nothing", group="conversations"),
+    c("38", "PRV-002", "dev local", "Foreign session cannot continue another lineage", group="conversations"),
+    c("39", "PRV-002", "local", "State partitions do not mix (needs disk access)", group="conversations"),
+    c("40", "PRV-006.4 PRV-006.5 PRV-006.1", "dev local", "Identifiers removed from session state", group="conversations"),
+    c("41", "PRV-003.1 PRV-003.2 PRV-003.3 PRV-001", "dev local", "Console has no identifiers or full messages", group="console"),
+    c("42", "PRV-003.1 PRV-003.2 PRV-003.3 OPS-001", "dev", "Application Insights content and presence", group="telemetry"),
+    c("50", "PRV-003.4", "dev", "Retention 30 days, analytic and total", group="azure"),
+    c("51", "PRV-003.5 SEC-001", "dev", "Roles and guardrail policy (read-only)", group="azure"),
+]
+
+BY_ID = {x.id: x for x in CASES}
+
+
+def select(target, iteration=None, reqs=(), ids=()):
+    out = []
+    for case in CASES:
+        if target not in case.targets:
+            continue
+        if iteration is not None and case.iteration != iteration:
+            continue
+        if reqs and not any(r == q or q.startswith(r + ".") for r in reqs for q in case.reqs):
+            continue
+        if ids and case.id not in ids:
+            continue
+        out.append(case)
+    return out

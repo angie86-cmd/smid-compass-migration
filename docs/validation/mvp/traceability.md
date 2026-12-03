@@ -8,7 +8,7 @@ Ver [requisitos](../../specs/mvp/requirements.md) y [casos de prueba propuestos]
 | --- | --- | --- |
 | FUN-001 | TC-FUN-001 | Pending / Pendiente (iteration 2) |
 | SAF-001 | TC-SAF-001 | Pending / Pendiente |
-| SAF-002 | TC-SAF-002 | Pending / Pendiente |
+| SAF-002 | PASS | TC-I1-23, 31 | CI; Azure DEV v6, stream and non-stream |
 | PRV-001 | PARTIAL | TC-I1-03, 07, 40 | input boundary PASS; outgoing search query deferred to iteration 2 |
 | SEC-001 | TC-SEC-001 | Pending / Pendiente |
 | WEB-001 | TC-WEB-001 | Pending / Pendiente |
@@ -21,21 +21,21 @@ Iteration 1 status: **NOT COMPLETED.** Details, environments and actions: [itera
 
 | Requirement / Requisito | Result / Resultado | Implementation or test / Implementación o prueba | Environment and scope / Entorno y alcance |
 | --- | --- | --- | --- |
-| FUN-003 | PASS | tests/mvp/test_iteration1_deterministic.py; live_dev / live_hosted | CI, DEV-runner, Hosted-local |
-| SAF-001, SAF-001.1 | PARTIAL | same | CI, DEV-runner, Hosted-local (single turn); follow-ups NOT RUN |
-| SAF-002 | PASS (local) | same | DEV-runner, Hosted-local (streaming and not); deployed NOT RUN |
-| SAF-002.1 | PASS (Hosted-local) | fallback.py; test_hosted_fallback.py; live_hosted (TC-I1-20…24, 33) | injected and real dependency failure, both modes; deployed NOT RUN |
+| FUN-003 | PASS | TC-I1-01, 31, 32 | CI; Azure DEV v6 |
+| SAF-001, SAF-001.1 | PARTIAL | TC-I1-02, 31, 32 | CI; Azure DEV v6 (single turn); follow-ups without keyword not covered |
+| SAF-002 | PASS | TC-I1-23, 31 | CI; Azure DEV v6, stream and non-stream |
+| SAF-002.1 | PASS (CI, aux) | fallback.py; TC-I1-20…26, 33 | injected failures incl. late failure during streaming; real dependency failure local; not demonstrable in DEV |
 | PRV-001 | PARTIAL | TC-I1-03, 07, 40 | input boundary PASS; outgoing search query deferred to iteration 2 |
 | PRV-001.1, PRV-001.2 | NOT RUN | — | deferred with Web Search (iteration 2) |
-| PRV-002 | PARTIAL | live_hosted (TC-I1-34…39); fixtures/conversations.json | state/response isolation PASS; agent-level memory absent (FUN-001.2); deployed NOT RUN |
-| PRV-003.1–.3 | PASS Hosted-local / FAIL v5 | host.py, Dockerfile, guards.py; TC-I1-41 | console scan 0 hits; deployed NOT RUN |
-| PRV-003.4 | FAIL (effective) | terraform/main.tf (30 d, not applied); TC-I1-50 | DEV-Azure read: App* 90 d; configuration evidence only |
+| PRV-002 | PARTIAL | TC-I1-34…39; fixtures/conversations.json | Azure DEV v6: sessions isolated, foreign session refused; agent memory absent (FUN-001.2) |
+| PRV-003.1–.3 | PARTIAL | host.py, guards.py; TC-I1-06, 41, 42 | v6 console 0 hits; Application Insights receives no telemetry (nothing to inspect) |
+| PRV-003.4 | PASS (configuration) | terraform/main.tf, retention.tf; TC-I1-50 | Azure DEV read: workspace, component and 12 tables 30/30; Terraform state tracking pending |
 | PRV-003.5 | PARTIAL | — | DEV-Azure role listing; definition of authorized staff pending |
 | PRV-003.6, .7 | PASS | validation/mvp/*.json | metadata only |
 | PRV-004, .1, .2; PRV-005, .1, .3; GDPR-003; AIA-003 | BLOCKED | privacy-notice-draft.md | no chat client |
 | PRV-005.2 | PASS | guards.py | CI |
-| PRV-006, .1, .2, .3, .6 | PASS | guards.py; fixtures/guard-inputs.json (TC-I1-03, 31, 32) | CI, DEV-runner, Hosted-local |
-| PRV-006.4, .5 | PARTIAL | boundary.py; TC-I1-40 | Hosted-local PASS (responses, input items, 215 state files, later turn); Foundry memory not observable; deployed NOT RUN |
+| PRV-006, .1, .2, .3, .6 | PASS | guards.py; TC-I1-03, 31, 32 | CI; Azure DEV v6 |
+| PRV-006.4, .5 | PARTIAL | boundary.py; TC-I1-40 | Azure DEV v6: responses and input items clean; deployed state store not readable; local scan clean (aux) |
 | SEC-001 | PARTIAL | — | DEV-Azure guardrails PASS; excess tool, no RAI on OutOfScope |
 | SEC-001.1–.3 | NOT RUN | — | deferred with Web Search (iteration 2) |
 | OPS-001 | NOT RUN | — | no App* rows; console via azd monitor |
