@@ -9,7 +9,7 @@ Test flow and gates / Flujo de pruebas: [testing-strategy.md](../testing-strateg
 | Aprobar las pruebas críticas de la versión candidata y resolver los defectos críticos. | Pass critical tests for the release candidate and resolve critical defects. |
 | Revisar permisos, tratamiento de datos, respuesta de contingencia y monitorización. | Review permissions, data handling, fallback behavior, and monitoring. |
 | Registrar los riesgos residuales, sus responsables y la decisión explícita. | Record residual risks, their owners, and the explicit decision. |
-| Validar el acceso desde móvil, el aviso de privacidad y el canal de feedback antes de publicar en Linktree. | Verify mobile access, the privacy notice, and the feedback channel before publishing on Linktree. |
+| Validar en el enlace al chat publicado con Publish de Foundry, desde móvil, el aviso de privacidad, la etiqueta de IA y el canal de feedback antes de enlazar en Linktree. | Verify on the chat link published with Foundry Publish, from mobile, the privacy notice, the AI label and the feedback channel before linking from Linktree. |
 
 ## EU governance checks / Comprobaciones de gobernanza de la UE
 

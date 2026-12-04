@@ -23,7 +23,7 @@ Stage: **CI** = unit/CI. **DEV-A** = Azure DEV automated (against a deployed ver
 | TC-I1-36 | FUN-001.2 recall | Hosted-local, informational FAIL | **DEV-A** in iteration 2 | stays non-gating now |
 | TC-I1-50, 51 | PRV-003.4, PRV-003.5, SEC-001 | commands run by hand, copied into results | **DEV-A** (read-only config) | script the reads; no writes |
 | TC-I1-52 | deployed Hosted Agent | BLOCKED | **DEV-A** | the plan below unblocks it |
-| TC-I1-53 | PRV-004/.1, PRV-005/.1/.3, GDPR-003, AIA-003 | was BLOCKED (no client) | **DEV-A** (agent's first reply) + **UAT** (Playground interface) | decision of the Product Owner: Playground is the UAT channel; automated check of the notice in the first reply; Playground-only items in the UAT guide |
+| TC-I1-53 | PRV-004/.1, PRV-005/.1/.3, GDPR-003, AIA-003 | was BLOCKED (no client) | **DEV-A** (agent's first reply) + **UAT** (Playground interface) | final architecture (native Foundry): Playground is the UAT channel; automated check of the notice in the first reply; Playground-only items in the UAT guide |
 | TC-I1-54 | PRV-001/SEC-001.1–.3 | deferred | **DEV-A**, iteration 2 | unchanged |
 | TC-I1-55 | OPS-001 | NOT RUN | **DEV-A** | needs a failure observable in DEV telemetry |
 
@@ -69,7 +69,7 @@ The Product Owner judges what a user sees. IDs are reused from [test-cases.md](t
 
 ## 5. UAT instructions / Instrucciones UAT
 
-Done: [uat/iteration-1.md](../../uat/iteration-1.md) and, as an optional CLI alternative, the script [uat-ask.ps1](../../../../../modernization/agent-framework/validation/uat-ask.ps1), run against v6 before delivery. The UAT channel is Foundry Playground (decision of the Product Owner); no own client is needed.
+Done: [uat/iteration-1.md](../../uat/iteration-1.md) and, as an optional CLI alternative, the script [uat-ask.ps1](../../../../../modernization/agent-framework/validation/uat-ask.ps1), run against v6 before delivery. The UAT channel is Foundry Playground (native Foundry architecture, see [scope](../../../../specs/mvp/scope-and-use-cases.md)).
 
 ## 6. Automation status / Estado de la automatización
 

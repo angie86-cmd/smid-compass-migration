@@ -14,6 +14,7 @@ Instructions for coding agents and contributors. This file points to the existin
 - Technical tests are automated and are the agent's responsibility; the Product Owner runs UAT only. Add a case to the catalog (`tests/mvp/catalog.py` and `test-cases.md`) before or with the code it covers.
 - Removal or deletion of data counts as proven only by inspecting state, never by a response that says so.
 - Documentation is bilingual (Spanish and English). Keep KISS, DRY, YAGNI: reuse the existing runner and fixtures; no new test framework.
+- Architecture is final: native Foundry capabilities only (UAT in Foundry Playground, release with Foundry Publish, users reach the published chat link). No own frontend in any iteration; do not propose one ([scope](docs/specs/mvp/scope-and-use-cases.md)).
 - Do not push, merge or deploy without authorization.
 
 ## Running tests

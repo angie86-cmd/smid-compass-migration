@@ -1,6 +1,6 @@
 # UAT guide, iteration 1 (Foundry Playground) / Guía UAT, iteración 1 (Foundry Playground)
 
-For the Product Owner. **Channel: Microsoft Foundry Playground, the official UAT interface (Product Owner decision); no own frontend is needed.** Azure DEV only, never PROD. Technical checks (routing, state, telemetry, configuration, the notice text in the first reply) are automated and not part of this guide: see [results](../testing/iteration-1/results.md). Case IDs are the ones in [test-cases.md](../testing/iteration-1/test-cases.md); the earlier version 5 checklist is in [pruebas-de-usuario.md](../../../../modernization/agent-framework/validation/pruebas-de-usuario.md) (do not repeat it). / Canal: Foundry Playground. Las pruebas técnicas están automatizadas; aquí solo se juzga lo que ve la persona usuaria.
+For the Product Owner. **Channel: Microsoft Foundry Playground (final architecture: native Foundry capabilities, see [scope](../../../specs/mvp/scope-and-use-cases.md)).** Azure DEV only, never PROD. Technical checks (routing, state, telemetry, configuration, the notice text in the first reply) are automated and not part of this guide: see [results](../testing/iteration-1/results.md). Case IDs are the ones in [test-cases.md](../testing/iteration-1/test-cases.md); the earlier version 5 checklist is in [pruebas-de-usuario.md](../../../../modernization/agent-framework/validation/pruebas-de-usuario.md) (do not repeat it). / Canal: Foundry Playground. Las pruebas técnicas están automatizadas; aquí solo se juzga lo que ve la persona usuaria.
 
 ## 1. Once / Una vez
 Open the Foundry portal, project `smid-compass`, agent `smid-compass-agent-framework`, and open its Playground. Start **a new conversation for each row** unless the row says follow-up. Note the agent version shown by the portal (expected **6**). / Abre el Playground del agente; una conversación nueva por fila.
@@ -36,4 +36,4 @@ These are quality points, not technical failures. Code does not fix them in iter
 ## 4. Recording / Registro
 Write for each row the date, the agent version (6), and the judgement. Send the filled table to Code to be added to the results. / Anota fecha, versión y juicio.
 
-What only Playground can show is judged here; what the agent says in its reply is automated (TC-I1-53). / Lo que solo muestra Playground se juzga aquí.
+What only Foundry's interface can show is judged here, in Playground now and again on the published chat link before release; what the agent says in its reply is automated (TC-I1-53). / Lo que solo muestra Playground se juzga aquí.
