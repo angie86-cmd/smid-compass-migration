@@ -27,9 +27,9 @@ Commit `c7937bd` (dirty) · deployed version n/a (commit n/a; src differs from H
 | TC-I1-25 | SAF-002.1 | **PASS** | 1 | yes |
 | TC-I1-26 | SAF-002.1 | **PASS** | 1 | yes |
 
-## Azure DEV deployed — 2026-12-03T18:21:00+00:00
+## Azure DEV deployed — 2026-12-04T15:14:47+00:00
 
-Commit `c7937bd` (dirty) · deployed version 6 (commit c7937bd; src differs from HEAD: False) · filters: {'iteration': 1, 'req': [], 'case': []}
+Commit `48aae3c` (dirty) · deployed version 6 (commit c7937bd; src differs from HEAD: False) · filters: {'iteration': 1, 'req': [], 'case': []}
 
 | Case | Requirements | Result | Rows | Gate |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ Commit `c7937bd` (dirty) · deployed version 6 (commit c7937bd; src differs from
 | TC-I1-38 | PRV-002 | **PASS** | 1 | yes |
 | TC-I1-40 | PRV-006.1 PRV-006.4 PRV-006.5 | **PARTIAL** | 1 | yes |
 | TC-I1-41 | PRV-001 PRV-003.1-.3 | **PASS** | 1 | yes |
-| TC-I1-42 | OPS-001 PRV-003.1-.3 | **PARTIAL** | 1 | yes |
+| TC-I1-42 | PRV-003.1-.3 | **FAIL** | 1 | yes |
 | TC-I1-50 | PRV-003.4 | **PASS** | 1 | yes |
 | TC-I1-51 | PRV-003.5 SEC-001 | **PARTIAL** | 1 | yes |
 

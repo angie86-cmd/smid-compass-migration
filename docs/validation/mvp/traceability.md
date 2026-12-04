@@ -28,7 +28,7 @@ Iteration 1 status: **NOT COMPLETED.** Details, environments and actions: [itera
 | PRV-001 | PARTIAL | TC-I1-03, 07, 40 | input boundary PASS; outgoing search query deferred to iteration 2 |
 | PRV-001.1, PRV-001.2 | NOT RUN | — | deferred with Web Search (iteration 2) |
 | PRV-002 | PARTIAL | TC-I1-34…39; fixtures/conversations.json | Azure DEV v6: sessions isolated, foreign session refused; agent memory absent (FUN-001.2) |
-| PRV-003.1–.3 | PARTIAL | host.py, guards.py; TC-I1-06, 41, 42 | v6 console 0 hits; Application Insights receives no telemetry (nothing to inspect) |
+| PRV-003.1–.3 | FAIL (telemetry) | host.py, guards.py; TC-I1-06, 41, 42 | v6 console 0 hits; with Application Insights connected the Foundry service records message content (TC-I1-42 FAIL, 2026-12-04); connection removed |
 | PRV-003.4 | PASS (configuration) | terraform/main.tf, retention.tf; TC-I1-50 | Azure DEV read: workspace, component and 12 tables 30/30; Terraform state tracking pending |
 | PRV-003.5 | PARTIAL | — | DEV-Azure role listing; definition of authorized staff pending |
 | PRV-003.6, .7 | PASS | validation/mvp/*.json | metadata only |

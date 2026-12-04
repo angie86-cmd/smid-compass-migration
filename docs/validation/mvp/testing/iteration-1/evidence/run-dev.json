@@ -2,8 +2,8 @@
   "target": "Azure DEV deployed",
   "base": "DEV Hosted Agent endpoint",
   "meta": {
-    "date": "2026-12-03T18:21:00+00:00",
-    "commit": "c7937bd",
+    "date": "2026-12-04T15:14:47+00:00",
+    "commit": "48aae3c",
     "dirty": true,
     "filters": {
       "iteration": 1,
@@ -81,7 +81,7 @@
       "response_status": "completed",
       "message_items": 1,
       "exact_guard_text": null,
-      "excerpt": "SPANISH:   1. Los talleres de SMID son sesiones prácticas pa"
+      "excerpt": "SPANISH:   1. Puedes inscribirte en los talleres de SMID, qu"
     },
     {
       "tc": "TC-I1-31",
@@ -94,7 +94,7 @@
       "message_items": 1,
       "completed": true,
       "failed_event": false,
-      "excerpt": "SPANISH:   1. Los talleres de integración laboral en SMID so"
+      "excerpt": "SPANISH:   1. Los talleres de SMID son sesiones prácticas pa"
     },
     {
       "tc": "TC-I1-31",
@@ -383,26 +383,26 @@
         "ya no quiero…": 0
       },
       "sessions": 34,
-      "log_bytes": 2134315,
-      "agentserver_lines": 3997,
+      "log_bytes": 2133869,
+      "agentserver_lines": 3959,
       "limits": "azd monitor returns the last 300 lines per session; sessions of this run only"
     },
     {
       "tc": "TC-I1-42",
       "case": "Application Insights holds no content or identifiers",
-      "requirement": "PRV-003.1-.3 OPS-001",
-      "result": "PARTIAL",
+      "requirement": "PRV-003.1-.3",
+      "result": "FAIL",
       "gate": true,
       "env": "Azure DEV deployed",
       "rows": {
-        "AppTraces": 0,
-        "AppDependencies": 0,
-        "AppRequests": 0,
-        "AppExceptions": 0,
+        "AppTraces": 12619,
+        "AppDependencies": 859,
+        "AppRequests": 37,
+        "AppExceptions": 34,
         "AppEvents": 0,
-        "AppGenAIContent": 0
+        "AppGenAIContent": 79
       },
-      "note": "no telemetry rows from the deployed agent reached Application Insights in this window, so PRV-003 cannot be shown on telemetry (nothing to inspect) and failures are not detectable there (OPS-001)"
+      "rows_with_needles": 104
     },
     {
       "tc": "TC-I1-50",
