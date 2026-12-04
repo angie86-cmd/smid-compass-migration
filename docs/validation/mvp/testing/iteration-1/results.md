@@ -42,7 +42,7 @@ Azure DEV v6 per case: TC-I1-31 **PASS** (16 rows: 8 inputs × stream and non-st
 | **PRV-002** | **PARTIAL** | v6: fresh sessions share nothing (TC-I1-37), a continuation from another session shows no data (38), the positive control proves a datum is observable in its own session (35). Agent-level memory does not exist yet (36), so isolation of agent memory cannot be shown; local state files never mix markers (39, aux) |
 | **PRV-003.1–.3** | **PASS** (v8) | D-2: project disconnected, container telemetry only; TC-I1-42 0 GenAI rows, 0 identifier/marker rows; v6 connected-run FAIL kept as history |
 | **PRV-003.4** | **PASS** (configuration) | TC-I1-50: workspace 30, component 30, the 12 Compass `App*` tables analytic 30 and total 30, plan Analytics. Data older than the setting is purged by the service on its own schedule (not observable here). Declared in `terraform/retention.tf` + `main.tf`; the Terraform state does not track the tables yet (F-10) |
-| PRV-003.5 | **PARTIAL** | Agent identity holds no role; guardrail policy all 9 filters blocking; 1 human holds a privileged role at subscription scope. SMID has not defined "authorized technical staff" |
+| PRV-003.5 | **PARTIAL (policy defined)** | PO decision 2026-12-04: authorized technical staff are Angie Carolina Angarita Soto, Anaismar Colmenarez and María Gabriela Sarmiento de Klumpner, all Azure administrators per PO confirmation. Organizational definition closed; effective RBAC verification remains partial (prior evidence unchanged). |
 | PRV-003.6/.7 | **PASS** | Evidence files contain only metadata, counts and fixed/approved excerpts |
 | PRV-004, PRV-004.1 | **PASS** (agent, v8) | D-3: TC-I1-27 (CI), TC-I1-53 es and de |
 | PRV-005, PRV-005.1, PRV-005.3 | **PASS** (agent, v8) | D-3: same checks |
@@ -80,7 +80,7 @@ Why it exists: the deployed state store is not readable (F-8), so the checks tha
 2. **PRV-006.4/.5, PRV-002:** the deployed state store and agent-level memory are not observable; agent memory (FUN-001.2) is iteration 2.
 3. **Terraform state:** `retention.tf` is declared; plan 2026-12-04: 12 to add, 0 to change, 0 to destroy; not applied (needs authorization).
 4. **SAF-001:** follow-ups without a crisis keyword; SMID review of the crisis wording.
-5. **PRV-003.5:** SMID must define "authorized technical staff"; one human holds a privileged role.
+5. **PRV-003.5:** authorized technical staff defined by the PO (see requirement result above); no organizational decision outstanding.
 6. ~~Privacy/AI notice~~ **RESOLVED (D-3, v8)**. Open for UAT in Foundry Playground: AI label, feedback control (PRV-004.2), crisis openers carry no notice (SMID decision).
 7. **UAT** by the Product Owner with [the guide](../../uat/iteration-1.md).
 8. SEC-001.2 **RESOLVED at agent level (D-1, v8)**. Still open: PRV-001.2 and real external-content tests (SEC-001.1–.3) need the Web Search step (iteration 2); unused `web_search` tool on SafetyAgent (iteration 2).
