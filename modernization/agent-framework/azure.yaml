@@ -59,9 +59,11 @@ services:
     # The Foundry project is deliberately NOT connected to Application Insights: that
     # connection turns on Foundry's service-side tracing, which stores full prompts and
     # answers (AppGenAIContent) and has no documented off switch (results F-7, defect D-2).
-    # The value comes from `azd env set APPLICATIONINSIGHTS_CONNECTION_STRING ...` (.azure/ is git-ignored).
+    # The value comes from `azd env set SMID_APPINSIGHTS_CONNECTION_STRING ...` (.azure/ is git-ignored). The platform reserves
+    # APPLICATIONINSIGHTS_CONNECTION_STRING (deploy rejects it), so host.py reads this variable.
     environmentVariables:
-      APPLICATIONINSIGHTS_CONNECTION_STRING: ${APPLICATIONINSIGHTS_CONNECTION_STRING}
+      - name: SMID_APPINSIGHTS_CONNECTION_STRING
+        value: ${SMID_APPINSIGHTS_CONNECTION_STRING}
     protocols:
       - protocol: responses
         version: 2.0.0

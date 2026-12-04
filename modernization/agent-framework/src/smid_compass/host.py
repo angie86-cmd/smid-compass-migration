@@ -125,6 +125,10 @@ def build_server(workflow=build_workflow, notice: bool = True) -> ResponsesHostS
         parse_response=parse_response,
         checkpoint_store_provider=CheckpointStoreProvider(allowed_checkpoint_types=_DECLARATIVE_CHECKPOINT_TYPES),
         prepare_options=discard_caller_model_options,
+        # OPS-001/PRV-003: own Application Insights connection, set by azure.yaml. The platform reserves
+        # APPLICATIONINSIGHTS_CONNECTION_STRING and injects it only when the Foundry project is connected to
+        # Application Insights, which would also switch on service-side tracing of full prompts and answers.
+        applicationinsights_connection_string=os.environ.get("SMID_APPINSIGHTS_CONNECTION_STRING") or None,
     )
     server.add_middleware(InputSanitizerMiddleware)  # PRV-006.4/.5: sanitize before the host stores input
     install_safe_fallback(server)  # SAF-002.1: fixed text instead of a generic response.failed
