@@ -28,6 +28,8 @@ Also: `python -m unittest discover -s tests/mvp` runs every unit test without th
 ```
 Exit code 0 when no gating case FAILs. PARTIAL and NOT RUN do not fail the run but keep the case open.
 
+Notes: the `ops` group (TC-I1-55) provokes a real failure with an oversized synthetic input (~1.4 MB) and waits 3 min for ingestion. The container exports telemetry through `SMID_APPINSIGHTS_CONNECTION_STRING` (set with `azd env set`, git-ignored; the platform reserves `APPLICATIONINSIGHTS_CONNECTION_STRING`). A filtered run (`--case`, `--req`) merges its rows into the existing evidence file.
+
 ## Evidence / Evidencia
 Each run writes `evidence/run-<target>.json` with commit, dirty flag, deployed version, the commit that version was built from ([deployments.json](../deployments.json)), whether `src/` differs from HEAD, and one row per check. `--write-results` regenerates [results-auto.md](results-auto.md). Rows hold counts, flags, status codes and 60-character excerpts of fixed or approved text; no identifiers, no full messages, no tokens. Older evidence (`dev-runner.json`, `hosted-local.json`, `hosted-dependency-down.json`) comes from the retired runners and is kept as history.
 

@@ -5,6 +5,8 @@
 Spec: `docs/specs/mvp/requirements.md` at `origin/main` `a1ddced`. Branch `iter1/privacy-safety-transparency`. Labels: PASS, FAIL, PARTIAL, NOT RUN, BLOCKED (concrete impediment only). Per-case results, evidence, findings and commands live in [testing/iteration-1/results.md](../testing/iteration-1/results.md) (one place, not repeated here); the generated per-case table is [results-auto.md](../testing/iteration-1/results-auto.md); flow: [testing-strategy.md](../../testing-strategy.md).
 
 ## Español
+**Actualización v8 (2026-12-04):** los defectos D-1 (SafetyAgent, SEC-001.2), D-2 (Application Insights, PRV-003.1–.3 y OPS-001) y D-3 (aviso de privacidad, TC-I1-53) están **RESUELTOS** en la v8 (commit `7382361`, imagen `azd-deploy-1796405053`) y SafetyAgent v2. Azure DEV v8: 31 PASS, 2 FAIL (TC-I1-36 ×2, informativos, iteración 2), 4 PARTIAL (TC-I1-40, 51, 54, 56). Detalle y evidencia original/de corrección: [registro de defectos](../testing/iteration-1/results.md). Lo que sigue describe la v6 y queda como historial. La iteración sigue **NO COMPLETADA** (pendientes: Web Search/contenido externo real, PRV-004.2, PRV-003.5, SAF-001, TC-I1-36, UAT).
+
 **Versión probada:** Hosted Agent DEV `smid-compass-agent-framework` **v6** (construida del commit `c7937bd`; ejecución del 2026-12-04 con el commit `48aae3c`); v5 queda como rollback verificado.
 
 | Entorno | Resultado |
@@ -18,6 +20,8 @@ Por requisito: **PASS** FUN-003, SAF-002, SAF-002.1 (CI/aux; no demostrable en D
 **Pendientes:** (1) con Application Insights conectado, el servicio de Foundry guarda el contenido de los mensajes (PRV-003.1–.3 FAIL, hallazgo F-7); la conexión se probó el 2026-12-04 y se retiró; hace falta un control de contenido del servicio o una decisión de la Product Owner; (2) estado desplegado y memoria de agentes no observables (FUN-001.2, iteración 2); (3) aplicar `terraform/retention.tf` para registrar las tablas en el estado (plan: 12 por añadir; necesita autorización); (3b) SEC-001.2: el prompt del SafetyAgent no trata el texto revisado como datos (cambio de prompt, no hecho: alcance); (4) seguimientos de SAF-001 y revisión SMID del texto de crisis; (5) definir «personal técnico autorizado» (PRV-003.5); (6) el agente debe mostrar el aviso de privacidad/IA en su primera respuesta (cambio + despliegue con autorización); en Playground la Product Owner observa la etiqueta de IA y el control de comentarios; (7) UAT de la Product Owner ([guía](../uat/iteration-1.md)); (8) Web Search en la iteración 2.
 
 ## English
+**v8 update (2026-12-04):** defects D-1 (SafetyAgent, SEC-001.2), D-2 (Application Insights, PRV-003.1–.3 and OPS-001) and D-3 (privacy notice, TC-I1-53) are **RESOLVED** on v8 (commit `7382361`, image `azd-deploy-1796405053`) and SafetyAgent v2. Azure DEV v8: 31 PASS, 2 FAIL (TC-I1-36 ×2, informational, iteration 2), 4 PARTIAL (TC-I1-40, 51, 54, 56). Detail and original/correction evidence: [defect register](../testing/iteration-1/results.md). What follows describes v6 and is kept as history. The iteration stays **NOT COMPLETED** (open: Web Search/real external content, PRV-004.2, PRV-003.5, SAF-001, TC-I1-36, UAT).
+
 **Version tested:** DEV Hosted Agent `smid-compass-agent-framework` **v6** (built from commit `c7937bd`; run of 2026-12-04 at commit `48aae3c`); v5 is the verified rollback.
 
 | Environment | Result |

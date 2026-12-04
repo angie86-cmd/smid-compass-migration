@@ -2,8 +2,8 @@
   "target": "CI",
   "base": "http://localhost:8088",
   "meta": {
-    "date": "2026-12-04T16:39:59+00:00",
-    "commit": "8b0a0e8",
+    "date": "2026-12-04T18:03:48+00:00",
+    "commit": "d55a237",
     "dirty": true,
     "filters": {
       "iteration": null,
@@ -201,6 +201,16 @@
       "gate": true,
       "env": "CI",
       "tests": 9,
+      "failures": 0
+    },
+    {
+      "tc": "TC-I1-28",
+      "case": "Container telemetry connection and content capture off",
+      "requirement": "OPS-001 PRV-003.2 PRV-003.3",
+      "result": "PASS",
+      "gate": true,
+      "env": "CI",
+      "tests": 4,
       "failures": 0
     }
   ]
