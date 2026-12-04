@@ -80,7 +80,7 @@ def _sse(raw):
 
 class HostedFallbackTests(unittest.TestCase):
     def post(self, kind, message, stream):
-        with TestClient(build_server(workflow=factory_for(kind))) as client:
+        with TestClient(build_server(workflow=factory_for(kind), notice=False)) as client:  # notice has its own tests
             r = client.post("/responses", json={"input": message, "stream": stream})
             return r
 

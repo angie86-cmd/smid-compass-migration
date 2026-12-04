@@ -54,6 +54,14 @@ services:
         memory: 1Gi
     kind: hosted
     name: smid-compass-agent-framework
+    # OPS-001 / PRV-003: the container sends its OWN telemetry (errors, latency, the
+    # fallback and audit lines; no message text) to the existing Application Insights.
+    # The Foundry project is deliberately NOT connected to Application Insights: that
+    # connection turns on Foundry's service-side tracing, which stores full prompts and
+    # answers (AppGenAIContent) and has no documented off switch (results F-7, defect D-2).
+    # The value comes from `azd env set APPLICATIONINSIGHTS_CONNECTION_STRING ...` (.azure/ is git-ignored).
+    environmentVariables:
+      APPLICATIONINSIGHTS_CONNECTION_STRING: ${APPLICATIONINSIGHTS_CONNECTION_STRING}
     protocols:
       - protocol: responses
         version: 2.0.0

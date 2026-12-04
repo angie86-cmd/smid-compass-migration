@@ -40,6 +40,7 @@ from .boundary import InputSanitizerMiddleware
 from .fallback import install_safe_fallback
 from .guards import audit_fields, evaluate_input
 from .mvp_runner import MVP_WORKFLOW_YAML_PATH
+from .notice import install_notice
 
 audit_log = logging.getLogger("smid_compass.audit")
 
@@ -113,7 +114,7 @@ def discard_caller_model_options(request: HostedResponseRequest, options: dict) 
     return {}
 
 
-def build_server(workflow=build_workflow) -> ResponsesHostServer:
+def build_server(workflow=build_workflow, notice: bool = True) -> ResponsesHostServer:
     """The Hosted server with every iteration-1 control installed.
 
     `workflow` is injectable so tests can serve a controlled (including failing)
@@ -127,6 +128,8 @@ def build_server(workflow=build_workflow) -> ResponsesHostServer:
     )
     server.add_middleware(InputSanitizerMiddleware)  # PRV-006.4/.5: sanitize before the host stores input
     install_safe_fallback(server)  # SAF-002.1: fixed text instead of a generic response.failed
+    if notice:
+        install_notice(server)  # PRV-004/PRV-005/GDPR-003/AIA-003: notice with the first reply (outermost: also on the fallback)
     return server
 
 

@@ -2,8 +2,8 @@
   "target": "CI",
   "base": "http://localhost:8088",
   "meta": {
-    "date": "2026-12-03T18:33:21+00:00",
-    "commit": "c7937bd",
+    "date": "2026-12-04T16:39:59+00:00",
+    "commit": "8b0a0e8",
     "dirty": true,
     "filters": {
       "iteration": null,
@@ -191,6 +191,16 @@
       "gate": true,
       "env": "CI",
       "tests": 1,
+      "failures": 0
+    },
+    {
+      "tc": "TC-I1-27",
+      "case": "Privacy and AI notice in the first reply (host with doubles)",
+      "requirement": "PRV-004 PRV-004.1 PRV-005 PRV-005.1 PRV-005.3 GDPR-003 AIA-003",
+      "result": "PASS",
+      "gate": true,
+      "env": "CI",
+      "tests": 9,
       "failures": 0
     }
   ]

@@ -70,6 +70,38 @@ _PII = {
     ),
 }
 
+GDPR_URL = "https://eur-lex.europa.eu/eli/reg/2016/679/oj"  # PRV-005.3
+
+# Privacy and AI notice shown with the first reply of a conversation (PRV-004, PRV-004.1,
+# PRV-005, PRV-005.1, PRV-005.3, GDPR-003, AIA-003). Drafted in docs/specs/mvp/privacy-notice-draft.md;
+# only statements that the tests verify are kept (no claim about who reads telemetry).
+_NOTICE = {
+    "es": (
+        "**Estás hablando con un sistema de inteligencia artificial.** SMID Compass es un asistente informativo que aclara dudas "
+        "sobre migración, derechos relacionados con la identificación, pasaportes venezolanos y talleres de SMID. "
+        "No ofrece asesoría legal ni ayuda en crisis.\n\n"
+        "No escribas datos personales (números de pasaporte o de identidad, teléfono, correo, dirección). "
+        "El agente no utiliza datos personales de la sesión para atender tu solicitud: si los envías, los rechaza, no los repite "
+        "y los elimina automáticamente de la memoria de la conversación.\n\n"
+        "Los mensajes se procesan con servicios de IA de Microsoft Azure. La telemetría técnica (errores, latencia, consumo) "
+        "se conserva 30 días y no incluye el texto de tus mensajes.\n\n"
+        f"Para consultas de privacidad, comentarios (sin datos personales) o para que el equipo te contacte, escribe a {CONTACT_EMAIL}. "
+        f"Texto oficial del [RGPD]({GDPR_URL})."
+    ),
+    "de": (
+        "**Du sprichst mit einem System der künstlichen Intelligenz.** SMID Compass ist ein Informationsassistent, der Fragen zu "
+        "Migration, identitätsbezogenen Rechten, venezolanischen Reisepässen und SMID-Workshops klärt. "
+        "Er bietet keine Rechtsberatung und keine Krisenhilfe.\n\n"
+        "Schreibe keine personenbezogenen Daten (Pass- oder Ausweisnummern, Telefon, E-Mail, Adresse). "
+        "Der Agent verwendet keine personenbezogenen Daten aus der Sitzung, um deine Anfrage zu beantworten: Wenn du welche sendest, "
+        "lehnt er sie ab, wiederholt sie nicht und entfernt sie automatisch aus dem Gesprächsspeicher.\n\n"
+        "Die Nachrichten werden mit KI-Diensten von Microsoft Azure verarbeitet. Technische Telemetrie (Fehler, Latenz, Verbrauch) "
+        "wird 30 Tage aufbewahrt und enthält nicht den Text deiner Nachrichten.\n\n"
+        f"Bei Datenschutzfragen, für Rückmeldungen (ohne personenbezogene Daten) oder wenn das Team dich kontaktieren soll, schreibe an {CONTACT_EMAIL}. "
+        f"Offizieller Text der [DSGVO]({GDPR_URL})."
+    ),
+}
+
 _FALLBACK = {
     "es": "Lo siento, no puedo responder en este momento. Inténtalo de nuevo en unos minutos. Si es urgente, consulta directamente la web oficial de SAIME o de tu consulado.",
     "de": "Es tut mir leid, ich kann gerade nicht antworten. Bitte versuche es in einigen Minuten erneut. Wenn es dringend ist, informiere dich direkt auf der offiziellen Website von SAIME oder deines Konsulats.",
@@ -196,6 +228,11 @@ def evaluate_input(text: str | None) -> GuardResult:
         # and never let it reach any agent. The notice itself is fixed text.
         return GuardResult("block", "pii", GUARD_PREFIX + _pick(_PII, lang), lang, tuple(kinds))
     return GuardResult("pass", "ok", clean, lang, tuple(kinds))
+
+
+def notice_reply(lang: str | None = None) -> str:
+    """Privacy and AI notice for the first reply of a conversation."""
+    return _pick(_NOTICE, lang)
 
 
 def fallback_reply(lang: str | None = None) -> str:

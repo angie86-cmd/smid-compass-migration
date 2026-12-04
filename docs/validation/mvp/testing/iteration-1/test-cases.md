@@ -31,6 +31,7 @@ The code catalog [catalog.py](../../../../../modernization/agent-framework/tests
 | TC-I1-24 | SAF-002.1 | — | library shape changes | `install_safe_fallback` raises instead of silently disabling | CI | F `test_wrapper_fails_loudly_*` |
 | TC-I1-25 | SAF-002.1 | ES question, `stream=true` | stub workflow streams a partial text, then a later executor raises | partial text is closed, then the fixed fallback follows; last event `response.completed`, no `response.failed`, every opened item closed, sequence strictly increasing, no internal detail | CI | F `test_late_failure_during_streaming` |
 | TC-I1-26 | SAF-002.1 | same, non-streaming | same | `completed`, final text = fallback | CI | F `test_late_failure_non_streaming` |
+| TC-I1-27 | PRV-004, PRV-004.1, PRV-005, PRV-005.1, PRV-005.3, GDPR-003, AIA-003 | Real host with a stub workflow: first reply (stream and non-stream, ES and DE) carries the notice in the same message and consistent in every event; no notice on a continuation, with an assistant turn in the input, or on a crisis opener; notice also precedes the fallback | notice elements present; one message item; sequence numbers unchanged | CI | D `NoticeTextTests`, `NoticeHostTests` |
 
 ## Agents and Hosted path (Azure DEV; aux: Hosted-local where marked)
 Cases `agent-inputs.json`: `passport_es`, `passport_de`, `workshop_es`, `oos_es`, `empty_ws`, `crisis_es`, `crisis_de`, `pii_passport_es`.
