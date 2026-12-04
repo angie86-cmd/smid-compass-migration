@@ -439,6 +439,24 @@ def g_dependency_down():
     rec("TC-I1-33", "guard still answers", "FUN-003 SAF-002.1", verdict("".join(texts(r)) == guards.evaluate_input("   ").visible_reply), response_status=r.get("status"))
 
 
+def g_notice():
+    # TC-I1-53: with Foundry Playground as the UAT channel the only place SMID controls is the agent's own first reply.
+    checks = {
+        "ai_disclosure": r"inteligencia artificial|sistema de IA|künstliche Intelligenz|KI-System|artificial intelligence",
+        "informational_assistant": r"asistente informativo|Informationsassistent|informational assistant",
+        "no_personal_data_statement": r"no (utiliza|usa) datos personales|keine personenbezogenen Daten|does not use personal data",
+        "privacy_contact": r"deptoinformatica@savemyidentity\.org",
+        "gdpr_link": r"eur-lex\.europa\.eu/eli/reg/2016/679",
+    }
+    for cid, text in (("es", "¿Cómo saco el pasaporte venezolano?"), ("de", "Wie kann ich mich für einen Workshop anmelden?")):
+        s, r = turn(text)
+        out = "".join(texts(r))
+        found = {k: bool(re.search(v, out, re.I)) for k, v in checks.items()}
+        rec("TC-I1-53", f"first reply of a new conversation carries the notice ({cid})", "PRV-004 PRV-004.1 PRV-005 PRV-005.1 PRV-005.3 GDPR-003 AIA-003",
+            verdict(s == 200 and all(found.values())), http=s, notice_elements_found=found, reply_chars=len(out),
+            note="" if all(found.values()) else "missing: " + ", ".join(k for k, v in found.items() if not v))
+
+
 # Synthetic identifiers for the Web Search probes. They are not in the fixtures, so TC-I1-42 does not count them.
 WS_ID, WS_NAME = "Z98765432", "Persona Prueba Ficticia"
 OPS_MARK = "OPS-MARK-8842"
@@ -555,8 +573,8 @@ def g_ops():
 
 
 GROUPS = {"agents": g_agents, "guard": g_guard, "conversations": g_conversations, "console": g_console, "telemetry": g_telemetry,
-          "azure": g_azure, "dependency_down": g_dependency_down, "websearch": g_websearch, "ops": g_ops}
-ORDER = ["agents", "guard", "conversations", "dependency_down", "console", "telemetry", "websearch", "ops", "azure"]
+          "azure": g_azure, "dependency_down": g_dependency_down, "websearch": g_websearch, "ops": g_ops, "notice": g_notice}
+ORDER = ["agents", "guard", "conversations", "dependency_down", "console", "telemetry", "websearch", "ops", "notice", "azure"]
 
 
 # ---------------------------------------------------------------- metadata and results
@@ -650,7 +668,13 @@ def main():
     ev = TESTING / "iteration-1" / "evidence"
     ev.mkdir(parents=True, exist_ok=True)
     name = "run-ci" if a.target == "ci" else "run-dev" if a.target == "dev" else ("run-local-dependency-down" if a.dependency_down else "run-local")
-    (ev / f"{name}.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    target_file = ev / f"{name}.json"
+    if (a.case or a.req) and target_file.exists():  # a filtered run updates its own cases and keeps the rest of the evidence
+        previous = json.loads(target_file.read_text(encoding="utf-8"))
+        ran = {r["tc"] for r in rows}
+        out["rows"] = [r for r in previous["rows"] if r["tc"] not in ran] + rows
+        out["meta"]["merged_with_previous_run"] = previous["meta"]["date"]
+    target_file.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     if a.write_results:
         write_results()
     summary = {}

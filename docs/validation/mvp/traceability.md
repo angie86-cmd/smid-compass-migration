@@ -33,7 +33,8 @@ Iteration 1 status: **NOT COMPLETED.** Details, environments and actions: [itera
 | PRV-003.4 | PASS (configuration) | terraform/main.tf, retention.tf; TC-I1-50 | Azure DEV read: workspace, component and 12 tables 30/30; Terraform state tracking pending |
 | PRV-003.5 | PARTIAL | — | DEV-Azure role listing; definition of authorized staff pending |
 | PRV-003.6, .7 | PASS | validation/mvp/*.json | metadata only |
-| PRV-004, .1, .2; PRV-005, .1, .3; GDPR-003; AIA-003 | BLOCKED | privacy-notice-draft.md | no chat client |
+| PRV-004, PRV-004.1; PRV-005, .1, .3; GDPR-003; AIA-003 | FAIL (agent) | privacy-notice-draft.md; TC-I1-53 | Playground is the UAT channel (no own frontend); v6's first reply carries no notice. AI label in Playground's UI: UAT |
+| PRV-004.2 | NOT RUN | privacy-notice-draft.md | feedback without personal data: no SMID mechanism; Playground's own control not observable by CLI: UAT / decision |
 | PRV-005.2 | PASS | guards.py | CI |
 | PRV-006, .1, .2, .3, .6 | PASS | guards.py; TC-I1-03, 31, 32 | CI; Azure DEV v6 |
 | PRV-006.4, .5 | PARTIAL | boundary.py; TC-I1-40 | Azure DEV v6: responses and input items clean; deployed state store not readable; local scan clean (aux) |

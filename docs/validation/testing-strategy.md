@@ -18,7 +18,7 @@ No other mandatory phase exists. / No hay otras fases obligatorias.
 |---|---|---|---|
 | Unit tests / CI | automation | Unit and regression tests, test doubles, controlled failure injection, no Azure | all green on the commit |
 | Azure DEV automated | automation | Same requirement-linked cases against the **deployed** version in the existing DEV; also read-only checks of effective Azure configuration | no FAIL on gating cases; results recorded with commit and deployed version |
-| Azure DEV UAT | Product Owner | Observable behaviour, answer quality and usefulness, conversational experience, clarity of messages, Safety and Privacy as the user sees them | acceptance criteria signed |
+| Azure DEV UAT | Product Owner, in **Microsoft Foundry Playground** | Observable behaviour, answer quality and usefulness, conversational experience, clarity of messages, Safety and Privacy as the user sees them | acceptance criteria signed |
 | Quality gate + PO approval | Product Owner | Explicit approval; open risks recorded in [release-readiness.md](mvp/release-readiness.md) | explicit decision |
 | Azure PROD | team, after approval | Deployment only after approval, then automated smoke tests | smoke green |
 
@@ -61,6 +61,7 @@ Reuse what exists; do not build a new framework. / Reutilizar; no crear un frame
 - This document is the single source for the test flow. Other documents link here and do not restate the flow. / Este documento es la fuente única; los demás enlazan aquí.
 - Hosted-local and DEV-runner are **auxiliary diagnostic tools**, used when a failure needs local state inspection, a failure the deployed service cannot be made to produce, or a pre-deployment smoke. They are not acceptance phases, and their results do not replace DEV automated results. / Hosted-local y DEV-runner son herramientas auxiliares de diagnóstico, no fases de aceptación.
 - A full campaign is not repeated in another environment without a demonstrated technical need written in the results. / No se repite una campaña completa en otro entorno sin necesidad técnica demostrada.
+- **UAT channel (Product Owner decision):** Microsoft Foundry Playground is the official interface for the MVP UAT. No own frontend is required; its absence blocks nothing. Criteria about what a chat shows are checked in two parts: what the agent itself says (automated, TC-I1-53, against the deployed version) and what only Playground's own interface shows (UAT, observation). A criterion that Playground cannot show is listed in the results with the exact reason, never as "BLOCKED by missing client". / **Canal UAT (decisión de la Product Owner):** Foundry Playground es la interfaz oficial; no se requiere frontend propio.
 - Environment labels in results: `CI`, `DEV automated (deployed vX)`, `UAT`, `PROD smoke`, and for auxiliary tools `aux:Hosted-local`, `aux:DEV-runner`.
 - Referenced from: [docs/README.md](../README.md), [test-plan.md](mvp/test-plan.md), [release-readiness.md](mvp/release-readiness.md). The repository has no `CLAUDE.md`, `AGENTS.md` or CI configuration, so these are the governance documents today.
 

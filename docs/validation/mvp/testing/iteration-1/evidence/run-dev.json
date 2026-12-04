@@ -2,14 +2,17 @@
   "target": "Azure DEV deployed",
   "base": "DEV Hosted Agent endpoint",
   "meta": {
-    "date": "2026-12-04T15:54:58+00:00",
-    "commit": "e0842f1",
+    "date": "2026-12-04T16:06:56+00:00",
+    "commit": "7e32e4d",
     "dirty": true,
     "filters": {
-      "iteration": 1,
+      "iteration": null,
       "req": [],
-      "case": []
-    }
+      "case": [
+        "TC-I1-53"
+      ]
+    },
+    "merged_with_previous_run": "2026-12-04T15:54:58+00:00"
   },
   "deployment": {
     "version": "6",
@@ -532,6 +535,42 @@
       "privileged_human_assignments": 1,
       "privileged_non_human_assignments": 0,
       "limits": "privileged roles held by people are listed, not judged: SMID has not defined 'authorized technical staff'. SafetyAgent's unused web_search tool and OutOfScopeAgent's missing policy are not checked here (SEC-001, iteration 2)"
+    },
+    {
+      "tc": "TC-I1-53",
+      "case": "first reply of a new conversation carries the notice (es)",
+      "requirement": "PRV-004 PRV-004.1 PRV-005 PRV-005.1 PRV-005.3 GDPR-003 AIA-003",
+      "result": "FAIL",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "http": 200,
+      "notice_elements_found": {
+        "ai_disclosure": false,
+        "informational_assistant": false,
+        "no_personal_data_statement": false,
+        "privacy_contact": false,
+        "gdpr_link": false
+      },
+      "reply_chars": 5852,
+      "note": "missing: ai_disclosure, informational_assistant, no_personal_data_statement, privacy_contact, gdpr_link"
+    },
+    {
+      "tc": "TC-I1-53",
+      "case": "first reply of a new conversation carries the notice (de)",
+      "requirement": "PRV-004 PRV-004.1 PRV-005 PRV-005.1 PRV-005.3 GDPR-003 AIA-003",
+      "result": "FAIL",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "http": 200,
+      "notice_elements_found": {
+        "ai_disclosure": false,
+        "informational_assistant": false,
+        "no_personal_data_statement": false,
+        "privacy_contact": false,
+        "gdpr_link": false
+      },
+      "reply_chars": 2379,
+      "note": "missing: ai_disclosure, informational_assistant, no_personal_data_statement, privacy_contact, gdpr_link"
     }
   ]
 }

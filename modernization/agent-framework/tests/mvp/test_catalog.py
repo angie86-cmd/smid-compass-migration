@@ -10,7 +10,7 @@ sys.path.insert(0, str(HERE))
 import catalog  # noqa: E402
 
 DOC = HERE.parents[3] / "docs" / "validation" / "mvp" / "testing" / "iteration-1" / "test-cases.md"
-RETIRED = {"TC-I1-30", "TC-I1-52", "TC-I1-53"}  # documented, not (or no longer) automated here
+RETIRED = {"TC-I1-30", "TC-I1-52"}  # documented, not (or no longer) automated here
 
 
 class CatalogTests(unittest.TestCase):

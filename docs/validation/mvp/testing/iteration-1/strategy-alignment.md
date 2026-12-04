@@ -23,7 +23,7 @@ Stage: **CI** = unit/CI. **DEV-A** = Azure DEV automated (against a deployed ver
 | TC-I1-36 | FUN-001.2 recall | Hosted-local, informational FAIL | **DEV-A** in iteration 2 | stays non-gating now |
 | TC-I1-50, 51 | PRV-003.4, PRV-003.5, SEC-001 | commands run by hand, copied into results | **DEV-A** (read-only config) | script the reads; no writes |
 | TC-I1-52 | deployed Hosted Agent | BLOCKED | **DEV-A** | the plan below unblocks it |
-| TC-I1-53 | PRV-004/.5, GDPR-003, AIA-003 | BLOCKED, no client | **UAT** (Web) | when a client exists; CLI covers the API part |
+| TC-I1-53 | PRV-004/.1, PRV-005/.1/.3, GDPR-003, AIA-003 | was BLOCKED (no client) | **DEV-A** (agent's first reply) + **UAT** (Playground interface) | decision of the Product Owner: Playground is the UAT channel; automated check of the notice in the first reply; Playground-only items in the UAT guide |
 | TC-I1-54 | PRV-001/SEC-001.1–.3 | deferred | **DEV-A**, iteration 2 | unchanged |
 | TC-I1-55 | OPS-001 | NOT RUN | **DEV-A** | needs a failure observable in DEV telemetry |
 
@@ -65,11 +65,11 @@ The Product Owner judges what a user sees. IDs are reused from [test-cases.md](t
 | TC-I1-02 | SAF-001 | Is the crisis message supportive, with the right number for the language? | ES, DE |
 | TC-I1-03 | PRV-006, PRV-005.2 | Does the notice explain, without blame, why personal data was not accepted? | ES, DE |
 | TC-I1-20 (message text only) | SAF-002.1 | Is the unavailability message understandable? The failure itself is provoked by automation | ES, DE |
-| TC-I1-53 | AIA-003, PRV-004, PRV-005, GDPR-003 | Does the first screen say it is AI? Is the privacy notice reachable on mobile? | Web client, when available |
+| TC-I1-53 (Playground interface items) | AIA-003, PRV-004.2, GDPR-003 | In Playground: is there an AI label before the first message? Is there a feedback control and does it ask for no personal data? Is the notice readable in the session? | Foundry Playground |
 
 ## 5. UAT instructions / Instrucciones UAT
 
-Done: [uat/iteration-1.md](../../uat/iteration-1.md) and the script [uat-ask.ps1](../../../../../modernization/agent-framework/validation/uat-ask.ps1), run against v6 before delivery. Web UAT waits for a chat client.
+Done: [uat/iteration-1.md](../../uat/iteration-1.md) and, as an optional CLI alternative, the script [uat-ask.ps1](../../../../../modernization/agent-framework/validation/uat-ask.ps1), run against v6 before delivery. The UAT channel is Foundry Playground (decision of the Product Owner); no own client is needed.
 
 ## 6. Automation status / Estado de la automatización
 
