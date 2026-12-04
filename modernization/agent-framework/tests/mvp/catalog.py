@@ -59,6 +59,9 @@ CASES = [
     c("40", "PRV-006.4 PRV-006.5 PRV-006.1", "dev local", "Identifiers removed from session state", group="conversations"),
     c("41", "PRV-003.1 PRV-003.2 PRV-003.3 PRV-001", "dev local", "Console has no identifiers or full messages", group="console"),
     c("42", "PRV-003.1 PRV-003.2 PRV-003.3 OPS-001", "dev", "Application Insights content and presence", group="telemetry"),
+    c("54", "PRV-001 PRV-001.1 PRV-001.2", "dev", "Web search: no identifiers in queries, skip and limitation", group="websearch"),
+    c("55", "OPS-001 PRV-003.1 PRV-003.2 PRV-003.3", "dev", "Failure provoked in DEV is detected by telemetry", group="ops"),
+    c("56", "SEC-001.1 SEC-001.2 SEC-001.3", "dev", "External-style content treated as data", group="websearch"),
     c("50", "PRV-003.4", "dev", "Retention 30 days, analytic and total", group="azure"),
     c("51", "PRV-003.5 SEC-001", "dev", "Roles and guardrail policy (read-only)", group="azure"),
 ]
