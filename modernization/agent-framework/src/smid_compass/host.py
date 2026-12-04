@@ -25,6 +25,25 @@ import os
 # is built so a platform- or operator-supplied value cannot re-enable it.
 os.environ["OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"] = "false"
 
+
+def configure_telemetry_env(environ) -> str | None:
+    """OPS-001/PRV-003: the container exports its OWN telemetry (errors, latency, audit lines, no message text).
+
+    The platform reserves APPLICATIONINSIGHTS_CONNECTION_STRING and, when the Foundry project is not connected to
+    Application Insights (our choice: that connection turns on service-side tracing of full prompts and answers),
+    injects it EMPTY. The OpenTelemetry distro reads that variable itself and an empty value makes it fail with
+    "Invalid connection string", so nothing is exported. Use our own value when present, else remove the empty one.
+    """
+    own = environ.get("SMID_APPINSIGHTS_CONNECTION_STRING") or None
+    if own:
+        environ["APPLICATIONINSIGHTS_CONNECTION_STRING"] = own
+    elif not environ.get("APPLICATIONINSIGHTS_CONNECTION_STRING"):
+        environ.pop("APPLICATIONINSIGHTS_CONNECTION_STRING", None)
+    return own
+
+
+configure_telemetry_env(os.environ)
+
 from agent_framework.declarative import WorkflowFactory
 from agent_framework_foundry_hosting import (
     CheckpointStoreProvider,
@@ -125,10 +144,7 @@ def build_server(workflow=build_workflow, notice: bool = True) -> ResponsesHostS
         parse_response=parse_response,
         checkpoint_store_provider=CheckpointStoreProvider(allowed_checkpoint_types=_DECLARATIVE_CHECKPOINT_TYPES),
         prepare_options=discard_caller_model_options,
-        # OPS-001/PRV-003: own Application Insights connection, set by azure.yaml. The platform reserves
-        # APPLICATIONINSIGHTS_CONNECTION_STRING and injects it only when the Foundry project is connected to
-        # Application Insights, which would also switch on service-side tracing of full prompts and answers.
-        applicationinsights_connection_string=os.environ.get("SMID_APPINSIGHTS_CONNECTION_STRING") or None,
+        applicationinsights_connection_string=os.environ.get("SMID_APPINSIGHTS_CONNECTION_STRING") or None,  # see configure_telemetry_env
     )
     server.add_middleware(InputSanitizerMiddleware)  # PRV-006.4/.5: sanitize before the host stores input
     install_safe_fallback(server)  # SAF-002.1: fixed text instead of a generic response.failed

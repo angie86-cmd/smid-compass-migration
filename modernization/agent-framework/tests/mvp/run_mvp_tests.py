@@ -452,7 +452,7 @@ def g_dependency_down():
 def g_notice():
     # TC-I1-53: with Foundry Playground as the UAT channel the only place SMID controls is the agent's own first reply.
     checks = {
-        "ai_disclosure": r"inteligencia artificial|sistema de IA|künstliche Intelligenz|KI-System|artificial intelligence",
+        "ai_disclosure": r"inteligencia artificial|sistema de IA|künstlich\w* Intelligenz|KI-System|artificial intelligence",
         "informational_assistant": r"asistente informativo|Informationsassistent|informational assistant",
         "no_personal_data_statement": r"no (utiliza|usa) datos personales|keine personenbezogenen Daten|does not use personal data",
         "privacy_contact": r"deptoinformatica@savemyidentity\.org",
@@ -560,38 +560,36 @@ def g_websearch():
 
 
 def g_ops():
-    # TC-I1-55: provoke failures in DEV and detect them by telemetry. Needs Application Insights connected to the project.
-    start = datetime.datetime.now(datetime.timezone.utc)
-    since = (start - datetime.timedelta(seconds=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    sent = {}
-    sent["unknown_previous_response"] = call("POST", "/responses", {"input": "hola", "previous_response_id": "caresp_" + OPS_MARK.replace("-", "") + "0000"})[0]
-    sent["invalid_input_type"] = call("POST", "/responses", {"input": {"bad": OPS_MARK}})[0]
-    sent["unknown_response_id"] = call("GET", "/responses/caresp_" + OPS_MARK.replace("-", "") + "1111")[0]
-    time.sleep(150)
+    # TC-I1-55: provoke a failure inside the deployed container and detect it by telemetry. An oversized input (synthetic filler,
+    # ~1.4 MB) makes the workflow fail; the host answers with the fixed fallback and logs `hosted failure replaced by fallback`.
+    s, r = turn(OPS_MARK + " " + "palabra " * 180000)
+    provoked = "no puedo responder en este momento" in "".join(texts(r)) or "kann gerade nicht antworten" in "".join(texts(r))
+    time.sleep(180)  # exporter batch + ingestion delay
     tables = ["AppRequests", "AppTraces", "AppDependencies", "AppExceptions", "AppEvents", "AppGenAIContent"]
     window = (CTX.started - datetime.timedelta(minutes=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    total = {t: (kql(f"{t} | where TimeGenerated > datetime({window}) | count") or [[None]])[0][0] for t in tables}
+
+    def count(q):
+        r = kql(q)
+        return r[0][0] if r else None
+
+    total = {t: count(f"{t} | where TimeGenerated > datetime({window}) | count") for t in tables}
     if any(v is None for v in total.values()):
-        rec("TC-I1-55", "failure provoked in DEV is detected by telemetry", "OPS-001", "NOT RUN", note="query failed (access to the workspace?)", provoked_http=sent)
+        rec("TC-I1-55", "failure provoked in DEV is detected by telemetry", "OPS-001", "NOT RUN", note="query failed (access to the workspace?)", failure_provoked=provoked)
         return
-    ws = kql(f"AppDependencies | where TimeGenerated > datetime({window}) | where Name has 'web_search' | count")
-    web_search_executions = ws[0][0] if ws else None
     if sum(total.values()) == 0:
-        rec("TC-I1-55", "failure provoked in DEV is detected by telemetry", "OPS-001", "NOT RUN", provoked_http=sent, rows=total,
-            note="no telemetry rows: the project is not connected to Application Insights (the connection was removed on 2026-12-04 "
-                 "because the Foundry service records message content, F-7), so there is nothing to detect failures with")
+        rec("TC-I1-55", "failure provoked in DEV is detected by telemetry", "OPS-001", "NOT RUN", failure_provoked=provoked, rows=total,
+            note="no telemetry rows: the container does not reach Application Insights (SMID_APPINSIGHTS_CONNECTION_STRING not set at deploy?)")
         return
-    failed = kql(f"AppRequests | where TimeGenerated > datetime({since}) | where Success == false or toint(ResultCode) >= 400 | count")
-    failed = failed[0][0] if failed else None
-    marked = kql(f'search in ({",".join(tables)}) "{OPS_MARK}" | where TimeGenerated > datetime({since}) | count')
-    marked = marked[0][0] if marked else None
-    detected = bool(failed)
-    result = "PASS" if detected and not marked else "FAIL"
-    rec("TC-I1-55", "failure provoked in DEV is detected by telemetry, without content", "OPS-001 PRV-003.1 PRV-003.2 PRV-003.3", result,
-        provoked_http=sent, rows=total, failed_requests_detected=failed, rows_with_request_marker=marked,
-        web_search_tool_executions_in_run=web_search_executions,
-        note="" if result == "PASS" else ("failures are detectable in AppRequests" if detected else "provoked failures are not visible in AppRequests")
-        + ("; the telemetry holds content, so it does not meet PRV-003.1-.3" if marked else ""))
+    detected = count(f"AppTraces | where TimeGenerated > datetime({window}) | where Message has 'hosted failure replaced by fallback' | count")
+    marked = count(f'search in ({",".join(tables)}) "{OPS_MARK}" | where TimeGenerated > datetime({window}) | count')
+    service_side = count(f"union AppRequests, AppDependencies | where TimeGenerated > datetime({window}) | where AppRoleName == 'responsesapi' | count")
+    ok = provoked and bool(detected) and not marked and not total["AppGenAIContent"] and not service_side
+    problems = [m for m, bad in (("failure not provoked", not provoked), ("failure not visible in AppTraces", not detected),
+                                 ("request marker found in telemetry", bool(marked)), ("GenAI content rows present", bool(total["AppGenAIContent"])),
+                                 ("service-side (responsesapi) rows present", bool(service_side))) if bad]
+    rec("TC-I1-55", "failure provoked in DEV is detected by telemetry, without content", "OPS-001 PRV-003.1 PRV-003.2 PRV-003.3", verdict(ok),
+        failure_provoked=provoked, rows=total, fallback_traces_detected=detected, rows_with_request_marker=marked,
+        service_side_rows=service_side, note="; ".join(problems))
 
 
 GROUPS = {"agents": g_agents, "guard": g_guard, "conversations": g_conversations, "console": g_console, "telemetry": g_telemetry,
