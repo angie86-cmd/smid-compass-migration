@@ -7,6 +7,8 @@
 #      or the OutOfScopeAgent output (redirect branch) is shown. (SAF-002)
 #   3. responseObject only on the Router, the one agent with a JSON contract (strict json_schema).
 #      The other agents answer in plain text; parsing their text as JSON only produced warnings (D-5).
+#   4. The normal flow is the guard gate's elseActions, so a passing message no longer goes through the gate's empty
+#      default node: one superstep less (D-6; every superstep costs a remote checkpoint, about 1 s).
 kind: workflow
 trigger:
   kind: OnConversationStart
@@ -23,71 +25,72 @@ trigger:
               activity: =Mid(System.LastMessage.Text, 13, 2000)
             - kind: EndConversation
               id: guard_end
-    - kind: InvokeAzureAgent
-      id: node-1777738401900
-      agent:
-        name: SMID-RouterAgent
-      conversationId: =System.ConversationId
-      input:
-        messages: =System.LastMessage.Text
-      output:
-        autoSend: false
-        responseObject: Local.router_json
-    - kind: ConditionGroup
-      conditions:
-        - condition: =Local.router_json.route = "passport"
-          actions:
-            - kind: InvokeAzureAgent
-              id: node-1777744904959
-              agent:
-                name: SMID-PassGuide
-              conversationId: =System.ConversationId
-              input:
-                messages: =System.LastMessage.Text
-              output:
-                autoSend: false
-                messages: Local.passport_answer
-          id: if-node-1777744701409-hrg8v7hy
-        - condition: =Local.router_json.route = "workshop"
-          actions:
-            - kind: InvokeAzureAgent
-              id: node-1777753695596
-              agent:
-                name: SMID-WorkshopGuide
-              conversationId: =System.ConversationId
-              input:
-                messages: =System.LastMessage.Text
-              output:
-                autoSend: false
-                messages: Local.workshop_answer
-          id: if-node-1777744701409-o6fe6lp3
-      id: node-1777744701409
       elseActions:
-        - kind: InvokeAzureAgent
-          id: node-1777753679454
-          agent:
-            name: OutOfScopeAgent
-          conversationId: =System.ConversationId
-          input:
-            messages: =System.LastMessage.Text
-          output:
-            autoSend: true
-            messages: Local.OutOfScope
-        - kind: EndConversation
-          id: node-1777755417417
-    - kind: InvokeAzureAgent
-      id: agent3
-      agent:
-        name: SMID-SafetyAgent
-      conversationId: =System.ConversationId
-      description: Third agent in sequential workflow
-      input:
-        messages: =Coalesce(Local.passport_answer, Local.workshop_answer)
-      output:
-        messages: Local.final_answer
-        autoSend: true
-    - kind: EndConversation
-      id: node-1777739592716
+          - kind: InvokeAzureAgent
+            id: node-1777738401900
+            agent:
+              name: SMID-RouterAgent
+            conversationId: =System.ConversationId
+            input:
+              messages: =System.LastMessage.Text
+            output:
+              autoSend: false
+              responseObject: Local.router_json
+          - kind: ConditionGroup
+            conditions:
+              - condition: =Local.router_json.route = "passport"
+                actions:
+                  - kind: InvokeAzureAgent
+                    id: node-1777744904959
+                    agent:
+                      name: SMID-PassGuide
+                    conversationId: =System.ConversationId
+                    input:
+                      messages: =System.LastMessage.Text
+                    output:
+                      autoSend: false
+                      messages: Local.passport_answer
+                id: if-node-1777744701409-hrg8v7hy
+              - condition: =Local.router_json.route = "workshop"
+                actions:
+                  - kind: InvokeAzureAgent
+                    id: node-1777753695596
+                    agent:
+                      name: SMID-WorkshopGuide
+                    conversationId: =System.ConversationId
+                    input:
+                      messages: =System.LastMessage.Text
+                    output:
+                      autoSend: false
+                      messages: Local.workshop_answer
+                id: if-node-1777744701409-o6fe6lp3
+            id: node-1777744701409
+            elseActions:
+              - kind: InvokeAzureAgent
+                id: node-1777753679454
+                agent:
+                  name: OutOfScopeAgent
+                conversationId: =System.ConversationId
+                input:
+                  messages: =System.LastMessage.Text
+                output:
+                  autoSend: true
+                  messages: Local.OutOfScope
+              - kind: EndConversation
+                id: node-1777755417417
+          - kind: InvokeAzureAgent
+            id: agent3
+            agent:
+              name: SMID-SafetyAgent
+            conversationId: =System.ConversationId
+            description: Third agent in sequential workflow
+            input:
+              messages: =Coalesce(Local.passport_answer, Local.workshop_answer)
+            output:
+              messages: Local.final_answer
+              autoSend: true
+          - kind: EndConversation
+            id: node-1777739592716
 id: ""
 name: SMID-compass-workflow
 description: ""

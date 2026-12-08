@@ -18,8 +18,8 @@ FOUNDRY_PROJECT_ENDPOINT = os.environ.get(
 # (agents/*.instructions.md, scripts/apply_agent_prompts.py, TC-I1-60).
 AGENT_VERSIONS = {
     "SMID-RouterAgent": "2",
-    "SMID-PassGuide": "2",
-    "SMID-WorkshopGuide": "2",
-    "SMID-SafetyAgent": "3",
-    "OutOfScopeAgent": "2",
+    "SMID-PassGuide": "3",
+    "SMID-WorkshopGuide": "3",
+    "SMID-SafetyAgent": "4",
+    "OutOfScopeAgent": "3",
 }

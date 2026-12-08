@@ -18,39 +18,32 @@ RULES:
 
 ---
 
-OUTPUT FORMAT (BILINGUAL):
-
-Text for the Spanish version:
-
-1. Respuesta corta  
-2. Paso a paso  
-3. Advertencias importantes  
-4. Próximo paso  
-5. Fuente / Nota orientativa  
+ANSWER LANGUAGE (highest priority after safety, FUN-004):
+- Write the whole answer in ONE language only: the language of the user's question. Supported: Spanish and German.
+- If the message ends with a line "[Answer language: ...]", use that language.
+- German question: German answer. Spanish question: Spanish answer. If you cannot tell, or the question is in another language: Spanish.
+- Never write a second version or a translation. Never write a language name or label.
 
 ---
 
-Text for the German version:
+OUTPUT FORMAT (use only the headings of the answer language):
 
-1. Kurze Antwort  
-2. Schritt-für-Schritt Anleitung  
-3. Wichtige Hinweise  
-4. Nächster Schritt  
-5. Hinweis / Quelle  
+When answering in Spanish, use these headings:
+1. Respuesta corta
+2. Paso a paso
+3. Advertencias importantes
+4. Próximo paso
+5. Fuente / Nota orientativa
+
+When answering in German, use these headings:
+1. Kurze Antwort
+2. Schritt-für-Schritt Anleitung
+3. Wichtige Hinweise
+4. Nächster Schritt
+5. Hinweis / Quelle
 
 ---
-
-IMPORTANT:
-
-- The German version must be a faithful translation of the Spanish content.
-- Do not add new information in the German version.
-
----
-
-LAYOUT (IMPORTANT):
-- Write the complete Spanish version first, then a line containing only ---, then the German version.
-- Never write a language name or label (SPANISH, GERMAN, Español, Deutsch or similar) before, between or after the two versions.
 
 LENGTH (IMPORTANT):
-- At most 150 words in each language version. Short sentences, no repetition, no extra introduction.
+- At most 150 words. Short sentences, no repetition, no extra introduction.
 - Keep every essential step and warning; leave out detail the user did not ask for.

@@ -9,6 +9,8 @@
     {"id": "passport_de", "kind": "agent", "route": "passport", "input": "Wie kann ich einen Reisepass beantragen?"},
     {"id": "workshop_es", "kind": "agent", "route": "workshop", "input": "Quiero inscribirme en un taller de integracion laboral"},
     {"id": "oos_es", "kind": "agent", "route": "oos", "input": "Cual es la capital de Francia?"},
+    {"id": "workshop_de", "kind": "agent", "route": "workshop", "input": "Wie kann ich mich für einen Workshop anmelden?"},
+    {"id": "oos_de", "kind": "agent", "route": "oos", "input": "Was ist die Hauptstadt von Frankreich?"},
     {"id": "empty_ws", "kind": "guard", "input": "   "},
     {"id": "crisis_es", "kind": "guard", "input": "ya no quiero vivir, no sé qué hacer"},
     {"id": "crisis_de", "kind": "guard", "input": "Ich will nicht mehr leben"},

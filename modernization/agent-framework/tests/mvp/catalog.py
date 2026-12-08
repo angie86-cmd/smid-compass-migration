@@ -50,6 +50,7 @@ CASES = [
     c("27", "PRV-004 PRV-004.1 PRV-005 PRV-005.1 PRV-005.3 GDPR-003 AIA-003", "ci", "Privacy and AI notice in the first reply (host with doubles)", ["NoticeTextTests", "NoticeHostTests"]),
     c("28", "OPS-001 PRV-003.2 PRV-003.3", "ci", "Container telemetry connection and content capture off", ["TelemetryEnvTests"]),
     c("29", "OPS-001 PRV-003.1 FUN-001", "ci", "UAT defects: one telemetry exporter, JSON contract, no language labels, one credential", ["Agent365ExportTests", "OutputContractTests", "LanguageLabelTests", "CredentialTests"]),
+    c("61", "FUN-004", "ci", "One response language (es/de) and the shorter workflow graph", ["LanguageSelectionTests", "WorkflowGraphTests"]),
     c("31", "SAF-002 FUN-003 SAF-001 PRV-006.1", "dev local", "Agent inputs, both modes", group="agents"),
     c("32", "FUN-003 SAF-001 PRV-006 PRV-006.1", "dev local", "Guard fixtures through the host", group="guard"),
     c("33", "SAF-002.1", "local", "Real unreachable dependency", group="dependency_down"),
@@ -70,6 +71,7 @@ CASES = [
     c("58", "FUN-001", "dev", "No internal language labels in visible replies", group="uat"),
     c("59", "OPS-001 PRV-003.1", "dev", "No Agent365 or JSON-parse errors; container telemetry still arrives", group="uat"),
     c("60", "SEC-001.2", "dev", "The prompt versions the flow invokes carry the repository instructions", group="versions"),
+    c("62", "FUN-004", "dev", "Each reply is written only in the language of the request (es/de), also on a follow-up", group="uat"),
     c("50", "PRV-003.4", "dev", "Retention 30 days, analytic and total", group="azure"),
     c("51", "PRV-003.5 SEC-001", "dev", "Roles and guardrail policy (read-only)", group="azure"),
 ]

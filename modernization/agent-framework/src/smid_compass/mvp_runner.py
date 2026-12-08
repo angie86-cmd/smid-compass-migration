@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from .guards import audit_fields, evaluate_input, fallback_reply
+from .guards import audit_fields, evaluate_input, fallback_reply, workflow_text
 
 MVP_WORKFLOW_YAML_PATH = Path(__file__).resolve().parents[2] / "workflows" / "SMID-compass-workflow.mvp.yaml"
 
@@ -43,7 +43,7 @@ async def run_mvp(message: str | None, workflow_factory: Any = None) -> dict:
             workflow = workflow_factory()
 
         nodes: list[str] = []
-        events = workflow.run(guard.workflow_input, stream=True, include_status_events=True)
+        events = workflow.run(workflow_text(guard), stream=True, include_status_events=True)
         async for event in events:
             if getattr(event, "type", None) == "output" and getattr(event, "executor_id", None):
                 nodes.append(event.executor_id)

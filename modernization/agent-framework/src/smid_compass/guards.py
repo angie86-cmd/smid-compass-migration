@@ -112,10 +112,12 @@ _FALLBACK = {
 _DE_WORDS = {
     "ich", "nicht", "und", "der", "die", "das", "ist", "mir", "mein", "meine", "will", "wie", "kann",
     "muss", "einen", "ein", "eine", "mich", "habe", "bin", "was", "wo", "auch", "nur", "noch", "mehr",
+    "hallo", "danke", "reisepass", "pass", "brauche", "für", "wann", "gibt", "kostet", "verloren",
 }
 _ES_WORDS = {
     "yo", "no", "que", "qué", "el", "la", "los", "las", "me", "mi", "mis", "quiero", "estoy", "como",
     "cómo", "para", "por", "una", "un", "y", "en", "es", "tengo", "puedo", "ya", "más", "mas", "vivir",
+    "hola", "gracias", "pasaporte", "taller", "talleres", "necesito", "dónde", "cuánto", "cuál", "cual", "hago", "perdí",
 }
 
 
@@ -127,6 +129,9 @@ def detect_language(text: str) -> str | None:
     if de == es:
         return None
     return "de" if de > es else "es"
+
+
+_LANGUAGE_NAMES = {"es": "Spanish", "de": "German"}
 
 
 def _pick(table: dict[str, str], lang: str | None) -> str:
@@ -228,6 +233,14 @@ def evaluate_input(text: str | None) -> GuardResult:
         # and never let it reach any agent. The notice itself is fixed text.
         return GuardResult("block", "pii", GUARD_PREFIX + _pick(_PII, lang), lang, tuple(kinds))
     return GuardResult("pass", "ok", clean, lang, tuple(kinds))
+
+
+def workflow_text(result: GuardResult) -> str:
+    """What the workflow receives. FUN-004: a passing message in a detected language also names the answer language,
+    so the agents write one version only; when the language is unclear the agent prompts decide."""
+    if result.action == "pass" and result.lang:
+        return f"{result.workflow_input}\n\n[Answer language: {_LANGUAGE_NAMES[result.lang]}]"
+    return result.workflow_input
 
 
 def notice_reply(lang: str | None = None) -> str:

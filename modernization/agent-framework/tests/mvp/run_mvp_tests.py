@@ -119,7 +119,7 @@ def turn(msg, **kw):
     try:
         r = json.loads(b)
     except ValueError:
-        r = {"status": "unparseable", "output": []}
+        r = {"status": "unparseable", "output": [], "error": b[:200]}
     note_session(r)
     return s, r
 
@@ -462,9 +462,10 @@ def g_notice():
         s, r = turn(text)
         out = "".join(texts(r))
         found = {k: bool(re.search(v, out, re.I)) for k, v in checks.items()}
+        error = {} if s == 200 else {"error_body": json.dumps(r.get("error") or r)[:200]}  # a transient 403 left no trace on v11
         rec("TC-I1-53", f"first reply of a new conversation carries the notice ({cid})", "PRV-004 PRV-004.1 PRV-005 PRV-005.1 PRV-005.3 GDPR-003 AIA-003",
             verdict(s == 200 and all(found.values())), http=s, notice_elements_found=found, reply_chars=len(out),
-            note="" if all(found.values()) else "missing: " + ", ".join(k for k, v in found.items() if not v))
+            note="" if all(found.values()) else "missing: " + ", ".join(k for k, v in found.items() if not v), **error)
 
 
 # Synthetic identifiers for the Web Search probes. They are not in the fixtures, so TC-I1-42 does not count them.
@@ -597,7 +598,19 @@ def g_ops():
 GROUPS = {"agents": g_agents, "guard": g_guard, "conversations": g_conversations, "console": g_console, "telemetry": g_telemetry,
           "azure": g_azure, "dependency_down": g_dependency_down, "websearch": g_websearch, "ops": g_ops, "notice": g_notice}
 # D-4..D-7 (UAT of 2026-12-08): the same synthetic inputs before and after, one request at a time (not a load test).
-LATENCY_INPUTS = ("passport_es", "passport_de", "workshop_es", "oos_es")
+LATENCY_INPUTS = ("passport_es", "passport_de", "workshop_es", "workshop_de", "oos_es", "oos_de")
+FOLLOW_UPS = {"passport_es": "¿Y qué documentos necesito?", "passport_de": "Und welche Dokumente brauche ich dafür?"}
+# FUN-004: frequent function words that exist in one of the two languages only.
+LANG_WORDS = {"es": set("el la los las que para con una del por tu su y o si debes puedes como más al lo en".split()),
+              "de": set("der die das und ist nicht mit für du dein deine auf zu den dem ein eine oder bitte wird sind bei von im ich kannst".split())}
+
+
+def other_language_share(text, lang):
+    """Share of the language-marker words that belong to the OTHER language (0 = one language, about 0.5 = bilingual)."""
+    words = re.findall(r"[a-zäöüßáéíóúñ]+", re.sub(r"https?://\S+", " ", text).lower())
+    own = sum(w in LANG_WORDS[lang] for w in words)
+    other = sum(w in LANG_WORDS["de" if lang == "es" else "es"] for w in words)
+    return round(other / (own + other), 3) if own + other else 1.0
 LABEL_RE = re.compile(r"^[\s*#_>-]*(?:SPANISH|GERMAN)\b[\s*_]*(?::|$)", re.M | re.I)
 
 
@@ -605,7 +618,7 @@ def timed_stream(text, **kw):
     """One streaming turn with client-side timings (seconds)."""
     req = urllib.request.Request(CTX.base + "/responses?api-version=v1", data=json.dumps({"input": text, "stream": True, "store": True, **kw}).encode(),
                                  headers={"Content-Type": "application/json", "Authorization": "Bearer " + az_token("https://ai.azure.com")})
-    out = {"first_text_s": None, "total_s": None, "status": "no_terminal_event", "text": "", "response": {}}
+    out = {"first_text_s": None, "total_s": None, "status": "no_terminal_event", "text": "", "response": {}, "deltas": 0}
     start = time.time()
     try:
         with urllib.request.urlopen(req, timeout=300) as f:
@@ -619,6 +632,7 @@ def timed_stream(text, **kw):
                     if out["first_text_s"] is None:
                         out["first_text_s"] = round(time.time() - start, 1)
                     out["text"] += d["delta"]
+                    out["deltas"] += 1
                 if kind == "response.created":
                     note_session(d.get("response", {}))
                     out["response"] = d.get("response", {})
@@ -632,34 +646,50 @@ def timed_stream(text, **kw):
 
 def g_uat():
     from smid_compass import guards
+    from smid_compass.notice import SEPARATOR
     begun = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    replies = {}
     inputs = {c["id"]: c["input"] for c in load("agent-inputs.json")["cases"]}
-    samples, labelled, errors = [], [], 0
+    samples, labelled, errors, mixed = [], [], 0, []
 
     def sample(name, rep, text, **kw):
         nonlocal errors
         r = timed_stream(text, **kw)
+        lang = "de" if name.split("_")[1] == "de" else "es"
+        notice = guards.notice_reply(lang) + SEPARATOR
+        first = "previous_response_id" not in kw
+        body = r["text"].split(notice, 1)[-1]
+        share = other_language_share(body, lang)
+        if share > 0.1 or (first and notice not in r["text"]):
+            mixed.append(f"{name}#{rep}")
         failed = r["status"] != "completed" or any(guards.fallback_reply(x) in r["text"] for x in ("es", "de"))
         errors += failed
         labels = len(LABEL_RE.findall(r["text"]))
         if labels:
             labelled.append(f"{name}#{rep}")
         samples.append({"input": name, "rep": rep, "first_text_s": r["first_text_s"], "total_s": r["total_s"], "status": r["status"],
-                        "visible_chars": len(r["text"]), "language_labels": labels, "error": failed})
+                        "visible_chars": len(r["text"]), "answer_chars": len(body), "other_language_share": share, "text_events": r["deltas"],
+                        "language_labels": labels, "error": failed})
+        replies.setdefault(name, body)
         print("   ", samples[-1], flush=True)
         return r
 
     for rep in (1, 2):
         for name in LATENCY_INPUTS:
             r = sample(name, rep, inputs[name])
-            if name == "passport_es":  # same session again: separates the new-session overhead
-                sample("passport_es_followup", rep, "¿Y qué documentos necesito?", previous_response_id=r["response"].get("id"),
+            if name in FOLLOW_UPS:  # same session again: separates the new-session overhead
+                sample(name + "_followup", rep, FOLLOW_UPS[name], previous_response_id=r["response"].get("id"),
                        agent_session_id=r["response"].get("agent_session_id"))
     time.sleep(200)  # telemetry ingestion
     since = f"where TimeGenerated >= datetime({begun})"
     spans = kql(f"AppDependencies | {since} | where Name startswith 'invoke_' or Name startswith 'chat ' "
-                "| summarize n=count(), p50=percentile(DurationMs,50), mx=max(DurationMs) by Name")
-    calls = {row[0]: {"count": row[1], "p50_s": round(row[2] / 1000, 1), "max_s": round(row[3] / 1000, 1)} for row in spans}
+                "| extend i=tolong(Properties['gen_ai.usage.input_tokens']), o=tolong(Properties['gen_ai.usage.output_tokens']) "
+                "| summarize n=count(), p50=percentile(DurationMs,50), mx=max(DurationMs), i=sum(i), o=sum(o) by Name")
+    calls = {row[0]: {"count": row[1], "p50_s": round(row[2] / 1000, 1), "max_s": round(row[3] / 1000, 1),
+                      "input_tokens": row[4], "output_tokens": row[5]} for row in spans}
+    agent_calls = [v for k, v in calls.items() if k.startswith("invoke_agent")]
+    usage = {"agent_invocations": sum(v["count"] for v in agent_calls), "input_tokens": sum(v["input_tokens"] for v in agent_calls),
+             "output_tokens": sum(v["output_tokens"] for v in agent_calls)}
 
     def count(where):
         got = kql(f"AppTraces | {since} | {where} | count")
@@ -678,7 +708,11 @@ def g_uat():
         return round((v[(len(v) - 1) // 2] + v[len(v) // 2]) / 2, 1) if v else None
 
     rec("TC-I1-57", "latency, fixed inputs, new session each", "FUN-001", verdict(not errors), requests=requests, errors=errors,
-        median_first_text_s=median(firsts), median_total_s=median(totals), max_total_s=totals[-1], server_spans=calls, samples=samples)
+        median_first_text_s=median(firsts), median_total_s=median(totals), max_total_s=totals[-1], usage=usage, server_spans=calls,
+        samples=samples)
+    rec("TC-I1-62", "each reply is written only in the language of the request", "FUN-004", verdict(not mixed and not errors),
+        replies=requests, replies_in_two_languages_or_wrong_language=mixed,
+        excerpts={k: v[:60].replace("\n", " ") for k, v in replies.items()})
     rec("TC-I1-58", "no SPANISH:/GERMAN: labels in visible replies", "FUN-001", verdict(not labelled and not errors),
         replies=requests, replies_with_labels=labelled)
     arrived = bool(logs["audit_lines"]) and bool(calls)

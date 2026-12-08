@@ -2,8 +2,8 @@
   "target": "CI",
   "base": "http://localhost:8088",
   "meta": {
-    "date": "2026-12-08T12:07:05+00:00",
-    "commit": "5b5b572",
+    "date": "2026-12-08T13:29:17+00:00",
+    "commit": "882bcdf",
     "dirty": true,
     "filters": {
       "iteration": null,
@@ -221,6 +221,16 @@
       "gate": true,
       "env": "CI",
       "tests": 6,
+      "failures": 0
+    },
+    {
+      "tc": "TC-I1-61",
+      "case": "One response language (es/de) and the shorter workflow graph",
+      "requirement": "FUN-004",
+      "result": "PASS",
+      "gate": true,
+      "env": "CI",
+      "tests": 8,
       "failures": 0
     }
   ]

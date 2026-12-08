@@ -61,7 +61,7 @@ import logging
 from .agents import build_agent_registry
 from .boundary import InputSanitizerMiddleware
 from .fallback import install_safe_fallback
-from .guards import audit_fields, evaluate_input
+from .guards import audit_fields, evaluate_input, workflow_text
 from .mvp_runner import MVP_WORKFLOW_YAML_PATH
 from .notice import install_notice
 
@@ -112,7 +112,7 @@ async def parse_response(request: HostedResponseRequest) -> WorkflowTurn:
     # agent seeing them. Telemetry gets metadata only (PRV-003).
     guard = evaluate_input(raw)
     audit_log.info("request %s", audit_fields(raw, guard))
-    return WorkflowTurn(input=guard.workflow_input)
+    return WorkflowTurn(input=workflow_text(guard))  # FUN-004: names the answer language
 
 
 def discard_caller_model_options(request: HostedResponseRequest, options: dict) -> dict:
