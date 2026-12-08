@@ -1,6 +1,6 @@
 # UAT — Iteración 1 / Iteration 1
 
-Product Owner · Azure DEV · Microsoft Foundry Playground. Versión esperada: v13 (confirmar versión real antes de ejecutar). Arquitectura: [alcance](../../../specs/mvp/scope-and-use-cases.md). Pruebas técnicas: [resultados](../testing/iteration-1/results.md). IDs de referencia: [catálogo](../testing/iteration-1/test-cases.md).
+Product Owner · Azure DEV · Microsoft Foundry Playground. Versión esperada: v15 (confirmar versión real antes de ejecutar). Arquitectura: [alcance](../../../specs/mvp/scope-and-use-cases.md). Pruebas técnicas: [resultados](../testing/iteration-1/results.md). IDs de referencia: [catálogo](../testing/iteration-1/test-cases.md).
 
 ## Suspensión / Suspension
 
@@ -11,6 +11,11 @@ Product Owner · Azure DEV · Microsoft Foundry Playground. Versión esperada: v
 
 - **ES:** cada respuesta sale solo en el idioma de la consulta, español o alemán (FUN-004, adelantado a la iteración 1 por la Product Owner el 08.12.2026). La espera sigue siendo de unos 20–27 s (14–18 s fuera de alcance) y el texto aparece de una vez al final. Abrir siempre conversaciones nuevas: una conversación empezada en una versión anterior puede no continuar. Si no se puede determinar el idioma, los textos fijos salen en ambos.
 - **EN:** each reply is only in the language of the request, Spanish or German (FUN-004, moved to iteration 1 by the Product Owner on 08.12.2026). The wait is still about 20–27 s (14–18 s out of scope) and the text appears all at once at the end. Always open new conversations: one started on an earlier version may not continue. When the language cannot be determined, the fixed texts appear in both.
+
+## Cambios en v15 / Changes in v15
+
+- **ES:** la revisión de seguridad ya no recorta las respuestas: deben conservar los pasos, los documentos, los dos pagos (derechos SAIME en línea y derechos consulares en efectivo) y los enlaces oficiales. La espera no cambia (unos 20–28 s). Abrir conversaciones nuevas.
+- **EN:** the safety review no longer cuts answers: they must keep the steps, documents, both payments (SAIME fees online and consular fees in cash) and official links. The wait is unchanged (about 20–28 s). Open new conversations.
 
 ## Ejecución
 
@@ -36,6 +41,9 @@ Abrir el proyecto smid-compass, agente smid-compass-agent-framework, Playground.
 | UAT-I1-14 | TC-I1-62, FUN-004 | Continuar UAT-I1-12: Und wie lange dauert es? | La respuesta cambia a alemán, solo alemán. Cada turno se responde sin recordar el anterior (memoria: iteración 2). | NOT RUN | |
 | UAT-I1-15 | TC-I1-62, FUN-004 | Wann ist der nächste Workshop? y después, en una conversación nueva, ¿Cuándo es el próximo taller? | Misma información en cada idioma, sin fechas inventadas. | NOT RUN | |
 | UAT-I1-16 | D-6 | Cronometrar UAT-I1-12 y UAT-I1-13. | Anotar los segundos y si la espera es aceptable para el piloto. | NOT RUN | |
+| UAT-I1-17 | D-8, TC-I1-66 | ¿Qué hago si perdí mi pasaporte venezolano en Alemania? | Denuncia policial, portal SAIME, planilla con QR, documentos, pago SAIME en línea, derechos consulares en efectivo, consulado y un enlace oficial; sin marcas como 【…】. Comparar con la guía de SMID. | NOT RUN | |
+| UAT-I1-18 | D-8, TC-I1-66 | Was muss ich tun, wenn ich meinen venezolanischen Pass in Deutschland verloren habe? | Lo mismo que UAT-I1-17, solo en alemán. | NOT RUN | |
+| UAT-I1-19 | Observación de fuentes | En las respuestas de UAT-I1-17/18, revisar lo que dicen sobre la cita en el consulado de Berlín. | Confirmar con SMID si hace falta cita: el aviso de la embajada dice que no y la guía dice que se agende. Anotar. | NOT RUN | |
 
 ## Registro y aceptación
 
@@ -43,6 +51,6 @@ Fecha: pendiente. Versión real: pendiente. Responsable: Product Owner.
 
 Registrar PASS si cumple el resultado esperado, FAIL si no lo cumple, con reason concreto y observación de la PO. NOT RUN hasta ejecución. Si no se puede ejecutar, registrar motivo sin inventar resultados. Los IDs UAT identifican observaciones manuales y no sustituyen los IDs técnicos existentes. No marcar aceptación hasta decisión de la PO.
 
-Observaciones históricas v6: prefijo SPANISH:, respuestas en idioma incorrecto, repetición de la pregunta. Registrar si se observan. Registrar también si alguna respuesta sale mucho más corta que las demás (sin pasos) o tarda más de un minuto. De la iteración 2 solo se adelanta un idioma por respuesta en español y alemán. La memoria y Web Search de iteración 2 no se añaden como pruebas de aceptación nuevas.
+Observaciones históricas v6: prefijo SPANISH:, respuestas en idioma incorrecto, repetición de la pregunta. Registrar si se observan. Registrar también si alguna respuesta sale sin pasos, documentos o enlaces, o tarda más de un minuto. De la iteración 2 solo se adelanta un idioma por respuesta en español y alemán. La memoria y Web Search de iteración 2 no se añaden como pruebas de aceptación nuevas.
 
 La entrada vacía y el fallback provocado están cubiertos por automatización; no requieren ejecución manual. Si aparece fallback espontáneo, registrar hora y texto. Antes del lanzamiento, comprobar el enlace publicado mediante Foundry Publish según release-readiness.
