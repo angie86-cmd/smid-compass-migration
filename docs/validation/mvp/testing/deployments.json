@@ -3,5 +3,6 @@
   "6": {"commit": "c7937bd", "image_tag": "azd-deploy-1796319784", "note": "iteration 1 corrections; deployed 2026-12-03 with azd deploy"},
   "7": {"commit": "f985b57", "image_tag": "azd-deploy-1796403030", "note": "defect fixes D-1..D-3 (notice, telemetry source, SafetyAgent prompt v2); deployed 2026-12-04 with azd deploy"},
   "8": {"commit": "7382361", "image_tag": "azd-deploy-1796405053", "note": "v7 plus container telemetry fix (empty platform connection string, TC-I1-28); deployed 2026-12-04 with azd deploy"},
-  "9": {"commit": "b82e462", "image_tag": "azd-deploy-1796726228", "note": "UAT defect fixes D-4..D-7 and D-1 version pin (SafetyAgent v3, guide agents v2); deployed 2026-12-08 with azd deploy"}
+  "9": {"commit": "b82e462", "image_tag": "azd-deploy-1796726228", "note": "UAT defect fixes D-4..D-7 and D-1 version pin (SafetyAgent v3, guide agents v2); deployed 2026-12-08 with azd deploy"},
+  "10": {"commit": "b6693e1", "image_tag": "azd-deploy-1796726945", "note": "v9 plus one shared credential for checkpoint operations (D-6); deployed 2026-12-08 with azd deploy"}
 }

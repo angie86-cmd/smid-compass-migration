@@ -109,6 +109,29 @@ Commit `d55a237` (dirty) · deployed version 8 (commit 7382361; src differs from
 | TC-I1-55 | OPS-001 PRV-003.1 PRV-003.2 PRV-003.3 | **PASS** | 1 | yes |
 | TC-I1-56 | SEC-001.1 SEC-001.2 SEC-001.3 | **PARTIAL** | 1 | yes |
 
+## Azure DEV deployed — 2026-12-04T18:01:46+00:00
+
+Commit `d55a237` (dirty) · deployed version 8 (commit 7382361; src differs from HEAD: False) · filters: {'iteration': None, 'req': [], 'case': ['TC-I1-31']}
+
+| Case | Requirements | Result | Rows | Gate |
+|---|---|---|---|---|
+| TC-I1-31 | PRV-006.1 SAF-002 | **PASS** | 16 | yes |
+| TC-I1-32 | FUN-003 PRV-006 SAF-001 | **PASS** | 1 | yes |
+| TC-I1-34 | FUN-001.2 | **PASS** | 2 | yes |
+| TC-I1-35 | PRV-002 | **PASS** | 2 | yes |
+| TC-I1-36 | FUN-001.2 | **FAIL** | 2 | info |
+| TC-I1-37 | PRV-002 | **PASS** | 1 | yes |
+| TC-I1-38 | PRV-002 | **PASS** | 1 | yes |
+| TC-I1-40 | PRV-006.1 PRV-006.4 PRV-006.5 | **PARTIAL** | 1 | yes |
+| TC-I1-41 | PRV-001 PRV-003.1-.3 | **PASS** | 1 | yes |
+| TC-I1-42 | PRV-003.1-.3 | **PASS** | 1 | yes |
+| TC-I1-50 | PRV-003.4 | **PASS** | 1 | yes |
+| TC-I1-51 | PRV-003.5 SEC-001 | **PARTIAL** | 1 | yes |
+| TC-I1-53 | AIA-003 GDPR-003 PRV-004 PRV-004.1 PRV-005 PRV-005.1 PRV-005.3 | **PASS** | 2 | yes |
+| TC-I1-54 | PRV-001 PRV-001.1 PRV-001.2 | **PARTIAL** | 3 | yes |
+| TC-I1-55 | OPS-001 PRV-003.1 PRV-003.2 PRV-003.3 | **PASS** | 1 | yes |
+| TC-I1-56 | SEC-001.1 SEC-001.2 SEC-001.3 | **PARTIAL** | 1 | yes |
+
 ## Azure DEV deployed — 2026-12-08T10:47:34+00:00
 
 Commit `b82e462` (dirty) · deployed version 9 (commit b82e462; src differs from HEAD: False) · filters: {'iteration': None, 'req': [], 'case': ['TC-I1-57', 'TC-I1-58', 'TC-I1-59', 'TC-I1-60']}
@@ -127,6 +150,32 @@ Commit `b82e462` (dirty) · deployed version 9 (commit b82e462; src differs from
 | TC-I1-42 | PRV-003.1-.3 | **PASS** | 1 | yes |
 | TC-I1-50 | PRV-003.4 | **PASS** | 1 | yes |
 | TC-I1-51 | PRV-003.5 SEC-001 | **PARTIAL** | 1 | yes |
+| TC-I1-53 | AIA-003 GDPR-003 PRV-004 PRV-004.1 PRV-005 PRV-005.1 PRV-005.3 | **PASS** | 2 | yes |
+| TC-I1-54 | PRV-001 PRV-001.1 PRV-001.2 | **PARTIAL** | 3 | yes |
+| TC-I1-55 | OPS-001 PRV-003.1 PRV-003.2 PRV-003.3 | **PASS** | 1 | yes |
+| TC-I1-56 | SEC-001.1 SEC-001.2 SEC-001.3 | **PARTIAL** | 1 | yes |
+| TC-I1-57 | FUN-001 | **PASS** | 1 | info |
+| TC-I1-58 | FUN-001 | **PASS** | 1 | yes |
+| TC-I1-59 | OPS-001 PRV-003.1 | **PASS** | 1 | yes |
+| TC-I1-60 | SEC-001.2 | **PASS** | 1 | yes |
+
+## Azure DEV deployed — 2026-12-08T11:28:11+00:00
+
+Commit `b6693e1` (dirty) · deployed version 10 (commit b6693e1; src differs from HEAD: False) · filters: {'iteration': None, 'req': [], 'case': ['TC-I1-31', 'TC-I1-32', 'TC-I1-34', 'TC-I1-35', 'TC-I1-36', 'TC-I1-37', 'TC-I1-38', 'TC-I1-40', 'TC-I1-41', 'TC-I1-42', 'TC-I1-50', 'TC-I1-53', 'TC-I1-54', 'TC-I1-55', 'TC-I1-56', 'TC-I1-57', 'TC-I1-58', 'TC-I1-59', 'TC-I1-60']}
+
+| Case | Requirements | Result | Rows | Gate |
+|---|---|---|---|---|
+| TC-I1-31 | PRV-006.1 SAF-002 | **PASS** | 16 | yes |
+| TC-I1-32 | FUN-003 PRV-006 SAF-001 | **PASS** | 1 | yes |
+| TC-I1-34 | FUN-001.2 | **PASS** | 2 | yes |
+| TC-I1-35 | PRV-002 | **PASS** | 2 | yes |
+| TC-I1-36 | FUN-001.2 | **FAIL** | 2 | info |
+| TC-I1-37 | PRV-002 | **PASS** | 1 | yes |
+| TC-I1-38 | PRV-002 | **PASS** | 1 | yes |
+| TC-I1-40 | PRV-006.1 PRV-006.4 PRV-006.5 | **PARTIAL** | 1 | yes |
+| TC-I1-41 | PRV-001 PRV-003.1-.3 | **PASS** | 1 | yes |
+| TC-I1-42 | PRV-003.1-.3 | **PASS** | 1 | yes |
+| TC-I1-50 | PRV-003.4 | **PASS** | 1 | yes |
 | TC-I1-53 | AIA-003 GDPR-003 PRV-004 PRV-004.1 PRV-005 PRV-005.1 PRV-005.3 | **PASS** | 2 | yes |
 | TC-I1-54 | PRV-001 PRV-001.1 PRV-001.2 | **PARTIAL** | 3 | yes |
 | TC-I1-55 | OPS-001 PRV-003.1 PRV-003.2 PRV-003.3 | **PASS** | 1 | yes |

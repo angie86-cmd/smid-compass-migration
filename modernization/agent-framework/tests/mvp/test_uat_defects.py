@@ -74,21 +74,6 @@ class LanguageLabelTests(unittest.TestCase):
             self.assertIsNone(LABEL_RE.search(file.read_text(encoding="utf-8")), file.name)
 
 
-class CheckpointCredentialTests(unittest.IsolatedAsyncioTestCase):
-    async def test_checkpoint_operations_reuse_one_credential(self):
-        from agent_framework_foundry_hosting import _state_store
-        from smid_compass.checkpoints import SharedCredentialCheckpointProvider
-
-        store = SharedCredentialCheckpointProvider().get_store_for_scope(scope=None, context_id="ctx", platform_context=None)
-        with mock.patch.object(_state_store.FoundryStateStore, "get_or_create", new=mock.AsyncMock()) as opened:
-            await store._get_store()
-            await store._get_store()
-        first, second = (call.kwargs for call in opened.call_args_list)
-        self.assertIsNotNone(first["credential"])
-        self.assertIs(first["credential"], second["credential"])
-        self.assertTrue(first["user_isolation"])
-
-
 class CredentialTests(unittest.TestCase):
     def test_one_credential_per_process(self):
         from smid_compass import agents

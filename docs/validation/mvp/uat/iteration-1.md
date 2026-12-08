@@ -1,6 +1,11 @@
 # UAT — Iteración 1 / Iteration 1
 
-Product Owner · Azure DEV · Microsoft Foundry Playground. Versión esperada: v8 (confirmar versión real antes de ejecutar). Arquitectura: [alcance](../../../specs/mvp/scope-and-use-cases.md). Pruebas técnicas: [resultados](../testing/iteration-1/results.md). IDs de referencia: [catálogo](../testing/iteration-1/test-cases.md).
+Product Owner · Azure DEV · Microsoft Foundry Playground. Versión esperada: v10 (confirmar versión real antes de ejecutar). Arquitectura: [alcance](../../../specs/mvp/scope-and-use-cases.md). Pruebas técnicas: [resultados](../testing/iteration-1/results.md). IDs de referencia: [catálogo](../testing/iteration-1/test-cases.md).
+
+## Suspensión / Suspension
+
+- **ES:** UAT iniciado el 08.12.2026 sobre v8 y **suspendido ese día por la Product Owner** por respuestas lentas, errores recurrentes en el Log Stream y etiquetas internas de idioma (defectos D-4 a D-7, [registro](../testing/iteration-1/results.md)). Ningún caso quedó registrado como PASS o FAIL. Reanudar desde el principio en una conversación nueva.
+- **EN:** UAT started on 08.12.2026 on v8 and **was suspended that day by the Product Owner** because of slow answers, recurring Log Stream errors and internal language labels (defects D-4 to D-7, [register](../testing/iteration-1/results.md)). No case was recorded as PASS or FAIL. Restart from the beginning in a new conversation.
 
 ## Ejecución
 
