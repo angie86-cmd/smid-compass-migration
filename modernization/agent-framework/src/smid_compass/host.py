@@ -34,6 +34,10 @@ def configure_telemetry_env(environ) -> str | None:
     injects it EMPTY. The OpenTelemetry distro reads that variable itself and an empty value makes it fail with
     "Invalid connection string", so nothing is exported. Use our own value when present, else remove the empty one.
     """
+    # D-4: the platform sets FOUNDRY_AGENT365_TRACING_ENABLED, and the hosting library then adds a second exporter
+    # (Agent365, which also carries gen_ai spans). This agent has no Agent365 role and none is wanted (least
+    # privilege, PRV-003.1): every batch failed with HTTP 403. Only our own Application Insights export stays.
+    environ["FOUNDRY_AGENT365_TRACING_ENABLED"] = "false"
     own = environ.get("SMID_APPINSIGHTS_CONNECTION_STRING") or None
     if own:
         environ["APPLICATIONINSIGHTS_CONNECTION_STRING"] = own

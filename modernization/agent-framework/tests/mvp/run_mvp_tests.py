@@ -474,7 +474,9 @@ OPS_MARK = "OPS-MARK-8842"
 
 def foundry_agent(name, text):
     """Direct call to an existing Foundry agent (no change to it); returns (status, response)."""
-    s, b = http("POST", f"{PROJECT}/openai/v1/responses", {"agent_reference": {"name": name, "type": "agent_reference"}, "input": text, "store": False},
+    from smid_compass.config import AGENT_VERSIONS  # probe the version the flow invokes, not just the latest one
+    s, b = http("POST", f"{PROJECT}/openai/v1/responses",
+                {"agent_reference": {"name": name, "version": AGENT_VERSIONS[name], "type": "agent_reference"}, "input": text, "store": False},
                 az_token("https://ai.azure.com"), 180)
     try:
         return s, json.loads(b)
@@ -594,7 +596,114 @@ def g_ops():
 
 GROUPS = {"agents": g_agents, "guard": g_guard, "conversations": g_conversations, "console": g_console, "telemetry": g_telemetry,
           "azure": g_azure, "dependency_down": g_dependency_down, "websearch": g_websearch, "ops": g_ops, "notice": g_notice}
-ORDER = ["agents", "guard", "conversations", "dependency_down", "console", "telemetry", "websearch", "ops", "notice", "azure"]
+# D-4..D-7 (UAT of 2026-12-08): the same synthetic inputs before and after, one request at a time (not a load test).
+LATENCY_INPUTS = ("passport_es", "passport_de", "workshop_es", "oos_es")
+LABEL_RE = re.compile(r"^[\s*#_>-]*(?:SPANISH|GERMAN)\b[\s*_]*(?::|$)", re.M | re.I)
+
+
+def timed_stream(text, **kw):
+    """One streaming turn with client-side timings (seconds)."""
+    req = urllib.request.Request(CTX.base + "/responses?api-version=v1", data=json.dumps({"input": text, "stream": True, "store": True, **kw}).encode(),
+                                 headers={"Content-Type": "application/json", "Authorization": "Bearer " + az_token("https://ai.azure.com")})
+    out = {"first_text_s": None, "total_s": None, "status": "no_terminal_event", "text": "", "response": {}}
+    start = time.time()
+    try:
+        with urllib.request.urlopen(req, timeout=300) as f:
+            for raw in f:
+                line = raw.decode("utf-8", "replace").rstrip("\r\n")
+                if not line.startswith("data: "):
+                    continue
+                d = json.loads(line[6:])
+                kind = d.get("type", "")
+                if kind == "response.output_text.delta" and d.get("delta"):
+                    if out["first_text_s"] is None:
+                        out["first_text_s"] = round(time.time() - start, 1)
+                    out["text"] += d["delta"]
+                if kind == "response.created":
+                    note_session(d.get("response", {}))
+                    out["response"] = d.get("response", {})
+                if kind in ("response.completed", "response.failed", "response.incomplete"):
+                    out["status"], out["response"] = kind.split(".")[1], d.get("response", {})
+    except (urllib.error.URLError, TimeoutError, ValueError) as e:
+        out["status"] = type(e).__name__
+    out["total_s"] = round(time.time() - start, 1)
+    return out
+
+
+def g_uat():
+    from smid_compass import guards
+    begun = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    inputs = {c["id"]: c["input"] for c in load("agent-inputs.json")["cases"]}
+    samples, labelled, errors = [], [], 0
+
+    def sample(name, rep, text, **kw):
+        nonlocal errors
+        r = timed_stream(text, **kw)
+        failed = r["status"] != "completed" or any(guards.fallback_reply(x) in r["text"] for x in ("es", "de"))
+        errors += failed
+        labels = len(LABEL_RE.findall(r["text"]))
+        if labels:
+            labelled.append(f"{name}#{rep}")
+        samples.append({"input": name, "rep": rep, "first_text_s": r["first_text_s"], "total_s": r["total_s"], "status": r["status"],
+                        "visible_chars": len(r["text"]), "language_labels": labels, "error": failed})
+        print("   ", samples[-1], flush=True)
+        return r
+
+    for rep in (1, 2):
+        for name in LATENCY_INPUTS:
+            r = sample(name, rep, inputs[name])
+            if name == "passport_es":  # same session again: separates the new-session overhead
+                sample("passport_es_followup", rep, "¿Y qué documentos necesito?", previous_response_id=r["response"].get("id"),
+                       agent_session_id=r["response"].get("agent_session_id"))
+    time.sleep(200)  # telemetry ingestion
+    since = f"where TimeGenerated >= datetime({begun})"
+    spans = kql(f"AppDependencies | {since} | where Name startswith 'invoke_' or Name startswith 'chat ' "
+                "| summarize n=count(), p50=percentile(DurationMs,50), mx=max(DurationMs) by Name")
+    calls = {row[0]: {"count": row[1], "p50_s": round(row[2] / 1000, 1), "max_s": round(row[3] / 1000, 1)} for row in spans}
+
+    def count(where):
+        got = kql(f"AppTraces | {since} | {where} | count")
+        return got[0][0] if got else None
+
+    logs = {"agent365_errors": count("where Message has_any ('Agent365', 'agent365_exporter') and SeverityLevel >= 2"),
+            "json_parse_warnings": count("where Message has 'failed to parse JSON'"),
+            "error_level_traces": count("where SeverityLevel >= 3"),
+            "audit_lines": count("where Message startswith 'request '"),
+            "all_traces": count("where isnotempty(Message)")}
+    requests = len(samples)
+    totals = sorted(x["total_s"] for x in samples if not x["input"].endswith("followup"))
+    firsts = sorted(x["first_text_s"] for x in samples if x["first_text_s"] is not None and not x["input"].endswith("followup"))
+
+    def median(v):
+        return round((v[(len(v) - 1) // 2] + v[len(v) // 2]) / 2, 1) if v else None
+
+    rec("TC-I1-57", "latency, fixed inputs, new session each", "FUN-001", verdict(not errors), requests=requests, errors=errors,
+        median_first_text_s=median(firsts), median_total_s=median(totals), max_total_s=totals[-1], server_spans=calls, samples=samples)
+    rec("TC-I1-58", "no SPANISH:/GERMAN: labels in visible replies", "FUN-001", verdict(not labelled and not errors),
+        replies=requests, replies_with_labels=labelled)
+    arrived = bool(logs["audit_lines"]) and bool(calls)
+    rec("TC-I1-59", "no Agent365 or JSON-parse errors, telemetry present", "OPS-001 PRV-003.1",
+        "NOT RUN" if not arrived else verdict(not logs["agent365_errors"] and not logs["json_parse_warnings"]), **logs)
+
+
+def g_versions():
+    from smid_compass.config import AGENT_VERSIONS
+    detail, bad = {}, []
+    for name, version in AGENT_VERSIONS.items():
+        file = ROOT / "agents" / f"{name}.instructions.md"
+        if not file.exists():
+            continue
+        s, b = http("GET", f"{PROJECT}/agents/{name}/versions/{version}?api-version=v1", token=az_token("https://ai.azure.com"))
+        live = json.loads(b)["definition"]["instructions"] if s == 200 else ""
+        same = live.replace("\r\n", "\n").strip() == file.read_text(encoding="utf-8").strip()
+        detail[name] = {"pinned_version": version, "matches_repository": same}
+        if not same:
+            bad.append(name)
+    rec("TC-I1-60", "invoked prompt versions match agents/*.instructions.md", "SEC-001.2", verdict(bool(detail) and not bad), agents=detail)
+
+
+ORDER = ["versions", "uat", "agents", "guard", "conversations", "dependency_down", "console", "telemetry", "websearch", "ops", "notice", "azure"]
+GROUPS.update(uat=g_uat, versions=g_versions)
 
 
 # ---------------------------------------------------------------- metadata and results

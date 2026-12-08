@@ -16,10 +16,18 @@ different credential type for Hosted Agents, so there was no reason to
 hardcode ManagedIdentityCredential and lose local-dev support.
 """
 
+from functools import lru_cache
+
 from azure.identity import DefaultAzureCredential
 from agent_framework.foundry import FoundryAgent
 
 from .config import AGENT_VERSIONS, FOUNDRY_PROJECT_ENDPOINT
+
+
+@lru_cache(maxsize=1)
+def _shared_credential() -> DefaultAzureCredential:
+    """One credential per process, so its token cache is reused instead of authenticating on every request."""
+    return DefaultAzureCredential()
 
 
 def build_agent_registry(credential: DefaultAzureCredential | None = None) -> dict[str, FoundryAgent]:
@@ -35,7 +43,7 @@ def build_agent_registry(credential: DefaultAzureCredential | None = None) -> di
     unused by the plain `workflow.run()` path (run_workflow.py, the
     validation suite) that was already validated without it.
     """
-    credential = credential or DefaultAzureCredential()
+    credential = credential or _shared_credential()
     return {
         name: FoundryAgent(
             project_endpoint=FOUNDRY_PROJECT_ENDPOINT,

@@ -5,6 +5,8 @@
 #   2. Router, PassGuide and WorkshopGuide use autoSend:false, so the client no longer sees
 #      the Router's raw JSON or an unreviewed draft; only the SafetyAgent output (main branch)
 #      or the OutOfScopeAgent output (redirect branch) is shown. (SAF-002)
+#   3. responseObject only on the Router, the one agent with a JSON contract (strict json_schema).
+#      The other agents answer in plain text; parsing their text as JSON only produced warnings (D-5).
 kind: workflow
 trigger:
   kind: OnConversationStart
@@ -45,7 +47,6 @@ trigger:
               output:
                 autoSend: false
                 messages: Local.passport_answer
-                responseObject: Local.passport_json
           id: if-node-1777744701409-hrg8v7hy
         - condition: =Local.router_json.route = "workshop"
           actions:
@@ -59,7 +60,6 @@ trigger:
               output:
                 autoSend: false
                 messages: Local.workshop_answer
-                responseObject: Local.workshop_json
           id: if-node-1777744701409-o6fe6lp3
       id: node-1777744701409
       elseActions:
@@ -73,7 +73,6 @@ trigger:
           output:
             autoSend: true
             messages: Local.OutOfScope
-            responseObject: Local.outOfScope_json
         - kind: EndConversation
           id: node-1777755417417
     - kind: InvokeAzureAgent
