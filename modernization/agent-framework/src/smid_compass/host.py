@@ -50,7 +50,6 @@ configure_telemetry_env(os.environ)
 
 from agent_framework.declarative import WorkflowFactory
 from agent_framework_foundry_hosting import (
-    CheckpointStoreProvider,
     HostedResponseRequest,
     ResponsesHostServer,
     WorkflowTurn,
@@ -60,6 +59,7 @@ import logging
 
 from .agents import build_agent_registry
 from .boundary import InputSanitizerMiddleware
+from .checkpoints import SharedCredentialCheckpointProvider
 from .fallback import install_safe_fallback
 from .guards import audit_fields, evaluate_input
 from .mvp_runner import MVP_WORKFLOW_YAML_PATH
@@ -146,7 +146,7 @@ def build_server(workflow=build_workflow, notice: bool = True) -> ResponsesHostS
     server = ResponsesHostServer(
         workflow=workflow,
         parse_response=parse_response,
-        checkpoint_store_provider=CheckpointStoreProvider(allowed_checkpoint_types=_DECLARATIVE_CHECKPOINT_TYPES),
+        checkpoint_store_provider=SharedCredentialCheckpointProvider(allowed_checkpoint_types=_DECLARATIVE_CHECKPOINT_TYPES),
         prepare_options=discard_caller_model_options,
         applicationinsights_connection_string=os.environ.get("SMID_APPINSIGHTS_CONNECTION_STRING") or None,  # see configure_telemetry_env
     )
