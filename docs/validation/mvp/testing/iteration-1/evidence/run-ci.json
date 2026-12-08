@@ -2,8 +2,8 @@
   "target": "CI",
   "base": "http://localhost:8088",
   "meta": {
-    "date": "2026-12-04T18:03:48+00:00",
-    "commit": "d55a237",
+    "date": "2026-12-08T12:07:05+00:00",
+    "commit": "5b5b572",
     "dirty": true,
     "filters": {
       "iteration": null,
@@ -211,6 +211,16 @@
       "gate": true,
       "env": "CI",
       "tests": 4,
+      "failures": 0
+    },
+    {
+      "tc": "TC-I1-29",
+      "case": "UAT defects: one telemetry exporter, JSON contract, no language labels, one credential",
+      "requirement": "OPS-001 PRV-003.1 FUN-001",
+      "result": "PASS",
+      "gate": true,
+      "env": "CI",
+      "tests": 6,
       "failures": 0
     }
   ]

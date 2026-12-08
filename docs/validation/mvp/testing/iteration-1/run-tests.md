@@ -30,6 +30,8 @@ Exit code 0 when no gating case FAILs. PARTIAL and NOT RUN do not fail the run b
 
 Notes: the `ops` group (TC-I1-55) provokes a real failure with an oversized synthetic input (~1.4 MB) and waits 3 min for ingestion. The container exports telemetry through `SMID_APPINSIGHTS_CONNECTION_STRING` (set with `azd env set`, git-ignored; the platform reserves `APPLICATIONINSIGHTS_CONNECTION_STRING`). A filtered run (`--case`, `--req`) merges its rows into the existing evidence file.
 
+Prompt agents: the flow invokes the versions **pinned** in `src/smid_compass/config.py`, not the latest. Change `agents/<name>.instructions.md`, run `scripts/apply_agent_prompts.py --apply`, pin the new numbers, redeploy, and run TC-I1-60. Groups `uat` (TC-I1-57…59, about 10 minutes: latency, labels, log errors) and `versions` (TC-I1-60).
+
 ## Evidence / Evidencia
 Each run writes `evidence/run-<target>.json` with commit, dirty flag, deployed version, the commit that version was built from ([deployments.json](../deployments.json)), whether `src/` differs from HEAD, and one row per check. `--write-results` regenerates [results-auto.md](results-auto.md). Rows hold counts, flags, status codes and 60-character excerpts of fixed or approved text; no identifiers, no full messages, no tokens. Older evidence (`dev-runner.json`, `hosted-local.json`, `hosted-dependency-down.json`) comes from the retired runners and is kept as history.
 
