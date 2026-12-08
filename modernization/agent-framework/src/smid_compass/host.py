@@ -48,6 +48,29 @@ def configure_telemetry_env(environ) -> str | None:
 
 configure_telemetry_env(os.environ)
 
+# D-6: a storage call (workflow checkpoint or stored response) sometimes got no answer for about 135 s before the
+# request could continue (4 of about 230 requests on 2026-12-08, versions 10 to 12). The Azure SDK default is 300 s
+# and the hosting library does not pass its own value. These calls normally take under 0.1 s.
+STORAGE_CONNECTION_TIMEOUT_S = 10
+STORAGE_READ_TIMEOUT_S = 30
+
+
+def bound_storage_timeouts() -> None:
+    """Give every Foundry storage client short timeouts, so the SDK's normal retry takes over quickly."""
+    from azure.ai.agentserver.core.storage._client import FoundryStorageClient
+
+    original = FoundryStorageClient.__init__
+    if getattr(original, "_smid_bounded", False):
+        return
+
+    def bounded(self, *args, **kwargs):
+        kwargs.setdefault("connection_timeout", STORAGE_CONNECTION_TIMEOUT_S)
+        kwargs.setdefault("read_timeout", STORAGE_READ_TIMEOUT_S)
+        original(self, *args, **kwargs)
+
+    bounded._smid_bounded = True
+    FoundryStorageClient.__init__ = bounded
+
 from agent_framework.declarative import WorkflowFactory
 from agent_framework_foundry_hosting import (
     CheckpointStoreProvider,
@@ -143,6 +166,7 @@ def build_server(workflow=build_workflow, notice: bool = True) -> ResponsesHostS
     `workflow` is injectable so tests can serve a controlled (including failing)
     workflow through the real host, middleware and fallback.
     """
+    bound_storage_timeouts()
     server = ResponsesHostServer(
         workflow=workflow,
         parse_response=parse_response,

@@ -5,5 +5,6 @@
   "8": {"commit": "7382361", "image_tag": "azd-deploy-1796405053", "note": "v7 plus container telemetry fix (empty platform connection string, TC-I1-28); deployed 2026-12-04 with azd deploy"},
   "9": {"commit": "b82e462", "image_tag": "azd-deploy-1796726228", "note": "UAT defect fixes D-4..D-7 and D-1 version pin (SafetyAgent v3, guide agents v2); deployed 2026-12-08 with azd deploy"},
   "10": {"commit": "b6693e1", "image_tag": "azd-deploy-1796726945", "note": "v9 plus one shared credential for checkpoint operations (D-6); deployed 2026-12-08 with azd deploy"},
-  "11": {"commit": "5b5b572", "image_tag": "azd-deploy-1796729378", "note": "v9 code again: the v10 shared checkpoint credential was removed; deployed 2026-12-08 with azd deploy"}
+  "11": {"commit": "5b5b572", "image_tag": "azd-deploy-1796729378", "note": "v9 code again: the v10 shared checkpoint credential was removed; deployed 2026-12-08 with azd deploy"},
+  "12": {"commit": "75a5bbc", "image_tag": "azd-deploy-1796736590", "note": "FUN-004 es/de: one response language per request, one superstep less (D-6); prompt agents Safety v4, guides and out-of-scope v3; deployed 2026-12-08 with azd deploy"}
 }

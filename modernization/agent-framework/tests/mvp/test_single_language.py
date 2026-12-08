@@ -102,5 +102,22 @@ class WorkflowGraphTests(unittest.TestCase):
         self.assertEqual((invoked, outputs), ([], ["texto fijo"]))
 
 
+class StorageTimeoutTests(unittest.TestCase):
+    """TC-I1-63: the timeouts must reach the HTTP transport of the storage client and of the checkpoint store class."""
+
+    def test_storage_clients_get_short_timeouts(self):
+        from azure.ai.agentserver.core.storage import FoundryStateStore
+        from azure.ai.agentserver.core.storage._client import FoundryStorageClient
+        from azure.ai.agentserver.core.storage._endpoint import FoundryStorageEndpoint
+        from smid_compass import host
+
+        self.assertTrue(issubclass(FoundryStateStore, FoundryStorageClient))
+        host.bound_storage_timeouts()
+        host.bound_storage_timeouts()  # idempotent
+        client = FoundryStorageClient(object(), FoundryStorageEndpoint.from_endpoint("https://example.invalid/api/projects/x"))
+        config = client._client._pipeline._transport.connection_config
+        self.assertEqual((config.timeout, config.read_timeout), (host.STORAGE_CONNECTION_TIMEOUT_S, host.STORAGE_READ_TIMEOUT_S))
+
+
 if __name__ == "__main__":
     unittest.main()

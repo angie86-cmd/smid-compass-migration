@@ -51,6 +51,7 @@ CASES = [
     c("28", "OPS-001 PRV-003.2 PRV-003.3", "ci", "Container telemetry connection and content capture off", ["TelemetryEnvTests"]),
     c("29", "OPS-001 PRV-003.1 FUN-001", "ci", "UAT defects: one telemetry exporter, JSON contract, no language labels, one credential", ["Agent365ExportTests", "OutputContractTests", "LanguageLabelTests", "CredentialTests"]),
     c("61", "FUN-004", "ci", "One response language (es/de) and the shorter workflow graph", ["LanguageSelectionTests", "WorkflowGraphTests"]),
+    c("63", "OPS-001", "ci", "Foundry storage calls have short timeouts (no multi-minute hang)", ["StorageTimeoutTests"]),
     c("31", "SAF-002 FUN-003 SAF-001 PRV-006.1", "dev local", "Agent inputs, both modes", group="agents"),
     c("32", "FUN-003 SAF-001 PRV-006 PRV-006.1", "dev local", "Guard fixtures through the host", group="guard"),
     c("33", "SAF-002.1", "local", "Real unreachable dependency", group="dependency_down"),
