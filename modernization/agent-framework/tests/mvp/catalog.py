@@ -52,6 +52,9 @@ CASES = [
     c("29", "OPS-001 PRV-003.1 FUN-001", "ci", "UAT defects: one telemetry exporter, JSON contract, no language labels, one credential", ["Agent365ExportTests", "OutputContractTests", "LanguageLabelTests", "CredentialTests"]),
     c("61", "FUN-004", "ci", "One response language (es/de) and the shorter workflow graph", ["LanguageSelectionTests", "WorkflowGraphTests"]),
     c("63", "OPS-001", "ci", "Foundry storage calls have short timeouts (no multi-minute hang)", ["StorageTimeoutTests"]),
+    c("64", "FUN-001 SEC-001.2", "ci", "Each agent gets exactly one input; the SafetyAgent only the draft; no earlier turns (D-8)", ["ReviewInputTests"]),
+    c("67", "SAF-002.1 OPS-001", "ci", "Checkpoint store failures: retry bound and safe reply (D-6 follow-up)", ["StorageFailureTests"]),
+    c("68", "PRV-006.4 PRV-006.5", "ci", "Stored checkpoints hold no identifier (supports TC-I1-40)", ["CheckpointContentTests"]),
     c("31", "SAF-002 FUN-003 SAF-001 PRV-006.1", "dev local", "Agent inputs, both modes", group="agents"),
     c("32", "FUN-003 SAF-001 PRV-006 PRV-006.1", "dev local", "Guard fixtures through the host", group="guard"),
     c("33", "SAF-002.1", "local", "Real unreachable dependency", group="dependency_down"),
@@ -73,8 +76,10 @@ CASES = [
     c("59", "OPS-001 PRV-003.1", "dev", "No Agent365 or JSON-parse errors; container telemetry still arrives", group="uat"),
     c("60", "SEC-001.2", "dev", "The prompt versions the flow invokes carry the repository instructions", group="versions"),
     c("62", "FUN-004", "dev", "Each reply is written only in the language of the request (es/de), also on a follow-up", group="uat"),
+    c("65", "FUN-001 SAF-002", "dev", "SafetyAgent keeps steps, documents, fees and links, and still removes unsafe lines (es/de)", group="review"),
+    c("66", "FUN-001", "dev", "Deployed lost-passport answer keeps the essentials of the official guide (es/de)", group="essentials"),
     c("50", "PRV-003.4", "dev", "Retention 30 days, analytic and total", group="azure"),
-    c("51", "PRV-003.5 SEC-001", "dev", "Roles and guardrail policy (read-only)", group="azure"),
+    c("51", "PRV-003.5 SEC-001", "dev", "Telemetry access, guardrail policy and agent tools (read-only)", group="azure"),
 ]
 
 BY_ID = {x.id: x for x in CASES}

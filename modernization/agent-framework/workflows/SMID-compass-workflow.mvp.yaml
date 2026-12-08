@@ -9,6 +9,9 @@
 #      The other agents answer in plain text; parsing their text as JSON only produced warnings (D-5).
 #   4. The normal flow is the guard gate's elseActions, so a passing message no longer goes through the gate's empty
 #      default node: one superstep less (D-6; every superstep costs a remote checkpoint, about 1 s).
+#   5. Each agent gets exactly one input (D-8). The answering agents get the user's message (not the Router's JSON);
+#      the SafetyAgent gets only the draft, as its input, in its own conversation. Before, its input expression
+#      evaluated to nothing, so the conversation ended with the draft as its OWN turn and it often cut content.
 kind: workflow
 trigger:
   kind: OnConversationStart
@@ -44,9 +47,9 @@ trigger:
                     id: node-1777744904959
                     agent:
                       name: SMID-PassGuide
-                    conversationId: =System.ConversationId
+                    conversationId: smid_guide
                     input:
-                      messages: =System.LastMessage.Text
+                      messages: =System.LastMessageText
                     output:
                       autoSend: false
                       messages: Local.passport_answer
@@ -57,9 +60,9 @@ trigger:
                     id: node-1777753695596
                     agent:
                       name: SMID-WorkshopGuide
-                    conversationId: =System.ConversationId
+                    conversationId: smid_guide
                     input:
-                      messages: =System.LastMessage.Text
+                      messages: =System.LastMessageText
                     output:
                       autoSend: false
                       messages: Local.workshop_answer
@@ -70,9 +73,9 @@ trigger:
                 id: node-1777753679454
                 agent:
                   name: OutOfScopeAgent
-                conversationId: =System.ConversationId
+                conversationId: smid_guide
                 input:
-                  messages: =System.LastMessage.Text
+                  messages: =System.LastMessageText
                 output:
                   autoSend: true
                   messages: Local.OutOfScope
@@ -82,10 +85,10 @@ trigger:
             id: agent3
             agent:
               name: SMID-SafetyAgent
-            conversationId: =System.ConversationId
+            conversationId: smid_review
             description: Third agent in sequential workflow
             input:
-              messages: =Coalesce(Local.passport_answer, Local.workshop_answer)
+              messages: =System.LastMessage.Text
             output:
               messages: Local.final_answer
               autoSend: true

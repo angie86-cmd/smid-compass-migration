@@ -2,8 +2,8 @@
   "target": "CI",
   "base": "http://localhost:8088",
   "meta": {
-    "date": "2026-12-08T14:57:28+00:00",
-    "commit": "06ca42b",
+    "date": "2026-12-08T17:09:06+00:00",
+    "commit": "b3254c4",
     "dirty": true,
     "filters": {
       "iteration": null,
@@ -237,6 +237,36 @@
       "tc": "TC-I1-63",
       "case": "Foundry storage calls have short timeouts (no multi-minute hang)",
       "requirement": "OPS-001",
+      "result": "PASS",
+      "gate": true,
+      "env": "CI",
+      "tests": 1,
+      "failures": 0
+    },
+    {
+      "tc": "TC-I1-64",
+      "case": "Each agent gets exactly one input; the SafetyAgent only the draft; no earlier turns (D-8)",
+      "requirement": "FUN-001 SEC-001.2",
+      "result": "PASS",
+      "gate": true,
+      "env": "CI",
+      "tests": 3,
+      "failures": 0
+    },
+    {
+      "tc": "TC-I1-67",
+      "case": "Checkpoint store failures: retry bound and safe reply (D-6 follow-up)",
+      "requirement": "SAF-002.1 OPS-001",
+      "result": "PASS",
+      "gate": true,
+      "env": "CI",
+      "tests": 2,
+      "failures": 0
+    },
+    {
+      "tc": "TC-I1-68",
+      "case": "Stored checkpoints hold no identifier (supports TC-I1-40)",
+      "requirement": "PRV-006.4 PRV-006.5",
       "result": "PASS",
       "gate": true,
       "env": "CI",

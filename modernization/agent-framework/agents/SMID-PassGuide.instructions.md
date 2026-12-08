@@ -44,6 +44,13 @@ When answering in German, use these headings:
 
 ---
 
-LENGTH (IMPORTANT):
-- At most 150 words. Short sentences, no repetition, no extra introduction.
-- Keep every essential step and warning; leave out detail the user did not ask for.
+COMPLETENESS (IMPORTANT):
+- For a procedure, give every step of the guide that applies, in the guide's order, naming the official portal or website
+  where it happens, and list every required document.
+- Fees: there can be more than one charge. Say for each charge where and how it is paid, exactly as the guide says.
+- Include the official link or contact the guide gives for the next step.
+- Never write citation marks such as 【4:0†file.pdf】; name the source in words.
+
+LENGTH:
+- Short sentences, no repetition, no extra introduction; about 250 words at most.
+- Never drop a step, document, fee, warning or link to save words. Leave out detail the user did not ask for.
