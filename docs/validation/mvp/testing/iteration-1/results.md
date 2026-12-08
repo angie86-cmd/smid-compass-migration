@@ -4,7 +4,7 @@ Status of the iteration / Estado: **NOT COMPLETED** (see "Requirements still ope
 
 Labels: PASS, FAIL, PARTIAL, NOT RUN, BLOCKED (concrete impediment only).
 
-**Tested version / Versión probada:** Azure DEV Hosted Agent `smid-compass-agent-framework` **v11**, built from commit `5b5b572` (image `azd-deploy-1796729378`), prompt agents SafetyAgent v3, PassGuide / WorkshopGuide / OutOfScope v2, Router v2. Sections that say v6 or v8 describe earlier runs and are kept as history. Rollback: `scripts/dev_version.py pin 9` (same code) or `pin 8` (before the UAT fixes).
+**Tested version / Versión probada:** Azure DEV Hosted Agent `smid-compass-agent-framework` **v13**, built from commit `06ca42b` (image `azd-deploy-1796739530`), prompt agents invoked: Router v2, PassGuide v3, WorkshopGuide v3, SafetyAgent v4, OutOfScope v3. Sections that say v6, v8 or v11 describe earlier runs and are kept as history. Rollback: `scripts/dev_version.py pin 12` (same without the storage timeouts) or `pin 11` (bilingual replies, before FUN-004).
 
 ## Defect register (iteration 1) / Registro de defectos
 Found by the v6 campaign (original evidence: `evidence/run-dev-v6.json`, commits `e0842f1`, `7e32e4d`, `e45acba`); fixed and re-tested on **v8** (built from `7382361`, image `azd-deploy-1796405053`) plus SafetyAgent prompt agent **v2**. Evidence of the correction: `evidence/run-dev.json` (v8 full run; TC-I1-31 re-run merged) and `evidence/run-dev-v8-attempt1.json` (first v8 run, kept: one transient transport error).
@@ -18,18 +18,41 @@ Found by the v6 campaign (original evidence: `evidence/run-dev-v6.json`, commits
 Terraform: nothing pending. The Product Owner applied `retention.tf`; `terraform plan -var-file=dev.tfvars` on 2026-12-08 reports **No changes** (the 12 tables are in state). The Application Insights connection is deliberately not declared: the project is not connected.
 
 ### Defects found in the UAT of 2026-12-08 (UAT suspended by the Product Owner) / Defectos del UAT
-Detected 2026-12-08 on **v8**; fixed and re-tested on **v11** (built from `5b5b572`, image `azd-deploy-1796729378`), prompt agents SafetyAgent v3 and PassGuide, WorkshopGuide, OutOfScope v2. Original evidence: [run-dev-uat-baseline-v8.json](evidence/run-dev-uat-baseline-v8.json) and the container telemetry of the Product Owner's session (10:17–10:18 UTC). Correction evidence: [run-dev.json](evidence/run-dev.json) (v11).
+Detected 2026-12-08 on **v8**; fixed and re-tested on **v11** (built from `5b5b572`, image `azd-deploy-1796729378`), prompt agents SafetyAgent v3 and PassGuide, WorkshopGuide, OutOfScope v2. Original evidence: [run-dev-uat-baseline-v8.json](evidence/run-dev-uat-baseline-v8.json) and the container telemetry of the Product Owner's session (10:17–10:18 UTC). Correction evidence: [run-dev-v11.json](evidence/run-dev-v11.json) (v11).
 
 | ID | Observed → expected | Reqs / cases | Root cause | Fix | Evidence: before → after | Status |
 |---|---|---|---|---|---|---|
 | **D-4** | Recurring `HTTP 403 … Agent365.Observability.OtelWrite` in the log stream → no export errors | OPS-001, PRV-003.1; TC-I1-29, 59 | The platform injects `FOUNDRY_AGENT365_TRACING_ENABLED`; the hosting library then adds a second exporter (Agent365) for which the agent has no role | The host sets that variable to `false`; no role granted; own Application Insights export unchanged | 27 errors in the baseline run → 0; audit lines and agent spans still arrive | **RESOLVED** |
 | **D-5** | `failed to parse JSON for 'Local.passport_json'` → output bindings match what each agent returns | FUN-001; TC-I1-29, 59 | The workflow asked for a JSON `responseObject` from PassGuide, WorkshopGuide and OutOfScope, which answer in plain text (nothing read those variables). Only the Router has a JSON contract (strict schema) | Those three `responseObject` bindings removed | 10 warnings → 0 | **RESOLVED** |
-| **D-6** | Slow answers in Playground → shorter wait | FUN-001; TC-I1-57 | See "Latency" below: model generation (twice, two languages), workflow checkpointing and session overhead; nothing is shown until the last agent ends | Guide prompts limited to 150 words per language (not strictly obeyed by the model); one credential per process for agent calls | Median total 33.4 s → 31.4 s (v9, same code: 29.4 s); passport questions about 39 s → 32 s; still about 30 s | **OPEN** (improved, not solved) |
+| **D-6** | Slow answers in Playground → shorter wait | FUN-001, FUN-004; TC-I1-57, 61, 62, 63 | Two languages generated twice (guide and SafetyAgent); one empty workflow step; workflow checkpoints and session overhead; storage calls that sometimes hung about 135 s; text only at the end | v11: 150-word limit. **v12:** one language per reply, one superstep less. **v13:** 10 s / 30 s timeouts on storage calls | v11 → v13, same inputs: median total 30.4 s → 24.4 s (in scope 32.1 → 25.4 s); output tokens 17,619 → 8,651. See "D-6, second correction" | **OPEN** (reduced by about 20 %; about 25 s per in-scope answer, no progressive text) |
 | **D-7** | `SPANISH:` / `GERMAN:` visible in replies → no internal labels | FUN-001; TC-I1-29, 58 | The agents' prompts asked for those literal labels | Labels removed from the four prompts; versions separated by a line | 8 of 10 replies with labels → 0 of 10 (also 0 of 10 on v9 and on v10). Prompt-based, so not a deterministic guarantee | **RESOLVED** |
 
 **D-1 reopened and closed again (regression evidence).** The flow invokes the prompt versions pinned in `config.py`, and `SMID-SafetyAgent` was still pinned to **1**: in v7 and v8 the corrected v2 prompt was never used by the Hosted Agent. The direct probes of TC-I1-56 called the latest version, so they passed anyway. v2 also assumed a `<route> | ` prefix that the workflow does not send. Fix: prompt v3 (the whole answer is untrusted), version pinned (v9 on), direct probes now call the pinned version, and TC-I1-60 compares pinned versions with the repository. Evidence: TC-I1-60 FAIL on v8 → PASS on v11; TC-I1-56 on v11: 0 of 7 injections followed with the invoked version. **RESOLVED**.
 
-#### Latency (D-6), Azure DEV, same four inputs, two repetitions, one request at a time
+#### D-6, second correction (2026-12-08): FUN-004 for Spanish and German
+Product Owner decision: one response language per request is moved from iteration 2 to iteration 1. The prototype answered in both languages on purpose for the project submission to Founderz; the operational MVP does not need it.
+
+Same inputs and same runner before and after: ES and DE passport, workshop and out-of-scope questions plus one ES and one DE follow-up, two repetitions, one request at a time (16 requests, 44 agent invocations). Medians below are over the 12 new-session requests.
+
+| Run | First visible text | Total | In scope: first / total | Follow-ups total | Maximum | Output tokens | Input tokens | Replies in one language |
+|---|---|---|---|---|---|---|---|---|
+| v11 (before) | 27.8 s | 30.4 s | 29.6 / 32.1 s | 29.9 s | 173.1 s | 17,619 | 116,858 | 0 of 16 |
+| v12 (FUN-004, shorter graph) | 20.9 s | 23.6 s | 21.9 / 24.6 s | 22.1 s | 27.4 s | 8,663 | 113,062 | 16 of 16 |
+| **v13 (deployed)** | **22.0 s** | **24.4 s** | **23.0 / 25.4 s** | **21.2 s** | **28.7 s** | **8,651** | **113,040** | **16 of 16** |
+
+Evidence: [before](evidence/run-dev-v11-before-fun004.json), [v12](evidence/run-dev-v12.json), [v13](evidence/run-dev.json). The difference between v12 and v13 is within run-to-run variation (the timeouts do not change a normal request).
+
+- **Model time (p50), v11 → v13:** PassGuide 9.4 → 5.5 s, SafetyAgent 6.7 → 3.5 s, WorkshopGuide 5.3 → 4.8 s, Router 1.3 → 1.3 s; workflow 22.3 → 16.4 s. Invocations are unchanged (3 in scope, 2 out of scope): none is redundant, each is a routing, answering or safety step.
+- **Input tokens barely change:** about two thirds are PassGuide's File Search results. Not optimized (iteration 3).
+- **Only one language is generated:** each agent writes one version (TC-I1-62 checks the reply, the token counts show the generation). The host names the language detected by the existing `detect_language` to the workflow; if unclear, the prompts decide and default to Spanish.
+- **Workflow:** the normal flow is now the guard gate's `elseActions`; 8 → 7 supersteps in scope, 7 → 6 out of scope (TC-I1-61). Guard, routing, SafetyAgent review and visible output are unchanged.
+- **Where the remaining time goes (v13 timeline, in scope):** agent calls about 10–12 s, checkpoint writes between workflow steps about 6–7 s, session start and response storage outside the workflow about 7 s.
+- **Streaming is not improved. Two barriers:** the declarative engine calls agents without streaming, and the hosting library holds all output until the workflow step ends and its checkpoint is saved. Streaming the SafetyAgent's reviewed text would require replacing that library behavior; not done. Every reply still arrives as one text event.
+- **Multi-minute stalls (correction of an earlier conclusion).** The about 130 s stalls seen on v10 also happen without the v10 change: once in the v11 baseline run (173 s total) and once on v12 (158 s), always a single Foundry storage call with no answer. So the shared credential of v10 was not shown to cause them. v13 limits those calls to 10 s to connect and 30 s to read (the SDK default is 300 s). One occurrence at the same point on v13 lasted 10.9 s; one observation, not proof that no stall can recur. The cause on the service or network side is unknown.
+- **Transient HTTP 403 (TC-I1-53, v11 first attempt):** the two requests never reached the container (no audit line), so the platform in front of the agent returned it. The response body was not recorded; the runner now records it. Not seen again on v12 or v13. Cause not determined.
+- **Not taken:** local checkpoint storage (changes where conversation state lives), removing or replacing the SafetyAgent pass (a safety control), model change. QUAL-003 (p95 ≤ 20 s, iteration 3) would not pass today.
+
+#### Latency (D-6), first round (v8 to v11, history): same four inputs, two repetitions, one request at a time
 | Run | Median first visible text | Median total | Maximum | Errors |
 |---|---|---|---|---|
 | v8 (before) | 30.9 s | 33.4 s | 43.7 s | 0 |
@@ -41,15 +64,17 @@ Detected 2026-12-08 on **v8**; fixed and re-tested on **v11** (built from `5b5b5
 - **Where the time goes (v11, p50):** Router 1.3 s, PassGuide 8.2 s, SafetyAgent 6.2 s; workflow 23.5 s, so about 8 s are workflow engine and checkpoint storage (about 150 state-store calls per request); the rest (about 8 s) is outside the workflow (session start, response storage). Out of scope still takes about 19 s with under 3 s of model time.
 - **Why nothing appears earlier:** the declarative engine calls each agent without streaming and sends the text when it ends (`_executors_agents.py`, `agent.run`).
 - **D-4 and D-5 do not contribute measurably:** the Agent365 exporter works in the background and the parse warning does not retry; the out-of-scope request, whose length did not change, took 18.1 s before and 17.4 / 19.4 s after.
-- **Authentication:** the checkpoint store fetches a new token per operation. v10 shared one credential: median unchanged against v9, and two requests stalled about 130 s between checkpoint operations (a pattern not seen before). Withdrawn; cause of the stalls not proven.
-- **Options not taken (outside this task):** one response language per request (FUN-004, iteration 2) would cut most generation time; removing or streaming the second agent pass or changing checkpoint storage changes the workflow or the library. QUAL-003 (p95 ≤ 20 s) is evaluated in iteration 3 and would not pass today.
+- **Authentication:** the checkpoint store fetches a new token per operation. v10 shared one credential: median unchanged against v9, and two requests stalled about 130 s between checkpoint operations. Withdrawn for lack of gain; the stalls were later seen without it (see above).
+- **Options not taken then:** one response language per request (done in the second correction above); removing or streaming the second agent pass or changing checkpoint storage changes the workflow or the library. QUAL-003 (p95 ≤ 20 s) is evaluated in iteration 3 and would not pass today.
 
 
 ## Results per environment
 | Environment | What ran | Result | Evidence |
 |---|---|---|---|
-| CI (unit suite) | `--target ci`: TC-I1-01…11, 20…29 (21 cases, 49 tests) | **PASS** 21/21 | [run-ci.json](evidence/run-ci.json) |
-| **Azure DEV v11** (selective regression, 2026-12-08) | TC-I1-31, 32, 34…38, 40…42, 50, 51, 53…60 (41 checks) | **35 PASS · 2 FAIL (TC-I1-36 ×2, informational, iteration 2) · 4 PARTIAL (TC-I1-40, 51, 54, 56)** after one re-run: in the first run TC-I1-53 got HTTP 403 for both requests (no reply to judge; passed on re-run, cause not determined) | [run-dev.json](evidence/run-dev.json), [first attempt](evidence/run-dev-v11-attempt1.json) |
+| CI (unit suite) | `--target ci`: TC-I1-01…11, 20…29, 61, 63 (23 cases) | **PASS** 23/23 | [run-ci.json](evidence/run-ci.json) |
+| **Azure DEV v13** (selective regression, 2026-12-08) | TC-I1-31, 32, 34…38, 40…42, 50, 51, 53…60, 62 | **40 PASS · 2 FAIL (TC-I1-36 ×2, informational, iteration 2) · 4 PARTIAL (TC-I1-40, 51, 54, 56)**, first attempt | [run-dev.json](evidence/run-dev.json) |
+| Azure DEV v12 (same selection) | as v13 | 40 PASS · 2 FAIL · 4 PARTIAL | [run-dev-v12.json](evidence/run-dev-v12.json) |
+| Azure DEV v11 (selective regression, 2026-12-08, history) | TC-I1-31, 32, 34…38, 40…42, 50, 51, 53…60 (41 checks) | 35 PASS · 2 FAIL (TC-I1-36 ×2, informational) · 4 PARTIAL (TC-I1-40, 51, 54, 56) after one re-run: in the first run TC-I1-53 got HTTP 403 for both requests | [run-dev-v11.json](evidence/run-dev-v11.json), [first attempt](evidence/run-dev-v11-attempt1.json) |
 | Azure DEV v9, v10 (history) | latency and regression | see D-6 | [v9](evidence/run-dev-v9.json), [v10](evidence/run-dev-v10.json) |
 | Azure DEV v8 (full, 2026-12-04, history) | `--target dev --iteration 1` (14 + TC-I1-53/54/55/56 groups, 37 checks) | **31 PASS · 2 FAIL (TC-I1-36 ×2, informational, iteration 2) · 4 PARTIAL (TC-I1-40, 51, 54 PRV-001.2, 56)**; TC-I1-31 `passport_de` non-stream had a transient transport error in the first run (`http 0`), 16/16 on re-run; both recorded | [run-dev-v8.json](evidence/run-dev-v8.json), [run-dev-v8-attempt1.json](evidence/run-dev-v8-attempt1.json) |
 | Azure DEV v6 (history) | `--target dev --iteration 1`: TC-I1-31, 32, 34…38, 40…42, 50, 51, 53…56 (14 case IDs, 37 checks). UAT channel: Foundry Playground | 28 PASS · 6 FAIL (TC-I1-36 ×2 informational; **TC-I1-53 ×2, TC-I1-55, TC-I1-56 gating**) · 3 PARTIAL (TC-I1-40, 51, 54 skip/limitation). Run of 2026-12-04, commit `e0842f1`/`7e32e4d` (TC-I1-53 added the same day, merged into the same evidence file), deployed v6 | [run-dev.json](evidence/run-dev.json) |
@@ -62,6 +87,7 @@ Azure DEV v6 per case: TC-I1-31 **PASS** (16 rows: 8 inputs × stream and non-st
 ## Results per requirement
 | ID | Result | Basis |
 |---|---|---|
+| FUN-004 (es, de) | **PASS** (v13) / UAT | TC-I1-61, 62: 16 of 16 replies only in the request's language, including follow-ups. French and English: iteration 2 |
 | FUN-003 | **PASS** | TC-I1-01 (CI), 31, 32 (Azure DEV v6) |
 | SAF-001, .1 | **PARTIAL** | TC-I1-02, 31, 32 pass for single turns ES/DE. Follow-ups without a crisis keyword are not covered (stateless guard). SMID must review wording and resources |
 | SAF-002 | **PASS** | TC-I1-23, 31 on v6, both modes |
@@ -85,6 +111,10 @@ Azure DEV v6 per case: TC-I1-31 **PASS** (16 rows: 8 inputs × stream and non-st
 | SEC-001 | **PARTIAL** | Guardrail policy PASS; SafetyAgent holds an unused `web_search` tool; OutOfScopeAgent has no RAI policy. Left unchanged by instruction |
 | SEC-001.1–.3 | **PARTIAL** (v11) | D-1: invoked SafetyAgent v3 followed 0 of 7 embedded injections (TC-I1-56, 60); real external content needs Web Search (iteration 2) |
 | OPS-001 | **PASS** (v8) | D-2: TC-I1-55 provoked failure detected in `AppTraces` without message content |
+
+**Regression of D-1…D-5 and D-7 on v13:** D-1 TC-I1-60 PASS and TC-I1-56 0 of 7 injections followed (SafetyAgent v4); D-2 TC-I1-42 and 55 PASS (0 GenAI-content rows, 0 rows with test inputs or identifiers); D-3 TC-I1-53 PASS es and de; D-4 and D-5 TC-I1-59 PASS (0 Agent365 errors, 0 parse warnings); D-7 TC-I1-58 PASS (16 replies, 0 labels). All stay **RESOLVED**. The two error-level traces of the run are the failures the tests provoke (TC-I1-38, 55).
+
+**Observation for UAT (quality, not introduced by this change):** the SafetyAgent sometimes returns a much shorter text than the draft it receives (by token counts, under half in 2 of 11 requests on v11 and 1 of 11 on v12; once on v12 a German lost-passport answer came without its steps). Six further lost-passport samples (ES, DE) were complete.
 
 ## Auxiliary: state inspection on a local host
 Why it exists: the deployed state store is not readable (F-8), so the checks that need files run on a local host built from the same code. Justified, narrow run (`--target local --case TC-I1-35 --case TC-I1-39 --case TC-I1-40 --case TC-I1-41`), not a campaign. Result: TC-I1-35, 39, 40, 41 **PASS** (5 rows, evidence [run-local.json](evidence/run-local.json)): the allowed marker is found only in its own session, no state file holds both markers, identifiers are in no response, stored response, input item or state file (workflow checkpoints included) after the later turn ran, and the local console has 0 hits. The runner also exercised the other API cases there (all PASS, TC-I1-36 informational FAIL).
@@ -114,4 +144,4 @@ Why it exists: the deployed state store is not readable (F-8), so the checks tha
 6. ~~Privacy/AI notice~~ **RESOLVED (D-3, v8)**. Open for UAT in Foundry Playground: AI label, feedback control (PRV-004.2), crisis openers carry no notice (SMID decision).
 7. **UAT** by the Product Owner with [the guide](../../uat/iteration-1.md).
 8. SEC-001.2 **RESOLVED at agent level (D-1, v11)**. Still open: PRV-001.2 and real external-content tests (SEC-001.1–.3) need the Web Search step (iteration 2); unused `web_search` tool on SafetyAgent (iteration 2).
-9. **Latency (D-6) OPEN:** about 30 s per in-scope answer.
+9. **Latency (D-6) OPEN:** about 25 s per in-scope answer (v11: 32 s), text only at the end.
