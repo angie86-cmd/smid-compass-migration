@@ -44,8 +44,9 @@ recommended for software itself.
 3. Obtain and record approval from the authorized rights holders and the
    designated Save My Identity governance representative.
 4. Identify the exact approved file/version and selected license in a reviewable
-   change. Prefer separate public-facing documentation/educational directories
-   or a separate public repository; do not make directory names a license grant.
+   change. Use [docs/public/](../public/README.md) for approved public-facing
+   documentation and [docs/educational/](../educational/README.md) for
+   approved educational materials; directory names do not grant a license.
 5. Include an explicit notice on each approved work (or an unambiguous sidecar
    for non-text files) identifying the work, rights holder, year, license name,
    official license URL, and any excluded third-party content.
@@ -65,12 +66,17 @@ No change may override applicable third-party licenses or statutory rights.
 
 ## Repository security
 
-Licensing is not access control. Keep the implementation private, grant
-least-privilege collaborator access, and publish approved content separately.
-Audit Git history and artifacts for exposed credentials or personal data;
-revoke and rotate any exposed credentials. Do not commit Terraform state or
-secrets. Review permissions and protections when transferring to the official
-nonprofit GitHub organization.
+The repository remains public during the pilot. Public visibility does not
+constitute an open-source license. Licensing is not access control and cannot
+prevent viewing, cloning or other actions permitted by law or GitHub's terms.
+Restrict write and administrative permissions to authorized collaborators.
+Do not publish secrets, personal data or material not authorized for disclosure;
+audit Git history and artifacts and revoke or rotate any exposed credentials.
+Do not commit Terraform state or secrets. Enable or verify Secret Scanning,
+Push Protection and Dependabot alerts. Review security controls, intellectual
+property governance and applicable Cyber Resilience Act (CRA) requirements
+when transitioning to the official nonprofit GitHub organization. Any future
+visibility or licensing change requires a separate authorized decision.
 
 ## Initial status
 
