@@ -9,13 +9,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import catalog  # noqa: E402
 
-DOC = HERE.parents[3] / "docs" / "validation" / "mvp" / "testing" / "iteration-1" / "test-cases.md"
+DOCS = [HERE.parents[3] / "docs" / "validation" / "mvp" / "testing" / f"iteration-{n}" / "test-cases.md" for n in (1, 2)]
 RETIRED = {"TC-I1-30", "TC-I1-52"}  # documented, not (or no longer) automated here
 
 
 class CatalogTests(unittest.TestCase):
     def test_every_catalog_case_is_documented_and_vice_versa(self):
-        documented = set(re.findall(r"^\| (TC-I1-\d+) ", DOC.read_text(encoding="utf-8"), re.M))
+        documented = {i for doc in DOCS for i in re.findall(r"^\| (TC-I[12]-\d+) ", doc.read_text(encoding="utf-8"), re.M)}
         coded = {c.id for c in catalog.CASES}
         self.assertEqual(coded - documented, set(), "in code, missing from test-cases.md")
         self.assertEqual(documented - coded - RETIRED, set(), "in test-cases.md, missing from catalog.py (or add to RETIRED with a reason)")

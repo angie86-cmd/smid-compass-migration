@@ -19,17 +19,17 @@ from smid_compass.host import build_server  # noqa: E402
 from smid_compass.notice import SEPARATOR  # noqa: E402
 
 ELEMENTS = {
-    "ai": r"inteligencia artificial|künstlichen Intelligenz",
-    "informational": r"asistente informativo|Informationsassistent",
-    "no_personal_data": r"no utiliza datos personales|verwendet keine personenbezogenen Daten",
+    "ai": r"inteligencia artificial|künstlichen Intelligenz|artificial intelligence|intelligence artificielle",
+    "informational": r"asistente informativo|Informationsassistent|informational assistant|assistant informatif",
+    "no_personal_data": r"no utiliza datos personales|verwendet keine personenbezogenen Daten|does not use personal data|n'utilise pas de données personnelles",
     "contact": re.escape(guards.CONTACT_EMAIL),
     "gdpr": re.escape(guards.GDPR_URL),
 }
 
 
 class NoticeTextTests(unittest.TestCase):
-    def test_notice_carries_every_required_element_in_both_languages(self):  # TC-I1-27
-        for lang in ("es", "de"):
+    def test_notice_carries_every_required_element_in_all_four_languages(self):  # TC-I1-27
+        for lang in guards.SUPPORTED:
             text = guards.notice_reply(lang)
             for name, pattern in ELEMENTS.items():
                 self.assertRegex(text, pattern, f"{lang}: {name}")

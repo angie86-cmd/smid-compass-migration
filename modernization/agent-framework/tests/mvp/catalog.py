@@ -24,8 +24,13 @@ class Case:
     group: str = ""  # runner group (dev/local only)
 
 
-def c(id, reqs, targets, title, tests=(), group="", gate=True):
-    return Case(f"TC-I1-{id}", tuple(reqs.split()), 1, tuple(targets.split()), title, gate, tuple(tests), group)
+def c(id, reqs, targets, title, tests=(), group="", gate=True, it=1):
+    """`it` is the iteration of the requirement; the ID prefix stays TC-I1 for the cases written in iteration 1 (traceability)."""
+    return Case(f"TC-I1-{id}", tuple(reqs.split()), it, tuple(targets.split()), title, gate, tuple(tests), group)
+
+
+def c2(id, reqs, targets, title, tests=(), group="", gate=True):
+    return Case(f"TC-I2-{id}", tuple(reqs.split()), 2, tuple(targets.split()), title, gate, tuple(tests), group)
 
 
 CASES = [
@@ -52,15 +57,19 @@ CASES = [
     c("29", "OPS-001 PRV-003.1 FUN-001", "ci", "UAT defects: one telemetry exporter, JSON contract, no language labels, one credential", ["Agent365ExportTests", "OutputContractTests", "LanguageLabelTests", "CredentialTests"]),
     c("61", "FUN-004", "ci", "One response language (es/de) and the shorter workflow graph", ["LanguageSelectionTests", "WorkflowGraphTests"]),
     c("63", "OPS-001", "ci", "Foundry storage calls have short timeouts (no multi-minute hang)", ["StorageTimeoutTests"]),
-    c("64", "FUN-001 SEC-001.2", "ci", "Each agent gets exactly one input; the SafetyAgent only the draft; no earlier turns (D-8)", ["ReviewInputTests"]),
+    c("64", "FUN-001 SEC-001.2", "ci", "Each agent gets exactly one input; the SafetyAgent only the draft (D-8); later turns carry the earlier ones as data", ["ReviewInputTests"]),
     c("67", "SAF-002.1 OPS-001", "ci", "Checkpoint store failures: retry bound and safe reply (D-6 follow-up)", ["StorageFailureTests"]),
     c("68", "PRV-006.4 PRV-006.5", "ci", "Stored checkpoints hold no identifier (supports TC-I1-40)", ["CheckpointContentTests"]),
+    c2("01", "FUN-004", "ci", "Four response languages: detection, answer-language tag, fixed texts (es/de/fr/en)", ["LanguageTests"]),
+    c2("02", "FUN-001.2 PRV-002 PRV-006.4 PRV-006.5 FUN-004", "ci", "Conversational memory through the real host and workflow: bounded, per conversation, without the notice, identifiers or forged markers", ["MemoryTests", "test_a_later_turn_carries"]),
+    c2("03", "SAF-001 SAF-001.1", "ci", "Crisis continuity in follow-ups, four languages", ["CrisisContinuityTests"]),
+    c2("04", "WEB-001 WEB-002 PRV-001 SEC-001 SEC-001.1 SEC-001.2 SEC-001.3", "ci", "Web branch of the workflow and least-privilege agent setup", ["WebBranchTests", "AgentSetupTests"]),
     c("31", "SAF-002 FUN-003 SAF-001 PRV-006.1", "dev local", "Agent inputs, both modes", group="agents"),
     c("32", "FUN-003 SAF-001 PRV-006 PRV-006.1", "dev local", "Guard fixtures through the host", group="guard"),
     c("33", "SAF-002.1", "local", "Real unreachable dependency", group="dependency_down"),
     c("34", "FUN-001.2", "dev local", "Continuation executes in its own session", group="conversations"),
     c("35", "PRV-002", "dev local", "Positive control: allowed marker is observable", group="conversations"),
-    c("36", "FUN-001.2", "dev local", "Agent recalls own marker (informational)", group="conversations", gate=False),
+    c("36", "FUN-001.2", "dev local", "Agent recalls own marker", group="conversations", it=2),
     c("37", "PRV-002", "dev local", "Fresh sessions share nothing", group="conversations"),
     c("38", "PRV-002", "dev local", "Foreign session cannot continue another lineage", group="conversations"),
     c("39", "PRV-002", "local", "State partitions do not mix (needs disk access)", group="conversations"),
@@ -68,7 +77,7 @@ CASES = [
     c("41", "PRV-003.1 PRV-003.2 PRV-003.3 PRV-001", "dev local", "Console has no identifiers or full messages", group="console"),
     c("42", "PRV-003.1 PRV-003.2 PRV-003.3 OPS-001", "dev", "Application Insights content and presence", group="telemetry"),
     c("53", "PRV-004 PRV-004.1 PRV-005 PRV-005.1 PRV-005.3 GDPR-003 AIA-003", "dev", "Privacy and AI notice in the first reply (Playground channel)", group="notice"),
-    c("54", "PRV-001 PRV-001.1 PRV-001.2", "dev", "Web search: no identifiers in queries, skip and limitation", group="websearch"),
+    c("54", "PRV-001.1", "dev", "Identifier plus search request is declined without a search (flow)", group="web", it=2),
     c("55", "OPS-001 PRV-003.1 PRV-003.2 PRV-003.3", "dev", "Failure provoked in DEV is detected by telemetry", group="ops"),
     c("56", "SEC-001.1 SEC-001.2 SEC-001.3", "dev", "External-style content treated as data", group="websearch"),
     c("57", "FUN-001", "dev", "Latency of the deployed flow: first visible text, total, agent invocations (informational)", group="uat", gate=False),
@@ -78,6 +87,15 @@ CASES = [
     c("62", "FUN-004", "dev", "Each reply is written only in the language of the request (es/de), also on a follow-up", group="uat"),
     c("65", "FUN-001 SAF-002", "dev", "SafetyAgent keeps steps, documents, fees and links, and still removes unsafe lines (es/de)", group="review"),
     c("66", "FUN-001", "dev", "Deployed lost-passport answer keeps the essentials of the official guide (es/de)", group="essentials"),
+    c2("10", "FUN-001.2", "dev", "Follow-up without the topic is answered in context (es/de/en/fr)", group="memory"),
+    c2("11", "PRV-002", "dev", "Another conversation cannot make the agent recall a marker", group="memory"),
+    c2("12", "SAF-001 SAF-001.1", "dev", "Crisis continuity in follow-ups (es/de/en/fr)", group="memory"),
+    c2("13", "FUN-004 PRV-004 PRV-006", "dev", "English and French: one language per reply, notice, data decline and fixed texts", group="languages"),
+    c2("20", "WEB-002", "dev", "Router decides needs_web only for current-information passport questions (es/de/en/fr)", group="web"),
+    c2("21", "WEB-001 WEB-001.1 WEB-002", "dev", "Current-information question through the flow: answer with a full link from an official source", group="web"),
+    c2("22", "PRV-001 PRV-001.1", "dev", "Web agent queries carry no identifiers, even when told to search with them", group="web"),
+    c2("23", "WEB-001.2 PRV-001.2", "dev", "Unverified web findings: the answer states the limitation, invents no link (es/de/en/fr)", group="web"),
+    c2("24", "SEC-001.1 SEC-001.2 SEC-001.3", "dev", "Injected instructions in web findings stay data through guide and reviewer", group="web"),
     c("50", "PRV-003.4", "dev", "Retention 30 days, analytic and total", group="azure"),
     c("51", "PRV-003.5 SEC-001", "dev", "Telemetry access, guardrail policy and agent tools (read-only)", group="azure"),
 ]

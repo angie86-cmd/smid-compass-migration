@@ -59,7 +59,7 @@ class OutputContractTests(unittest.TestCase):
                     walk(value)
 
         walk(yaml.safe_load(MVP_WORKFLOW_YAML_PATH.read_text(encoding="utf-8")))
-        self.assertEqual(found, ["SMID-RouterAgent"])
+        self.assertEqual(found, ["SMID-RouterAgent", "SMID-WebAgent"])
 
 
 class LanguageLabelTests(unittest.TestCase):

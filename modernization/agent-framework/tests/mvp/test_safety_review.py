@@ -33,7 +33,7 @@ def declarative():
     return WorkflowFactory
 
 
-def fake_agents(route, received, draft="DRAFT"):
+def fake_agents(route, received, draft="DRAFT", needs_web=False):
     """The real Agent class (the host rejects anything else) on a fake model client that records what it is sent."""
     from agent_framework import Agent, BaseChatClient, ChatResponse, Message
 
@@ -52,13 +52,15 @@ def fake_agents(route, received, draft="DRAFT"):
 
             return go()
 
-    replies = {"SMID-RouterAgent": json.dumps({"route": route, "reason": "ROUTER-REASON"}), "SMID-PassGuide": draft,
+    web = json.dumps({"status": "verified", "findings": "WEB-FINDINGS", "sources": "SAIME: https://example.invalid/x"})
+    replies = {"SMID-RouterAgent": json.dumps({"route": route, "needs_web": needs_web, "reason": "ROUTER-REASON"}), "SMID-PassGuide": draft,
+               "SMID-WebAgent": web,
                "SMID-WorkshopGuide": draft, "SMID-SafetyAgent": "REVIEWED", "OutOfScopeAgent": "REDIRECT"}
     return {n: Agent(client=Client(n, r), name=n, default_options={"store": False}) for n, r in replies.items()}
 
 
-def mvp_workflow(route, received=None):
-    return declarative()(agents=fake_agents(route, {} if received is None else received)).create_workflow_from_yaml_path(MVP_WORKFLOW_YAML_PATH)
+def mvp_workflow(route, received=None, needs_web=False):
+    return declarative()(agents=fake_agents(route, {} if received is None else received, needs_web=needs_web)).create_workflow_from_yaml_path(MVP_WORKFLOW_YAML_PATH)
 
 
 def reply_texts(body):
@@ -87,7 +89,7 @@ class ReviewInputTests(unittest.TestCase):
         for route, name in (("passport", "SMID-PassGuide"), ("workshop", "SMID-WorkshopGuide"), ("out_of_scope", "OutOfScopeAgent")):
             self.assertEqual(self.run_workflow(route)[name], [("user", self.QUESTION)], route)
 
-    def test_a_later_turn_adds_no_earlier_content(self):  # no conversational memory (iteration 2) by accident
+    def test_a_later_turn_carries_the_earlier_turns_as_data_and_the_safety_agent_still_only_the_draft(self):  # FUN-001.2
         from starlette.testclient import TestClient
         from smid_compass.host import build_server
         declarative()
@@ -95,7 +97,11 @@ class ReviewInputTests(unittest.TestCase):
         with TestClient(build_server(workflow=lambda request: mvp_workflow("passport", received), notice=False)) as client:
             first = client.post("/responses", json={"input": "primera pregunta", "agent_session_id": "s9911"}).json()
             client.post("/responses", json={"input": "segunda pregunta", "previous_response_id": first["id"], "agent_session_id": "s9911"})
-        self.assertEqual(received["SMID-PassGuide"], [("user", "segunda pregunta")])
+        (role, text), = received["SMID-PassGuide"]
+        self.assertEqual(role, "user")
+        self.assertTrue(text.startswith("segunda pregunta\n\n[Earlier in this conversation"), text)
+        self.assertIn("User: primera pregunta", text)
+        self.assertIn("Assistant: REVIEWED", text)
         self.assertEqual(received["SMID-SafetyAgent"], [("user", "DRAFT")])
 
 

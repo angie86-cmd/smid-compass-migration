@@ -21,9 +21,16 @@ from collections.abc import AsyncGenerator, AsyncIterator, Callable
 from typing import Any
 
 from .fallback import _input_text
-from .guards import detect_language, evaluate_input, notice_reply
+from .guards import SUPPORTED, detect_language, evaluate_input, notice_reply
 
 SEPARATOR = "\n\n---\n\n"
+ALL_NOTICES = {notice_reply(lang) for lang in SUPPORTED} | {notice_reply(None)}
+
+
+def strip_notice(text: str) -> str:
+    """An answer without the privacy notice the host put in front of the first reply of a conversation."""
+    head, sep, rest = text.partition(SEPARATOR)
+    return rest if sep and head in ALL_NOTICES else text
 
 
 def _has_assistant_turn(value: Any) -> bool:

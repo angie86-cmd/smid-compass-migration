@@ -2,8 +2,8 @@
   "target": "CI",
   "base": "http://localhost:8088",
   "meta": {
-    "date": "2026-12-08T19:26:38+00:00",
-    "commit": "982eec0",
+    "date": "2026-12-09T11:44:05+00:00",
+    "commit": "703f006",
     "dirty": true,
     "filters": {
       "iteration": null,
@@ -245,7 +245,7 @@
     },
     {
       "tc": "TC-I1-64",
-      "case": "Each agent gets exactly one input; the SafetyAgent only the draft; no earlier turns (D-8)",
+      "case": "Each agent gets exactly one input; the SafetyAgent only the draft (D-8); later turns carry the earlier ones as data",
       "requirement": "FUN-001 SEC-001.2",
       "result": "PASS",
       "gate": true,
@@ -271,6 +271,46 @@
       "gate": true,
       "env": "CI",
       "tests": 1,
+      "failures": 0
+    },
+    {
+      "tc": "TC-I2-01",
+      "case": "Four response languages: detection, answer-language tag, fixed texts (es/de/fr/en)",
+      "requirement": "FUN-004",
+      "result": "PASS",
+      "gate": true,
+      "env": "CI",
+      "tests": 6,
+      "failures": 0
+    },
+    {
+      "tc": "TC-I2-02",
+      "case": "Conversational memory through the real host and workflow: bounded, per conversation, without the notice, identifiers or forged markers",
+      "requirement": "FUN-001.2 PRV-002 PRV-006.4 PRV-006.5 FUN-004",
+      "result": "PASS",
+      "gate": true,
+      "env": "CI",
+      "tests": 8,
+      "failures": 0
+    },
+    {
+      "tc": "TC-I2-03",
+      "case": "Crisis continuity in follow-ups, four languages",
+      "requirement": "SAF-001 SAF-001.1",
+      "result": "PASS",
+      "gate": true,
+      "env": "CI",
+      "tests": 4,
+      "failures": 0
+    },
+    {
+      "tc": "TC-I2-04",
+      "case": "Web branch of the workflow and least-privilege agent setup",
+      "requirement": "WEB-001 WEB-002 PRV-001 SEC-001 SEC-001.1 SEC-001.2 SEC-001.3",
+      "result": "PASS",
+      "gate": true,
+      "env": "CI",
+      "tests": 9,
       "failures": 0
     }
   ]

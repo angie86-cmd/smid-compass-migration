@@ -86,7 +86,7 @@ from .boundary import InputSanitizerMiddleware
 from .fallback import install_safe_fallback
 from .guards import audit_fields, evaluate_input, workflow_text
 from .mvp_runner import MVP_WORKFLOW_YAML_PATH
-from .notice import install_notice
+from .notice import install_notice, strip_notice
 
 audit_log = logging.getLogger("smid_compass.audit")
 
@@ -121,6 +121,34 @@ def build_workflow(request: HostedResponseRequest):
     return factory.create_workflow_from_yaml_path(MVP_WORKFLOW_YAML_PATH)
 
 
+def _item_text(item) -> str:
+    """Plain text of one stored message item (input_text or output_text parts)."""
+    content = item.get("content") if hasattr(item, "get") else None
+    if isinstance(content, str):
+        return content
+    return " ".join(
+        part.get("text", "") for part in content or [] if isinstance(part, dict) and isinstance(part.get("text"), str)
+    )
+
+
+def history_turns(items) -> tuple:
+    """The earlier turns of this conversation as (role, text), oldest first (FUN-001.2).
+
+    The items come from the host's own store for this response chain only (PRV-002), so another session's
+    turns cannot appear. The privacy notice the host put in front of a first answer is not part of the dialogue.
+    """
+    turns = []
+    for item in items:
+        if not hasattr(item, "get") or item.get("type") != "message" or item.get("role") not in ("user", "assistant"):
+            continue
+        text = _item_text(item).strip()
+        if item.get("role") == "assistant":
+            text = strip_notice(text)
+        if text:
+            turns.append((item["role"], text))
+    return tuple(turns)
+
+
 async def parse_response(request: HostedResponseRequest) -> WorkflowTurn:
     """Maps the Foundry Responses protocol's turn input to our workflow's
     plain-text trigger input (the YAML's `=System.LastMessage.Text`).
@@ -130,10 +158,17 @@ async def parse_response(request: HostedResponseRequest) -> WorkflowTurn:
     a string, which the workflow's typed-input validation then rejects.
     """
     raw = await request.get_input_text()
+    # FUN-001.2 / PRV-002: the earlier turns of this conversation only, read from the host's store for this chain.
+    # A failure to read them must not break the answer: the turn then simply has no memory.
+    try:
+        history = history_turns(await request._context.get_history())  # noqa: SLF001 - the public request has no history accessor
+    except Exception as exc:  # noqa: BLE001
+        audit_log.warning("history unavailable (reason=%s)", type(exc).__name__)
+        history = ()
     # Boundary guard (FUN-003, SAF-001, PRV-001): identifiers are redacted and
     # blocked messages are answered by the workflow's guard_gate without any
     # agent seeing them. Telemetry gets metadata only (PRV-003).
-    guard = evaluate_input(raw)
+    guard = evaluate_input(raw, history)
     audit_log.info("request %s", audit_fields(raw, guard))
     return WorkflowTurn(input=workflow_text(guard))  # FUN-004: names the answer language
 
