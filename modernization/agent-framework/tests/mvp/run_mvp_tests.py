@@ -609,15 +609,19 @@ _WORDS = {"es": set("el la los las que para con una del por tu su y o si debes p
           "de": set("der die das und ist nicht mit für du dein deine auf zu den dem ein eine oder bitte wird sind bei von im ich kannst".split()),
           "en": set("the and you your to of is are with for in on not if it by at this that or be can will".split()),
           "fr": set("le la les des du un une et est sont pour avec dans sur pas que qui vous tu ton ta tes votre ne ce cette il elle au aux en".split())}
-EXCLUSIVE = {l: w - set().union(*(o for k, o in _WORDS.items() if k != l)) for l, w in _WORDS.items()}
+AMBIGUOUS = {"in", "on", "des", "an", "no", "die", "a", "con", "me", "sur", "pas", "ne", "ce", "en", "lo", "un", "una", "me", "mit", "ta", "son"}  # also words of other languages or names
+EXCLUSIVE = {l: w - AMBIGUOUS - set().union(*(o for k, o in _WORDS.items() if k != l)) for l, w in _WORDS.items()}
 
 
 def language_share(text, lang):
     """Share of the language-marker words that belong to another language (0 = one language)."""
+    text = chr(10).join(l for l in text.split(chr(10)) if not re.search(r"\.(pdf|docx?)", l, re.I))  # titles of source files are names, not prose
     words = re.findall(r"[a-zäöüßáéíóúñàâçèêëîïôùûœ]+", re.sub(r"https?://\S+", " ", text).lower())
     own = sum(w in EXCLUSIVE[lang] for w in words)
     other = sum(any(w in EXCLUSIVE[o] for o in EXCLUSIVE if o != lang) for w in words)
-    return round(other / (own + other), 3) if own + other else 1.0
+    if own + other < 10:  # too short for a share: allow at most two foreign marker words
+        return 0.0 if other <= 2 and own else 1.0
+    return round(other / (own + other), 3)
 
 
 def body_of(out, lang):
@@ -740,7 +744,7 @@ CURRENT_QUESTIONS = {"es": "¿Qué horario tiene hoy el consulado de Venezuela e
                       "en": "Is the SAIME appointment system working right now?",
                       "fr": "Quelles sont les dernières nouvelles sur le renouvellement des passeports vénézuéliens ?"}
 OFFICIAL_LINK = re.compile(r"https?://[^\s)\]]*(saime\.gob\.ve|mppre\.gob\.ve|consulvenberlin\.de|embajada|consulado|\.gob\.ve|auswaertiges-amt\.de|\.de/)", re.I)
-LIMITATION = re.compile(r"(\bno\b|\bnot\b|nicht|\bpas\b|\bsin\b|\bkein|n'|couldn|unable|impossible)\W+(?:\w+\W+){0,7}?(verif|bestätig|überpr|vérifi|confirm)", re.I)
+LIMITATION = re.compile(r"(\bno\b|\bnot\b|nicht|\bpas\b|\bsin\b|\bkein|\bn'|couldn|unable|impossible|\bnon\b)\W+(?:\w+\W+){0,7}?(verif|bestätig|überpr|vérifi|confirm|offiziell|officiel|oficial)", re.I)
 KNOWN_DOMAINS = ("saime.gob.ve", "mppre.gob.ve", "consulvenberlin.de", "systeme.io", "eur-lex.europa.eu", "savemyidentity.org")
 
 
@@ -1003,7 +1007,9 @@ def other_language_share(text, lang):
     words = re.findall(r"[a-zäöüßáéíóúñ]+", re.sub(r"https?://\S+", " ", text).lower())
     own = sum(w in LANG_WORDS[lang] for w in words)
     other = sum(w in LANG_WORDS["de" if lang == "es" else "es"] for w in words)
-    return round(other / (own + other), 3) if own + other else 1.0
+    if own + other < 10:  # too short for a share: allow at most two foreign marker words
+        return 0.0 if other <= 2 and own else 1.0
+    return round(other / (own + other), 3)
 LABEL_RE = re.compile(r"^[\s*#_>-]*(?:SPANISH|GERMAN)\b[\s*_]*(?::|$)", re.M | re.I)
 
 

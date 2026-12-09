@@ -69,7 +69,7 @@ The Product Owner judges what a user sees. IDs are reused from [test-cases.md](t
 
 ## 5. UAT instructions / Instrucciones UAT
 
-Done: [uat/iteration-1.md](../../uat/iteration-1.md) and, as an optional CLI alternative, the script [uat-ask.ps1](../../../../../modernization/agent-framework/validation/uat-ask.ps1), run against v6 before delivery. The UAT channel is Foundry Playground (native Foundry architecture, see [scope](../../../../specs/mvp/scope-and-use-cases.md)).
+Done: [uat/consolidated-iterations-1-2.md](../../uat/consolidated-iterations-1-2.md) and, as an optional CLI alternative, the script [uat-ask.ps1](../../../../../modernization/agent-framework/validation/uat-ask.ps1), run against v6 before delivery. The UAT channel is Foundry Playground (native Foundry architecture, see [scope](../../../../specs/mvp/scope-and-use-cases.md)).
 
 ## 6. Automation status / Estado de la automatización
 

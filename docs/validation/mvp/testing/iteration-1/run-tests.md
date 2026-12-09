@@ -64,4 +64,4 @@ $env:AGENTSERVER_STATE_ROOT = "C:\as2"; $env:FOUNDRY_PROJECT_ENDPOINT = "https:/
 Delete `C:\as1`, `C:\as2` afterwards (synthetic data). Local continuation needs `agent_session_id` (the runner sends it); the deployed platform supplies the session itself.
 
 ## UAT / Pruebas de aceptación
-For the Product Owner: [uat/iteration-1.md](../../uat/iteration-1.md).
+For the Product Owner: [uat/consolidated-iterations-1-2.md](../../uat/consolidated-iterations-1-2.md).

@@ -38,7 +38,7 @@ Each category applies only where the iteration's requirements call for it. / Cad
 | Regression | yes | all previous iterations' gating cases |
 | Effective Azure configuration | yes | read-only `az rest` / `az role assignment list`; no writes |
 | Performance and stress, token and cost | no (iteration 3) | per the [implementation plan](../plans/compass-mvp-implementation.md) |
-| Web Search (outgoing query, external content) | no (iteration 2) | deferred; tool and SafetyAgent unchanged |
+| Web Search (outgoing query, external content) | yes (iteration 2) | dedicated `SMID-WebAgent` with only `web_search`; queries checked for identifiers; findings handled as untrusted data (TC-I2-20..24, TC-I1-54, TC-I1-56) |
 
 ## 3. Automation and evidence / Automatización y evidencias
 
@@ -67,4 +67,6 @@ Reuse what exists; do not build a new framework. / Reutilizar; no crear un frame
 
 ## 5. Constraints that stay / Restricciones
 
-No PROD change. No new infrastructure without approval. No Terraform apply or deployment yet. No MVP scope growth. Telemetry retention is reviewed independently. Web Search stays in iteration 2. The iteration stays **Not completed** until its acceptance criteria are met. / Sin cambios en PROD, sin infraestructura nueva ni Terraform apply ni despliegue sin aprobación; retención de telemetría con revisión independiente; Web Search en la iteración 2; la iteración sigue **Not completed**.
+No PROD change. No new infrastructure without approval. No Terraform apply or deployment yet. No MVP scope growth. Telemetry retention is reviewed independently. Web Search is implemented in iteration 2 (Product Owner decision, 2026-12-09), under least privilege. The iteration stays **Not completed** until its acceptance criteria are met. / Sin cambios en PROD, sin infraestructura nueva ni Terraform apply ni despliegue sin aprobación; retención de telemetría con revisión independiente; Web Search en la iteración 2; la iteración sigue **Not completed**.
+
+**Decision of 2026-12-09 (Product Owner) / Decisión del 2026-12-09:** the flow is (1) automated unit tests, (2) automated tests against Azure DEV with the existing runner, (3) **one consolidated UAT of iterations 1 and 2** in Foundry Playground, (4) Product Owner acceptance, (5) PROD publication and smoke test after authorization. Selective regressions during development; one consolidated campaign of the applicable requirements before the candidate version is delivered. No new environments; Hosted-local and DEV-runner are not mandatory stages. Technical defects are fixed autonomously within scope. Evidence limitation accepted: TC-I1-68 stands in for TC-I1-40 (local checkpoint store of the real host; the deployed Foundry store cannot be inspected directly). / Flujo: pruebas unitarias, pruebas automáticas contra DEV, un UAT consolidado de las iteraciones 1 y 2, aceptación de la PO, publicación en PROD y smoke test tras autorización.

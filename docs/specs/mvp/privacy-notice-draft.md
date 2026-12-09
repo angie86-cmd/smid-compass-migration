@@ -7,7 +7,7 @@ Covers PRV-004, PRV-004.1, PRV-004.2, PRV-005, PRV-005.1–.3, GDPR-003 and AIA-
 
 No escribas datos personales (números de pasaporte o de identidad, teléfono, correo, dirección). El agente no usa datos personales de la sesión para atender tu solicitud: si los envías, los rechaza, no los repite y los elimina automáticamente de la memoria de la conversación.
 
-Los mensajes se procesan con servicios de IA de Microsoft Azure. La telemetría técnica (latencia, errores, consumo de tokens) se conserva 30 días y solo accede a ella el personal técnico autorizado de SMID. **[SMID: confirmar qué más se conserva del historial de la conversación y por cuánto tiempo.]**
+Los mensajes se procesan con servicios de IA de Microsoft Azure. El asistente recuerda lo dicho en esta conversación para tus preguntas de seguimiento y no lo comparte con otras. Para datos que cambian, puede buscar en la web con consultas generales que nunca incluyen tus datos personales. La telemetría técnica (latencia, errores, consumo de tokens) se conserva 30 días y solo accede a ella el personal técnico autorizado de SMID. **[SMID: confirmar qué más se conserva del historial de la conversación y por cuánto tiempo.]**
 
 Consultas de privacidad o contacto con el equipo: deptoinformatica@savemyidentity.org. El formulario de comentarios no requiere datos personales. Texto oficial del [RGPD](https://eur-lex.europa.eu/eli/reg/2016/679/oj).
 
@@ -16,6 +16,8 @@ Consultas de privacidad o contacto con el equipo: deptoinformatica@savemyidentit
 
 Do not type personal data (passport or identity numbers, phone, email, address). The agent does not use personal data from the session to handle your request: if you send any, it declines, does not repeat it and automatically removes it from the conversation memory.
 
-Messages are processed with Microsoft Azure AI services. Technical telemetry (latency, errors, token usage) is kept for 30 days and only authorized SMID technical staff can access it. **[SMID: confirm what else is retained from the conversation history and for how long.]**
+Messages are processed with Microsoft Azure AI services. The assistant remembers what was said in this conversation for your follow-up questions and does not share it with others. For information that changes, it may search the web with general queries that never include your personal data. Technical telemetry (latency, errors, token usage) is kept for 30 days and only authorized SMID technical staff can access it. **[SMID: confirm what else is retained from the conversation history and for how long.]**
 
 For privacy questions or to be contacted by the team: deptoinformatica@savemyidentity.org. The feedback form does not require personal data. Official text of the [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj).
+
+*Updated 2026-12-09: memory in the conversation and generic web searches (iteration 2); the agent shows the same text in French and English (FUN-004). / Actualizado el 2026-12-09: memoria en la conversación y búsquedas web genéricas.*
