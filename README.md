@@ -164,3 +164,9 @@ Files under source/ represent the original tenant and should not be edited to ma
 Target-specific or cleaned configurations must be created separately later.
 
 Terraform state and secrets must never be committed.
+
+## License & Intellectual Property
+
+The project uses a hybrid licensing policy: rights are reserved for software, infrastructure and internal materials unless an applicable license expressly provides otherwise. Creative Commons licenses are available for specifically approved and marked public-facing documentation and educational materials. No repository-wide Creative Commons or open-source license is granted. Third-party terms continue to apply.
+
+See [LICENSE](LICENSE) and the [hybrid licensing policy](docs/governance/licensing-policy.md) for scope, approval and attribution requirements.
