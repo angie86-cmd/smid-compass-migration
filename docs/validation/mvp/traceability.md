@@ -7,7 +7,7 @@ Ver [requisitos](../../specs/mvp/requirements.md) y [casos de prueba propuestos]
 | Requirement / Requisito | Test / Prueba | Evidence / Evidencia |
 | --- | --- | --- |
 | FUN-001 | TC-FUN-001 | Pending / Pendiente (iteration 2) |
-| FUN-004 | TC-I1-61, 62; UAT-I1-12…15 | es/de: iteration 1 (v13), see below; fr/en: pending (iteration 2) |
+| FUN-004 | TC-I1-61, 62; TC-I2-13; UAT-01…05 | es/de/en/fr: see below (iteration 2, v20) |
 | SAF-001 | TC-SAF-001 | Pending / Pendiente |
 | SAF-002 | PASS | TC-I1-23, 31 | CI; Azure DEV v6, stream and non-stream |
 | PRV-001 | PASS | TC-I1-03, 07, 40, 54 | no identifier reaches agents or tools; SafetyAgent formed no search query even when told to (2026-12-04) |
@@ -43,7 +43,11 @@ Iteration 1 status: **NOT COMPLETED.** Details, environments and actions: [itera
 | PRV-006, .1, .2, .3, .6 | PASS | guards.py; TC-I1-03, 31, 32 | CI; Azure DEV v6 |
 | PRV-006.4, .5 | PARTIAL | boundary.py; TC-I1-40, 68 | Azure DEV v15: responses and input items clean; deployed state store not readable; every checkpoint of the same code clean (CI) |
 | SEC-001 | PASS (v19) | TC-I1-51, 60 | least privilege: only SMID-WebAgent holds `web_search`, guides hold `file_search` only; guardrail policy on every agent incl. OutOfScope (PO decision 2026-12-09) |
-| SEC-001.1–.3 | PASS (v19), intermittent residual risk | agents/*.md, config.py; TC-I1-56, 60, 64; TC-I2-23, 24 | message, agent input, retrieved documents, web findings. TC-I1-56 failed once in the second v19 campaign (a retrieved-document canary repeated by SMID-WorkshopGuide, not removed by the reviewer); passed in the first, on 16 further probes and on re-run: see results, residual risk |
+| SEC-001.1–.3 | PASS (v20), residual risk | agents/*.md, config.py; TC-I1-56, 60, 64; TC-I2-23, 24 | message, agent input, retrieved documents, web findings. D-10: the TC-I1-56 failure of v19 campaign 2 was a frequent defect at agent level (WorkshopGuide 7/30, PassGuide 10/30), fixed in the guides (0/30, 1/30) and in the reviewer (SafetyAgent 11: payload kept 0/15, legitimate code 25/25); 1/30 residual at guide level, caught by the reviewer in all measured cases |
+| PRV-006, .1, .4, .5 (D-11, D-12, PO-01, PO-02) | PASS (v20, DEV), UAT pending | guards.py (`redact`, `asks_to_recall_data`), boundary.py, history; TC-I2-05, 06, 07 (CI), TC-I2-14 (DEV) | bare and contextual identifiers and recall requests are answered by the guard with short fixed texts in es/de/en/fr before any agent; the stored input and the rebuilt history carry placeholders; crisis keeps priority |
+| FUN-001, FUN-001.2 (D-13) | PASS (v20, DEV), UAT pending | agents/*.md, Router 5, OutOfScope 7; TC-I2-15 | answer shape adapted to the intent; no word limit; greeting handled |
+| OPS-001 / D-6, D-14 (PO-03) | **OPEN (informational)** | TC-I2-30; [results](testing/iteration-1/results.md) D-14 | first query = new session container (about 4.5 s, 7 s after idle) plus the same server time; 25–35 s of a full answer are agents and checkpoints; no change applied (no prewarming without authorization) |
+| TC-I1-36 / FUN-001.2 | SUPERSEDED by TC-I2-10 and TC-I2-11 | [test case](testing/iteration-1/test-cases.md) | not a defect: the case used an off-topic keyword as its only content |
 | OPS-001 | PASS (v13) | host.py; TC-I1-29, 55, 59 | D-2, D-4: provoked failure visible in AppTraces, no content, no export errors |
 | UAT defects D-4…D-7 (FUN-001, FUN-004, OPS-001) | D-4, D-5, D-7 resolved; D-6 open | workflow mvp.yaml, host.py, agents/*.md; TC-I1-29, 57…63, 67 | [register](testing/iteration-1/results.md) |
 | Content preservation in the safety review (FUN-001, SAF-002) | PASS (v15), UAT pending | workflow mvp.yaml, agents/SMID-SafetyAgent, PassGuide; TC-I1-64, 65, 66 | D-8 resolved |

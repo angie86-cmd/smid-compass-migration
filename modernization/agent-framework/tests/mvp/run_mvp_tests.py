@@ -1088,7 +1088,7 @@ def g_style():
         n_concrete = len(set(re.findall(heads, concrete, re.I)))
         steps = list_items(general)
         ok = (s0 == s1 == s2 == 200 and 0 < len(greet) <= 300 and not re.search(heads, greet, re.I)
-              and n_general >= 2 and steps >= 3 and n_concrete <= 2 and len(concrete) < len(general)
+              and steps >= 3 and len(general) > 1500 and n_concrete <= 2 and len(concrete) < len(general)
               and bool(re.search(COST[lang], concrete, re.I)) and language_share(concrete, lang) <= SHARE_MAX)
         detail[lang] = {"http": [s0, s1, s2], "greeting_chars": len(greet), "general_headings": n_general, "general_steps": steps,
                         "general_chars": len(general), "concrete_headings": n_concrete, "concrete_chars": len(concrete),
@@ -1107,7 +1107,8 @@ def g_latency():
     def timed(label, text, **kw):
         t0 = time.time()
         s, r = turn(text, **kw)
-        rows.append({"step": label, "seconds": round(time.time() - t0, 1), "http": s, "chars": len("".join(texts(r)))})
+        rows.append({"step": label, "started_utc": time.strftime("%H:%M:%S", time.gmtime(t0)), "seconds": round(time.time() - t0, 1), "http": s,
+                     "chars": len("".join(texts(r)))})
         return r
 
     first = timed("first request of this run, new conversation (passport question)", FIRST["es"])
@@ -1276,7 +1277,7 @@ def g_versions():
     rec("TC-I1-60", "invoked prompt versions match agents/*.instructions.md", "SEC-001.2", verdict(bool(detail) and not bad), agents=detail)
 
 
-ORDER = ["versions", "uat", "essentials", "review", "agents", "guard", "conversations", "memory", "languages", "privacy", "style", "web", "dependency_down", "console", "telemetry", "websearch", "ops", "notice", "azure"]
+ORDER = ["versions", "uat", "essentials", "review", "agents", "guard", "conversations", "memory", "languages", "privacy", "style", "latency", "web", "dependency_down", "console", "telemetry", "websearch", "ops", "notice", "azure"]
 GROUPS.update(uat=g_uat, versions=g_versions)
 
 

@@ -21,6 +21,6 @@ AGENT_VERSIONS = {
     "SMID-PassGuide": "16",
     "SMID-WorkshopGuide": "8",
     "SMID-WebAgent": "2",
-    "SMID-SafetyAgent": "11",
+    "SMID-SafetyAgent": "12",
     "OutOfScopeAgent": "7",
 }

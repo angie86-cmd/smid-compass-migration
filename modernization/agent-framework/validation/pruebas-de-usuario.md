@@ -1,5 +1,8 @@
 # Pruebas de usuario — Hosted Agent `smid-compass-agent-framework`
 
+> **Estado (09.12.2026) / Status:** esta lista es el historial de las pruebas manuales de noviembre (versión 5) y **ya no es la guía de aceptación vigente**. El UAT de las iteraciones 1 y 2 sobre la versión candidata se ejecuta con la [guía consolidada](../../../docs/validation/mvp/uat/consolidated-iterations-1-2.md) (15 casos); sus casos cubren A1–E1 (pasaporte, talleres, fuera de alcance, continuación). *This list is the history of the November manual tests (version 5); the active acceptance guide is the consolidated UAT.*
+
+
 Este documento cubre dos aspectos de validación distintos y complementarios:
 
 1. **Validación automática por CLI** (`validation/run_suite.py`) — reproducible, corre los 6 casos bilingües de siempre contra el workflow.

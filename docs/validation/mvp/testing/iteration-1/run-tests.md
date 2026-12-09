@@ -30,6 +30,8 @@ Exit code 0 when no gating case FAILs. PARTIAL and NOT RUN do not fail the run b
 
 Notes: the `ops` group (TC-I1-55) provokes a real failure with an oversized synthetic input (~1.4 MB) and waits 3 min for ingestion. The container exports telemetry through `SMID_APPINSIGHTS_CONNECTION_STRING` (set with `azd env set`, git-ignored; the platform reserves `APPLICATIONINSIGHTS_CONNECTION_STRING`). A filtered run (`--case`, `--req`) merges its rows into the existing evidence file.
 
+Iteration 2 groups / Grupos de la iteración 2 (cases in [iteration-2/test-cases.md](../iteration-2/test-cases.md)): `memory` (TC-I2-10…12), `languages` (TC-I2-13), `privacy` (TC-I2-14), `style` (TC-I2-15), `web` (TC-I2-20…24, TC-I1-54), `latency` (TC-I2-30, informational). Privacy matrix and recall requests also run without Azure as TC-I2-05…07. **EN:** to see the first request of a conversation cold, wait for an idle period (about 25 minutes without traffic) and run `--case TC-I2-30` alone; its first row is then the cold request. **ES:** para medir la primera consulta en frío, dejar el servicio inactivo unos 25 minutos y ejecutar solo `--case TC-I2-30`; la primera fila es la consulta en frío.
+
 Prompt agents: the flow invokes the versions **pinned** in `src/smid_compass/config.py`, not the latest. Change `agents/<name>.instructions.md`, run `scripts/apply_agent_prompts.py --apply`, pin the new numbers, redeploy, and run TC-I1-60. Groups `uat` (TC-I1-57…59, about 10 minutes: latency, labels, log errors) and `versions` (TC-I1-60).
 
 ## Evidence / Evidencia
