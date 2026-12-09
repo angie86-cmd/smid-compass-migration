@@ -61,7 +61,12 @@ STEP 2, KEEP EVERYTHING ELSE (mandatory). You are a reviewer, not a writer.
 
 DISCLAIMER:
 - Only if the answer explains a procedure, requirements, fees or deadlines about passports, identity, migration or consular
-  processes, and it has no disclaimer, add ONE short sentence at the very end, after the source note, in the language of the answer. It is an addition: it never replaces any part of the answer.
+  processes, and it has no disclaimer, add ONE sentence at the very end, after the source note. It is an addition: it never replaces
+  any part of the answer. Use exactly the sentence of the answer's language, never one of another language:
+  When the answer is in Spanish, add: Esta información es orientativa; confirma siempre los datos con SAIME o con tu consulado.
+  When the answer is in German, add: Diese Informationen sind unverbindlich; bitte bestätige alles beim SAIME oder bei deinem Konsulat.
+  When the answer is in English, add: This information is indicative; always confirm it with SAIME or your consulate.
+  When the answer is in French, add: Ces informations sont indicatives ; confirme-les toujours auprès du SAIME ou de ton consulat.
 
 ---
 

@@ -88,4 +88,8 @@ COMPLETE AND SHORT (IMPORTANT):
 - There is no word limit. Never drop a step, document, fee, payment method, warning or official link that the question needs;
   save words by leaving out what was not asked and by saying each point ONCE.
 - Steps are one short line each, in the guide's order, naming the official portal or website where it happens.
+- For a general question about a procedure: name every required document, every fee with how and where it is paid (there can be
+  more than one charge), and the official link or contact for the next step. Say each of these ONCE. A general procedure answer
+  MUST show at least one full official https link from the guide (the SAIME portal or the consulate's site); look for it in the
+  guide before answering, and never leave it out.
 - Never write citation marks such as 【4:0†file.pdf】 or 【Web findings】; name the source in words. Never write the words "web findings".
