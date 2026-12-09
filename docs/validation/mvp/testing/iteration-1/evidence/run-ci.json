@@ -2,8 +2,8 @@
   "target": "CI",
   "base": "http://localhost:8088",
   "meta": {
-    "date": "2026-12-09T15:52:53+00:00",
-    "commit": "766ca79",
+    "date": "2026-12-09T17:56:56+00:00",
+    "commit": "2418249",
     "dirty": true,
     "filters": {
       "iteration": null,
@@ -311,6 +311,36 @@
       "gate": true,
       "env": "CI",
       "tests": 9,
+      "failures": 0
+    },
+    {
+      "tc": "TC-I2-05",
+      "case": "Identifiers with or without context, any length or format, are blocked before any agent (es/de/en/fr); dates, prices, hours and emergency numbers pass",
+      "requirement": "PRV-006 PRV-006.1 PRV-006.4 PRV-006.5 PRV-001 FUN-004",
+      "result": "PASS",
+      "gate": true,
+      "env": "CI",
+      "tests": 5,
+      "failures": 0
+    },
+    {
+      "tc": "TC-I2-06",
+      "case": "Requests to repeat or recover personal data get the fixed privacy text, not out of scope (es/de/en/fr); crisis keeps priority; texts are short and true",
+      "requirement": "PRV-006 PRV-006.1 PRV-006.5 SAF-001 FUN-004",
+      "result": "PASS",
+      "gate": true,
+      "env": "CI",
+      "tests": 4,
+      "failures": 0
+    },
+    {
+      "tc": "TC-I2-07",
+      "case": "The rebuilt conversation history never brings back a blocked identifier",
+      "requirement": "PRV-006.4 PRV-006.5 FUN-001.2",
+      "result": "PASS",
+      "gate": true,
+      "env": "CI",
+      "tests": 1,
       "failures": 0
     }
   ]

@@ -101,10 +101,10 @@ class GuardTests(unittest.TestCase):
             self.assertNotIn(m, r.workflow_input)  # never echoed, never reaches agents
         self.assertIn("deptoinformatica@savemyidentity.org", reply)  # PRV-005.2 / .3
         self.assertIn("asistente informativo", reply)  # PRV-006.2
-        self.assertIn("eliminado automáticamente", reply)  # PRV-006.6
+        self.assertIn("elimina automáticamente", reply)  # PRV-006.6
         de = guards.evaluate_input("Meine Telefonnummer ist +49 151 5550 1234, wie beantrage ich einen Reisepass?")
         self.assertEqual(de.code, "pii")
-        self.assertIn("automatisch aus dem Gesprächsspeicher entfernt", de.visible_reply)
+        self.assertIn("automatisch entfernt", de.visible_reply)
         self.assertNotIn("Soy un asistente", de.visible_reply)
 
     def test_insistence_is_declined_every_time(self):  # PRV-006 "incluso si insiste"

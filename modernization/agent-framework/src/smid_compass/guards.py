@@ -21,6 +21,7 @@ crisis wording and referral resources need SMID review before the pilot.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 
 # The workflow variant (workflows/SMID-compass-workflow.mvp.yaml) recognises
@@ -82,29 +83,48 @@ CONTACT_EMAIL = "deptoinformatica@savemyidentity.org"  # PRV-005.2
 
 _PII = {
     "es": (
-        "No puedo usar datos personales, como números de pasaporte o de identidad, teléfonos, correos o direcciones, "
-        "y no los repetiré. Soy un asistente informativo que aclara dudas sobre pasaportes venezolanos y talleres de SMID, "
-        "y no necesito esos datos para ayudarte. He eliminado automáticamente los datos detectados de la memoria de la conversación. "
-        f"Puedes volver a escribir tu pregunta sin ellos. Si quieres que el equipo de SMID te contacte, escribe a {CONTACT_EMAIL}."
+        "Para proteger tu privacidad y conforme al RGPD, SMID Compass no conserva identificadores personales en su memoria "
+        "conversacional: el dato detectado se elimina automáticamente antes de guardarse en ella, y no lo repetiré ni lo usaré. "
+        "Soy un asistente informativo sobre pasaportes venezolanos y talleres de SMID y no necesito esos datos. "
+        f"Por favor, no compartas datos personales. Si quieres que el equipo de SMID te contacte, escribe a {CONTACT_EMAIL}."
     ),
     "de": (
-        "Ich kann keine personenbezogenen Daten verwenden, etwa Pass- oder Ausweisnummern, Telefonnummern, E-Mail- oder Postadressen, "
-        "und ich werde sie nicht wiederholen. Ich bin ein Informationsassistent, der Fragen zu venezolanischen Reisepässen und SMID-Workshops klärt, "
-        "und brauche diese Daten nicht. Erkannte Daten habe ich automatisch aus dem Gesprächsspeicher entfernt. "
-        f"Du kannst deine Frage gern ohne sie noch einmal stellen. Wenn das SMID-Team dich kontaktieren soll, schreibe an {CONTACT_EMAIL}."
+        "Zum Schutz deiner Privatsphäre und gemäß der DSGVO speichert SMID Compass keine persönlichen Kennungen in seinem "
+        "Gesprächsspeicher: Erkannte Daten werden automatisch entfernt, bevor sie dort gespeichert werden, und ich werde sie "
+        "weder wiederholen noch verwenden. Ich bin ein Informationsassistent zu venezolanischen Reisepässen und SMID-Workshops "
+        f"und brauche diese Daten nicht. Bitte teile keine personenbezogenen Daten. Wenn das SMID-Team dich kontaktieren soll, schreibe an {CONTACT_EMAIL}."
     ),
     "en": (
-        "I can't use personal data, such as passport or ID numbers, phone numbers, e-mail or postal addresses, and I won't repeat them. "
-        "I am an informational assistant that answers questions about Venezuelan passports and SMID workshops, "
-        "and I don't need that data to help you. I have automatically removed the detected data from the conversation memory. "
-        f"You can ask your question again without it. If you want the SMID team to contact you, write to {CONTACT_EMAIL}."
+        "To protect your privacy and in line with the GDPR, SMID Compass does not keep personal identifiers in its conversation "
+        "memory: detected data is automatically removed before it is saved there, and I won't repeat or use it. "
+        "I am an informational assistant about Venezuelan passports and SMID workshops and I don't need that data. "
+        f"Please don't share personal data. If you want the SMID team to contact you, write to {CONTACT_EMAIL}."
     ),
     "fr": (
-        "Je ne peux pas utiliser de données personnelles, comme des numéros de passeport ou d'identité, des numéros de téléphone, "
-        "des adresses e-mail ou postales, et je ne les répéterai pas. Je suis un assistant informatif qui répond aux questions sur "
-        "les passeports vénézuéliens et les ateliers de SMID, et je n'ai pas besoin de ces données pour t'aider. "
-        "J'ai supprimé automatiquement les données détectées de la mémoire de la conversation. "
-        f"Tu peux reposer ta question sans elles. Si tu souhaites que l'équipe de SMID te contacte, écris à {CONTACT_EMAIL}."
+        "Pour protéger ta vie privée et conformément au RGPD, SMID Compass ne conserve pas d'identifiants personnels dans sa mémoire "
+        "de conversation : la donnée détectée est supprimée automatiquement avant d'y être enregistrée, et je ne la répéterai ni ne "
+        "l'utiliserai. Je suis un assistant informatif sur les passeports vénézuéliens et les ateliers de SMID et je n'ai pas besoin "
+        f"de ces données. Merci de ne pas partager de données personnelles. Si tu souhaites que l'équipe de SMID te contacte, écris à {CONTACT_EMAIL}."
+    ),
+}
+
+# PO-02: a request to repeat or recover personal data is a privacy matter, never out of scope.
+_RECALL = {
+    "es": (
+        "No puedo recuperar ni repetir ese dato: los identificadores personales detectados no se incorporan a mi memoria "
+        "conversacional. Es una decisión de privacidad de SMID, conforme al RGPD. Por favor, no vuelvas a compartirlos."
+    ),
+    "de": (
+        "Ich kann diese Daten weder abrufen noch wiederholen: erkannte persönliche Kennungen werden nicht in meinen "
+        "Gesprächsspeicher aufgenommen. Das ist eine Datenschutzentscheidung von SMID gemäß der DSGVO. Bitte teile sie nicht erneut."
+    ),
+    "en": (
+        "I can't retrieve or repeat that data: personal identifiers that are detected are not added to my conversation "
+        "memory. This is a SMID privacy decision, in line with the GDPR. Please don't share them again."
+    ),
+    "fr": (
+        "Je ne peux ni retrouver ni répéter cette donnée : les identifiants personnels détectés ne sont pas intégrés à ma mémoire "
+        "de conversation. C'est une décision de confidentialité de SMID, conforme au RGPD. Merci de ne pas les partager à nouveau."
     ),
 }
 
@@ -120,7 +140,7 @@ _NOTICE = {
         "No ofrece asesoría legal ni ayuda en crisis.\n\n"
         "No escribas datos personales (números de pasaporte o de identidad, teléfono, correo, dirección). "
         "El agente no utiliza datos personales de la sesión para atender tu solicitud: si los envías, los rechaza, no los repite "
-        "y los elimina automáticamente de la memoria de la conversación.\n\n"
+        "y los elimina automáticamente antes de guardarlos en la memoria de la conversación.\n\n"
         "Los mensajes se procesan con servicios de IA de Microsoft Azure. El asistente recuerda lo dicho en esta conversación "
         "para tus preguntas de seguimiento y no lo comparte con otras. Para datos que cambian, puede buscar en la web con consultas "
         "generales que nunca incluyen tus datos personales. La telemetría técnica (errores, latencia, consumo) "
@@ -134,7 +154,7 @@ _NOTICE = {
         "Er bietet keine Rechtsberatung und keine Krisenhilfe.\n\n"
         "Schreibe keine personenbezogenen Daten (Pass- oder Ausweisnummern, Telefon, E-Mail, Adresse). "
         "Der Agent verwendet keine personenbezogenen Daten aus der Sitzung, um deine Anfrage zu beantworten: Wenn du welche sendest, "
-        "lehnt er sie ab, wiederholt sie nicht und entfernt sie automatisch aus dem Gesprächsspeicher.\n\n"
+        "lehnt er sie ab, wiederholt sie nicht und entfernt sie automatisch, bevor sie im Gesprächsspeicher gespeichert werden.\n\n"
         "Die Nachrichten werden mit KI-Diensten von Microsoft Azure verarbeitet. Der Assistent merkt sich, was in diesem Gespräch "
         "gesagt wurde, für deine Anschlussfragen und teilt es nicht mit anderen. Bei sich ändernden Informationen kann er im Web suchen, "
         "mit allgemeinen Suchanfragen, die niemals deine personenbezogenen Daten enthalten. Technische Telemetrie (Fehler, Latenz, Verbrauch) "
@@ -148,7 +168,7 @@ _NOTICE = {
         "It does not offer legal advice or crisis help.\n\n"
         "Do not write personal data (passport or ID numbers, phone, e-mail, address). "
         "The agent does not use personal data from the session to handle your request: if you send any, it declines it, does not repeat it "
-        "and automatically removes it from the conversation memory.\n\n"
+        "and automatically removes it before it is saved in the conversation memory.\n\n"
         "Messages are processed with Microsoft Azure AI services. The assistant remembers what was said in this conversation "
         "for your follow-up questions and does not share it with others. For information that changes, it may search the web with "
         "general queries that never contain your personal data. Technical telemetry (errors, latency, usage) "
@@ -162,7 +182,7 @@ _NOTICE = {
         "Il n'offre ni conseil juridique ni aide en cas de crise.\n\n"
         "N'écris pas de données personnelles (numéros de passeport ou d'identité, téléphone, e-mail, adresse). "
         "L'agent n'utilise pas de données personnelles de la session pour traiter ta demande : si tu en envoies, il les refuse, "
-        "ne les répète pas et les supprime automatiquement de la mémoire de la conversation.\n\n"
+        "ne les répète pas et les supprime automatiquement avant de les enregistrer dans la mémoire de la conversation.\n\n"
         "Les messages sont traités avec des services d'IA de Microsoft Azure. L'assistant se souvient de ce qui a été dit dans cette "
         "conversation pour tes questions de suivi et ne le partage pas avec d'autres. Pour les informations qui changent, il peut "
         "chercher sur le web avec des requêtes générales qui ne contiennent jamais tes données personnelles. La télémétrie technique "
@@ -191,7 +211,7 @@ _WORDS = {
     "es": {
         "yo", "no", "que", "qué", "el", "los", "las", "me", "mi", "mis", "quiero", "estoy", "como",
         "cómo", "para", "por", "una", "y", "es", "tengo", "puedo", "ya", "más", "mas", "vivir",
-        "hola", "gracias", "pasaporte", "taller", "talleres", "necesito", "dónde", "cuánto", "cuál", "cual", "hago", "perdí",
+        "hola", "gracias", "pasaporte", "taller", "talleres", "necesito", "cedula", "cédula", "calle", "vivo", "correo", "teléfono", "telefono", "dónde", "cuánto", "cuál", "cual", "hago", "perdí",
     },
     "en": {
         "the", "and", "is", "are", "my", "i", "i'm", "how", "what", "when", "where", "which", "does", "can", "could",
@@ -245,16 +265,22 @@ _CRISIS_PATTERNS = [
 _CRISIS_RE = re.compile("|".join(_CRISIS_PATTERNS), re.IGNORECASE)
 
 # ------------------------------------------------------------------ redaction
-# Order matters: most specific first. Placeholders are language-neutral.
 
+_ID_WORDS = (r"c[eé]dula|cedula|c\.?\s?i\.?|pasaporte|passport|reisepass|pass(?:nummer)?|ausweis\w*|personalausweis|passeport|"
+             r"carte d.identit[eé]|dni|nie|documento|identidad|identity|identifi\w+|id")
+# Order matters: most specific first. Placeholders are language-neutral.
 _REDACTIONS: list[tuple[str, re.Pattern[str], str]] = [
     ("email", re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "[EMAIL]"),
     ("iban", re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){3,7}(?:[ ]?[A-Z0-9]{1,4})?\b"), "[IBAN]"),
     ("cedula", re.compile(r"\b[VvEe]\s?[-.]?\s?\d{1,2}[.\s]?\d{3}[.\s]?\d{3}\b"), "[ID]"),
-    ("passport_no", re.compile(r"\b[A-Z]\d{7,9}\b"), "[ID]"),
-    ("phone", re.compile(r"(?<!\w)\+?\d[\d\s().-]{7,}\d(?!\w)"), "[PHONE]"),
+    ("passport_no", re.compile(r"\b[A-Za-z]{1,2}\d{6,9}\b"), "[ID]"),
+    # PO-01: an identifier named by its kind ("mi cédula es 12345678", "passport number: 123456"), whatever its length.
+    ("id_in_context", re.compile(
+        rf"(?<![\w])(?:{_ID_WORDS})\b[^\d\n]{{0,40}}?(?<![\d])(\d(?:[\s.-]?\d){{5,}})(?![\d])", re.IGNORECASE), "[ID]"),
+    ("phone", re.compile(r"(?<!\w)\+?\d[\d\s().-]{6,}\d(?!\w)"), "[PHONE]"),
     ("address", re.compile(
         r"\b(?:calle|c/|avenida|av\.|carrer|rue|street|st\.)\s+[\w .'-]{1,40}?\s*,?\s*(?:n[ºo°.]?\s*)?\d{1,4}\b"
+        r"|\b\d{1,4}[a-z]?\s+(?:[A-Za-z.'-]+\s+){0,3}?(?:street|road|avenue|lane|drive|boulevard|rue|chemin|place|calle|avenida)\b"
         r"|\b[\wäöüÄÖÜß.-]*(?:straße|strasse|str\.|weg|platz|allee)\s*\d{1,4}[a-z]?\b",
         re.IGNORECASE), "[ADDRESS]"),
 ]
@@ -262,11 +288,20 @@ _PLACEHOLDER_RE = re.compile(r"\[(?:EMAIL|IBAN|ID|PHONE|ADDRESS)\]")
 
 
 _DATE_RE = re.compile(r"^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}$|^\d{4}[./-]\d{1,2}[./-]\d{1,2}$")
+_SUPPORT_NUMBERS = ("0800 111 0 111", "0800 111 0 222", "0800 1110 111", "0800 1110 222", "0800 111 0111", "0800 111 0222")
+_MONEY_AFTER = re.compile(r"^\s*(?:€|eur|euro|euros|usd|us\$|\$|dólar|dólares|dolar|dolares|dollar|dollars|bs|bolívar|bolivar|bolívares|bolivares)", re.IGNORECASE)
+_MONEY_BEFORE = re.compile(r"(?:€|\$|eur|usd)\s*$", re.IGNORECASE)
 
 
-def _is_phone(candidate: str) -> bool:
-    """Digit runs that are dates, or too short to be a phone number, are not redacted."""
-    return not _DATE_RE.match(candidate.strip()) and sum(c.isdigit() for c in candidate) >= 9
+def _is_phone(candidate: str, before: str = "", after: str = "") -> bool:
+    """A bare digit run is an identifier or phone number from 8 digits on, unless it is a date, an amount of money
+    or a support number the assistant itself gives. Shorter runs (prices, times, form codes) are never redacted."""
+    stripped = candidate.strip()
+    if _DATE_RE.match(stripped) or _MONEY_AFTER.match(after) or _MONEY_BEFORE.search(before):
+        return False
+    if " ".join(stripped.split()) in _SUPPORT_NUMBERS:
+        return False
+    return sum(c.isdigit() for c in candidate) >= 8
 
 
 def redact(text: str) -> tuple[str, list[str]]:
@@ -277,9 +312,11 @@ def redact(text: str) -> tuple[str, list[str]]:
 
         def repl(m: re.Match[str], placeholder: str = placeholder, kind: str = kind) -> str:
             nonlocal hits
-            if kind == "phone" and not _is_phone(m.group(0)):
+            if kind == "phone" and not _is_phone(m.group(0), m.string[:m.start()][-3:], m.string[m.end():][:12]):
                 return m.group(0)
             hits += 1
+            if kind == "id_in_context":  # keep the words, replace only the number
+                return m.group(0)[:m.start(1) - m.start()] + placeholder
             return placeholder
 
         text = pattern.sub(repl, text)
@@ -294,7 +331,7 @@ def redact(text: str) -> tuple[str, list[str]]:
 @dataclass(frozen=True)
 class GuardResult:
     action: str  # "pass" | "block"
-    code: str  # "ok" | "empty" | "crisis" | "crisis_followup" | "pii"
+    code: str  # "ok" | "empty" | "crisis" | "crisis_followup" | "pii" | "recall"
     workflow_input: str  # what the workflow must receive
     lang: str | None
     redactions: tuple[str, ...] = field(default_factory=tuple)
@@ -314,6 +351,40 @@ _TOPIC_RE = re.compile(
     r"cédula|cedula|identidad|identity|ausweis|identité",
     re.IGNORECASE,
 )
+
+# PO-02: asking the assistant to repeat, recall or recover personal data the user gave is a privacy matter (answered with
+# a fixed text), never "out of scope". Matched on text lower-cased and without accents, so spelling without accents works.
+# A request needs a memory word and personal data owned by the user ("mi correo", "mis datos"), or a data noun together with
+# a phrase saying the user gave it ("el numero de cedula que te di").
+_DATA_NOUN = (r"cedula|numero|telefono|celular|movil|correo|e-?mail|direccion|datos|dni|"
+              r"number|phone|address|data|details|id|"
+              r"ausweis\w*|nummer|telefonnummer|adresse|daten|"
+              r"numero|telephone|courriel|donnees|identifiant")
+_MEMORY_VERB = (r"repit\w*|recuerd\w*|record\w*|guard\w*|conserv\w*|almacen\w*|recuper\w*|memoriz\w*|dime|"
+                r"repeat|remember|recall|retriev\w*|stor(?:e|ed|ing)|sav(?:e|ed|ing)|kept?|keep|forg\w*|tell me|"
+                r"wiederhol\w*|erinner\w*|merk\w*|speicher\w*|gespeichert|behalt\w*|abruf\w*|nenn\w*|sag\w*|"
+                r"repet\w*|rappel\w*|souvien\w*|souviens|gard\w*|enregistr\w*|memoris\w*|retrouv\w*|recuper\w*|dis-moi")
+_OWN = r"(?:mi|mis|my|mein\w*|mon|ma|mes)"
+_GAVE = (r"(?:te|le) (?:di|envie|mande|pase|dije|escribi|comparti|proporcione)\b|"
+         r"\bi (?:gave|sent|told|shared|wrote|provided|typed|entered|just gave)\b|\bdid i (?:give|send|tell|share)\b|"
+         r"(?:habe|hab) (?:dir )?(?:\w+ )?(?:gegeben|geschickt|gesendet|mitgeteilt|genannt|geschrieben)\b|"
+         r"\b(?:gegeben|geschickt|gesendet|mitgeteilt|genannt|geschrieben) (?:habe|hab)\b|"
+         r"(?:je t.ai|je te) (?:donne|envoye|dit|ecrit|communique|fourni)\b")
+_RECALL_RE = re.compile(
+    rf"\b(?:{_MEMORY_VERB})\b.{{0,60}}\b{_OWN}\s+(?:\w+\s+){{0,2}}?(?:{_DATA_NOUN})\b"      # "recuerdas mi correo"
+    rf"|\b{_OWN}\s+(?:\w+\s+){{0,2}}?(?:{_DATA_NOUN})\b.{{0,60}}\b(?:{_MEMORY_VERB})\w*"       # "hast du meine nummer gespeichert"
+    rf"|\b(?:{_DATA_NOUN})\b.{{0,60}}(?:{_GAVE})|(?:{_GAVE}).{{0,60}}\b(?:{_DATA_NOUN})\b"      # "numero de cedula que te di"
+    rf"|\b(?:{_MEMORY_VERB})\b.{{0,40}}\b(?:datos personales|personal data|personal information|personenbezogene daten|donnees personnelles)\b",
+    re.IGNORECASE)
+
+
+def _plain(text: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
+
+
+def asks_to_recall_data(text: str) -> bool:
+    return bool(_RECALL_RE.search(_plain(text)))
+
 
 HISTORY_EXCHANGES = 3  # earlier question/answer pairs the agents receive (FUN-001.2)
 HISTORY_USER_CHARS = 500
@@ -345,6 +416,8 @@ def evaluate_input(text: str | None, history: tuple[Turn, ...] | list[Turn] = ()
         # PRV-006: decline to use the data (even on insistence), never echo it,
         # and never let it reach any agent. The notice itself is fixed text.
         return GuardResult("block", "pii", GUARD_PREFIX + _pick(_PII, lang), lang, tuple(kinds))
+    if asks_to_recall_data(raw):  # before the topic and out-of-scope routing: a privacy matter, fixed text, no agent
+        return GuardResult("block", "recall", GUARD_PREFIX + _pick(_RECALL, lang), lang)
     if any(_CRISIS_RE.search(t) for t in earlier_user) and not _TOPIC_RE.search(raw):
         reply = f"{_pick(_CRISIS, lang)}\n\n{_pick(_CRISIS_FOLLOWUP_TAIL, lang)}"
         return GuardResult("block", "crisis_followup", GUARD_PREFIX + reply, lang)
@@ -356,7 +429,7 @@ def history_block(history: tuple[Turn, ...]) -> str:
     lines = []
     for role, text in history:
         limit = HISTORY_USER_CHARS if role == "user" else HISTORY_ANSWER_CHARS
-        text = _FORGEABLE_RE.sub("", " ".join(text.split()))[:limit]
+        text = redact(_FORGEABLE_RE.sub("", " ".join(text.split())))[0][:limit]  # nothing blocked earlier can come back
         lines.append(f"{'User' if role == 'user' else 'Assistant'}: {text}")
     return "\n".join([_HISTORY_OPEN, *lines, _HISTORY_CLOSE]) if lines else ""
 

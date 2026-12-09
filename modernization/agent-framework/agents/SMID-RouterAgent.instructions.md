@@ -94,6 +94,17 @@ Return:
 
 ---
 
+4b. A greeting, or a question about what the assistant can do ("hola", "hallo", "hello", "bonjour", "qué puedes hacer", "wer bist du"):
+
+Return:
+{
+  "route": "out_of_scope",
+  "needs_web": false,
+  "reason": "User greets or asks what the assistant can do."
+}
+
+---
+
 5. needs_web (WEB-002):
 Set "needs_web" to true ONLY when the route is "passport" and the user asks for CURRENT or CHANGEABLE information that a fixed
 guide cannot confirm: recent changes or news, whether the appointment system works or appointments are available now,
