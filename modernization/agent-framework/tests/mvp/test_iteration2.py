@@ -249,11 +249,11 @@ class AgentSetupTests(unittest.TestCase):
     def test_the_applier_gives_the_web_tool_to_one_agent_only(self):
         sys.path.insert(0, str(ROOT / "scripts"))
         import apply_agent_prompts as apply
-        with_web = [n for n, wish in apply.DESIRED.items() if wish["tools"] != "keep" and any(t["type"] == "web_search" for t in wish["tools"])]
+        with_web = [n for n, wish in apply.DESIRED.items() if isinstance(wish["tools"], list) and any(t["type"] == "web_search" for t in wish["tools"])]
         self.assertEqual(with_web, ["SMID-WebAgent"])
         for name in ("SMID-SafetyAgent", "OutOfScopeAgent", "SMID-RouterAgent"):
             self.assertEqual(apply.DESIRED[name]["tools"], [], name)  # exactly none
-        self.assertEqual(apply.DESIRED["SMID-PassGuide"]["tools"], "keep")  # file search only: no web tool is added to it
+        self.assertEqual(apply.DESIRED["SMID-PassGuide"]["tools"], "file_search_only")  # file search only: no web tool is added to it
 
 
 if __name__ == "__main__":

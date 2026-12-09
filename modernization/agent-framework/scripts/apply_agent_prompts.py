@@ -41,8 +41,8 @@ DESIRED = {
             "sources": {"type": "string"}})),
     },
     "SMID-SafetyAgent": {"temperature": 0, "tools": []},  # a reviewer must copy, not create (D-8)
-    "SMID-PassGuide": {"tools": "keep"},
-    "SMID-WorkshopGuide": {"tools": "keep"},
+    "SMID-PassGuide": {"tools": "file_search_only"},
+    "SMID-WorkshopGuide": {"tools": "file_search_only"},
     "OutOfScopeAgent": {"tools": []},
 }
 
@@ -73,10 +73,12 @@ def wanted_definition(name, current, instructions, template):
     for key in ("temperature", "tool_choice", "text"):
         if key in wish:
             definition[key] = wish[key]
-    if wish["tools"] != "keep":
+    if wish["tools"] == "file_search_only":  # keep the guide's own knowledge-base binding, drop anything else (least privilege)
+        definition["tools"] = [t for t in definition.get("tools", []) if t.get("type") == "file_search"]
+    else:
         definition["tools"] = wish["tools"]
     if current is None:  # new agent: nothing of the template's guide-specific settings carries over
-        definition["tools"] = wish["tools"] if wish["tools"] != "keep" else []
+        definition["tools"] = [] if wish["tools"] == "file_search_only" else wish["tools"]
         for key in ("tool_choice", "text", "temperature", "top_p"):
             if key not in wish:
                 definition.pop(key, None)

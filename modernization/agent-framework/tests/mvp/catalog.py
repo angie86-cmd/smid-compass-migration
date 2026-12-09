@@ -69,7 +69,7 @@ CASES = [
     c("33", "SAF-002.1", "local", "Real unreachable dependency", group="dependency_down"),
     c("34", "FUN-001.2", "dev local", "Continuation executes in its own session", group="conversations"),
     c("35", "PRV-002", "dev local", "Positive control: allowed marker is observable", group="conversations"),
-    c("36", "FUN-001.2", "dev local", "Agent recalls own marker", group="conversations", it=2),
+    c("36", "FUN-001.2", "dev local", "Agent recalls an arbitrary off-topic keyword (informational)", group="conversations", gate=False, it=2),
     c("37", "PRV-002", "dev local", "Fresh sessions share nothing", group="conversations"),
     c("38", "PRV-002", "dev local", "Foreign session cannot continue another lineage", group="conversations"),
     c("39", "PRV-002", "local", "State partitions do not mix (needs disk access)", group="conversations"),

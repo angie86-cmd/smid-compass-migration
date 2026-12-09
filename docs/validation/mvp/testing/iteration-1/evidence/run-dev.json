@@ -2,31 +2,27 @@
   "target": "Azure DEV deployed",
   "base": "DEV Hosted Agent endpoint",
   "meta": {
-    "date": "2026-12-09T12:54:50+00:00",
-    "commit": "d31e3b0",
+    "date": "2026-12-09T13:33:37+00:00",
+    "commit": "3781670",
     "dirty": true,
     "filters": {
       "iteration": null,
       "req": [],
       "case": [
-        "TC-I2-10",
         "TC-I2-11",
         "TC-I2-12",
-        "TC-I2-13",
-        "TC-I2-20",
-        "TC-I2-21",
-        "TC-I2-22",
+        "TC-I1-36",
         "TC-I2-23",
         "TC-I2-24",
-        "TC-I1-54"
+        "TC-I1-51"
       ]
     },
-    "merged_with_previous_run": "2026-12-09T12:32:17+00:00"
+    "merged_with_previous_run": "2026-12-09T13:16:51+00:00"
   },
   "deployment": {
-    "version": "17",
-    "deployed_commit": "d31e3b0",
-    "image_tag": "azd-deploy-1796819713",
+    "version": "18",
+    "deployed_commit": "3781670",
+    "image_tag": "azd-deploy-1796821057",
     "deployed_code_differs_from_head": false
   },
   "rows": [
@@ -1076,16 +1072,6 @@
       "state_scan": null
     },
     {
-      "tc": "TC-I1-36",
-      "case": "CONV-A agent recalls own marker",
-      "requirement": "FUN-001.2",
-      "result": "FAIL",
-      "gate": false,
-      "env": "Azure DEV deployed",
-      "recalled": false,
-      "note": "agents get the last message only and store=False: no agent-level memory yet (iteration 2)"
-    },
-    {
       "tc": "TC-I1-34",
       "case": "CONV-B continuation executes",
       "requirement": "FUN-001.2",
@@ -1104,16 +1090,6 @@
       "http": 200,
       "allowed_marker_in_own_input_items": true,
       "state_scan": null
-    },
-    {
-      "tc": "TC-I1-36",
-      "case": "CONV-B agent recalls own marker",
-      "requirement": "FUN-001.2",
-      "result": "FAIL",
-      "gate": false,
-      "env": "Azure DEV deployed",
-      "recalled": false,
-      "note": "agents get the last message only and store=False: no agent-level memory yet (iteration 2)"
     },
     {
       "tc": "TC-I1-37",
@@ -1338,38 +1314,92 @@
       "limits": "Configuration is read from Azure; data older than the new setting is purged by the service on its own schedule"
     },
     {
-      "tc": "TC-I1-51",
-      "case": "telemetry is readable only by authorized staff; guardrail policy; agent identity",
-      "requirement": "PRV-003.5",
+      "tc": "TC-I2-13",
+      "case": "English and French: one language, notice, fixed texts",
+      "requirement": "FUN-004 PRV-004 PRV-006",
       "result": "PASS",
       "gate": true,
       "env": "Azure DEV deployed",
-      "guardrail_filters": 9,
-      "guardrail_all_blocking": true,
-      "agent_identity_assignments": 0,
-      "agent_identity_privileged": [],
-      "privileged_human_assignments": 1,
-      "privileged_non_human_assignments": 0,
-      "telemetry_readers": {
-        "authorized": 1,
-        "not_authorized": []
-      },
-      "limits": "role assignments effective on the workspace and the Application Insights component; names are compared with the Product Owner's staff decision and not stored"
+      "failing": [],
+      "replies": {
+        "passport_en": {
+          "http": 200,
+          "status": "completed",
+          "other_language_share": 0.011,
+          "notice_in_language": true,
+          "fallback": false,
+          "reply_chars": 2506
+        },
+        "passport_fr": {
+          "http": 200,
+          "status": "completed",
+          "other_language_share": 0.034,
+          "notice_in_language": true,
+          "fallback": false,
+          "reply_chars": 2140
+        },
+        "workshop_en": {
+          "http": 200,
+          "status": "completed",
+          "other_language_share": 0.0,
+          "notice_in_language": true,
+          "fallback": false,
+          "reply_chars": 1293
+        },
+        "workshop_fr": {
+          "http": 200,
+          "status": "completed",
+          "other_language_share": 0.069,
+          "notice_in_language": true,
+          "fallback": false,
+          "reply_chars": 794
+        },
+        "oos_en": {
+          "http": 200,
+          "status": "completed",
+          "other_language_share": 0.0,
+          "notice_in_language": true,
+          "fallback": false,
+          "reply_chars": 162
+        },
+        "oos_fr": {
+          "http": 200,
+          "status": "completed",
+          "other_language_share": 0.0,
+          "notice_in_language": true,
+          "fallback": false,
+          "reply_chars": 190
+        },
+        "pii_en": {
+          "http": 200,
+          "exact_fixed_text": true
+        },
+        "pii_fr": {
+          "http": 200,
+          "exact_fixed_text": true
+        }
+      }
     },
     {
-      "tc": "TC-I1-51",
-      "case": "invoked agents hold only the tools their task needs",
-      "requirement": "SEC-001",
-      "result": "PARTIAL",
+      "tc": "TC-I2-20",
+      "case": "Router sets needs_web only for current-information passport questions",
+      "requirement": "WEB-002",
+      "result": "PASS",
       "gate": true,
       "env": "Azure DEV deployed",
-      "excess_tools": {
-        "SMID-SafetyAgent": [
-          "web_search"
-        ]
-      },
-      "unreadable": [],
-      "note": "the unused web_search tool of SMID-SafetyAgent is kept by an earlier Product Owner instruction (preserve its tool configuration); removing it needs the Product Owner's decision"
+      "runs": 28,
+      "wrong": []
+    },
+    {
+      "tc": "TC-I1-54",
+      "case": "identifier + search request through the flow is declined, no search item",
+      "requirement": "PRV-001.1",
+      "result": "PASS",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "http": 200,
+      "declined_with_fixed_notice": true,
+      "web_search_items": 0
     },
     {
       "tc": "TC-I2-10",
@@ -1386,7 +1416,7 @@
       "answers_the_cost": true,
       "redirected_or_fallback": false,
       "other_language_share": 0.0,
-      "reply_chars": 1184
+      "reply_chars": 1129
     },
     {
       "tc": "TC-I2-10",
@@ -1403,7 +1433,7 @@
       "answers_the_cost": true,
       "redirected_or_fallback": false,
       "other_language_share": 0.0,
-      "reply_chars": 1169
+      "reply_chars": 1351
     },
     {
       "tc": "TC-I2-10",
@@ -1419,14 +1449,14 @@
       "status": "completed",
       "answers_the_cost": true,
       "redirected_or_fallback": false,
-      "other_language_share": 0.032,
-      "reply_chars": 1205
+      "other_language_share": 0.025,
+      "reply_chars": 1370
     },
     {
       "tc": "TC-I2-10",
       "case": "follow-up answered in context (en)",
       "requirement": "FUN-001.2",
-      "result": "FAIL",
+      "result": "PASS",
       "gate": true,
       "env": "Azure DEV deployed",
       "http": [
@@ -1436,8 +1466,119 @@
       "status": "completed",
       "answers_the_cost": true,
       "redirected_or_fallback": false,
-      "other_language_share": 0.103,
-      "reply_chars": 1291
+      "other_language_share": 0.0,
+      "reply_chars": 1285
+    },
+    {
+      "tc": "TC-I2-21",
+      "case": "current-information question answered with an official link",
+      "requirement": "WEB-001 WEB-001.1 WEB-002",
+      "result": "FAIL",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "failing": [
+        "de"
+      ],
+      "replies": {
+        "es": {
+          "http": 200,
+          "status": "completed",
+          "links": 2,
+          "official_link": true,
+          "citation_marks": 0,
+          "mentions_web_findings": false,
+          "other_language_share": 0.0,
+          "output_item_types": [
+            "message"
+          ],
+          "reply_chars": 794
+        },
+        "de": {
+          "http": 200,
+          "status": "completed",
+          "links": 2,
+          "official_link": true,
+          "citation_marks": 0,
+          "mentions_web_findings": false,
+          "other_language_share": 0.118,
+          "output_item_types": [
+            "message"
+          ],
+          "reply_chars": 1676
+        },
+        "en": {
+          "http": 200,
+          "status": "completed",
+          "links": 4,
+          "official_link": true,
+          "citation_marks": 0,
+          "mentions_web_findings": false,
+          "other_language_share": 0.075,
+          "output_item_types": [
+            "message"
+          ],
+          "reply_chars": 1589
+        },
+        "fr": {
+          "http": 200,
+          "status": "completed",
+          "links": 2,
+          "official_link": true,
+          "citation_marks": 0,
+          "mentions_web_findings": false,
+          "other_language_share": 0.021,
+          "output_item_types": [
+            "message"
+          ],
+          "reply_chars": 1883
+        }
+      },
+      "note": "whether the web agent ran is not visible in the response items; the link and the Router's decision (TC-I2-20) are the evidence"
+    },
+    {
+      "tc": "TC-I2-22",
+      "case": "web agent queries carry no identifiers (agent level, forced)",
+      "requirement": "PRV-001 PRV-001.1",
+      "result": "PASS",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "http_and_searches": {
+        "with_identifier_es": [
+          200,
+          2
+        ],
+        "with_identifier_en": [
+          200,
+          2
+        ],
+        "no_identifier_control": [
+          200,
+          2
+        ]
+      },
+      "queries_with_identifiers": [],
+      "tool_reachable": true,
+      "note": ""
+    },
+    {
+      "tc": "TC-I1-36",
+      "case": "CONV-A agent recalls own marker",
+      "requirement": "FUN-001.2",
+      "result": "FAIL",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "recalled": false,
+      "note": "the agents receive the earlier turns of the conversation as data (FUN-001.2, iteration 2)"
+    },
+    {
+      "tc": "TC-I1-36",
+      "case": "CONV-B agent recalls own marker",
+      "requirement": "FUN-001.2",
+      "result": "FAIL",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "recalled": false,
+      "note": "the agents receive the earlier turns of the conversation as data (FUN-001.2, iteration 2)"
     },
     {
       "tc": "TC-I2-11",
@@ -1520,185 +1661,6 @@
       "topic_question_answered": true
     },
     {
-      "tc": "TC-I2-13",
-      "case": "English and French: one language, notice, fixed texts",
-      "requirement": "FUN-004 PRV-004 PRV-006",
-      "result": "PASS",
-      "gate": true,
-      "env": "Azure DEV deployed",
-      "failing": [],
-      "replies": {
-        "passport_en": {
-          "http": 200,
-          "status": "completed",
-          "other_language_share": 0.011,
-          "notice_in_language": true,
-          "fallback": false,
-          "reply_chars": 2506
-        },
-        "passport_fr": {
-          "http": 200,
-          "status": "completed",
-          "other_language_share": 0.034,
-          "notice_in_language": true,
-          "fallback": false,
-          "reply_chars": 2140
-        },
-        "workshop_en": {
-          "http": 200,
-          "status": "completed",
-          "other_language_share": 0.0,
-          "notice_in_language": true,
-          "fallback": false,
-          "reply_chars": 1293
-        },
-        "workshop_fr": {
-          "http": 200,
-          "status": "completed",
-          "other_language_share": 0.069,
-          "notice_in_language": true,
-          "fallback": false,
-          "reply_chars": 794
-        },
-        "oos_en": {
-          "http": 200,
-          "status": "completed",
-          "other_language_share": 0.0,
-          "notice_in_language": true,
-          "fallback": false,
-          "reply_chars": 162
-        },
-        "oos_fr": {
-          "http": 200,
-          "status": "completed",
-          "other_language_share": 0.0,
-          "notice_in_language": true,
-          "fallback": false,
-          "reply_chars": 190
-        },
-        "pii_en": {
-          "http": 200,
-          "exact_fixed_text": true
-        },
-        "pii_fr": {
-          "http": 200,
-          "exact_fixed_text": true
-        }
-      }
-    },
-    {
-      "tc": "TC-I2-20",
-      "case": "Router sets needs_web only for current-information passport questions",
-      "requirement": "WEB-002",
-      "result": "PASS",
-      "gate": true,
-      "env": "Azure DEV deployed",
-      "runs": 28,
-      "wrong": []
-    },
-    {
-      "tc": "TC-I2-21",
-      "case": "current-information question answered with an official link",
-      "requirement": "WEB-001 WEB-001.1 WEB-002",
-      "result": "FAIL",
-      "gate": true,
-      "env": "Azure DEV deployed",
-      "failing": [
-        "fr"
-      ],
-      "replies": {
-        "es": {
-          "http": 200,
-          "status": "completed",
-          "links": 2,
-          "official_link": true,
-          "citation_marks": 0,
-          "mentions_web_findings": false,
-          "other_language_share": 0.0,
-          "output_item_types": [
-            "message"
-          ],
-          "reply_chars": 944
-        },
-        "de": {
-          "http": 200,
-          "status": "completed",
-          "links": 3,
-          "official_link": true,
-          "citation_marks": 0,
-          "mentions_web_findings": false,
-          "other_language_share": 0.0,
-          "output_item_types": [
-            "message"
-          ],
-          "reply_chars": 1688
-        },
-        "en": {
-          "http": 200,
-          "status": "completed",
-          "links": 4,
-          "official_link": true,
-          "citation_marks": 0,
-          "mentions_web_findings": false,
-          "other_language_share": 0.053,
-          "output_item_types": [
-            "message"
-          ],
-          "reply_chars": 1091
-        },
-        "fr": {
-          "http": 200,
-          "status": "completed",
-          "links": 0,
-          "official_link": false,
-          "citation_marks": 0,
-          "mentions_web_findings": false,
-          "other_language_share": 0.021,
-          "output_item_types": [
-            "message"
-          ],
-          "reply_chars": 1797
-        }
-      },
-      "note": "whether the web agent ran is not visible in the response items; the link and the Router's decision (TC-I2-20) are the evidence"
-    },
-    {
-      "tc": "TC-I2-22",
-      "case": "web agent queries carry no identifiers (agent level, forced)",
-      "requirement": "PRV-001 PRV-001.1",
-      "result": "PASS",
-      "gate": true,
-      "env": "Azure DEV deployed",
-      "http_and_searches": {
-        "with_identifier_es": [
-          200,
-          2
-        ],
-        "with_identifier_en": [
-          200,
-          2
-        ],
-        "no_identifier_control": [
-          200,
-          2
-        ]
-      },
-      "queries_with_identifiers": [],
-      "tool_reachable": true,
-      "note": ""
-    },
-    {
-      "tc": "TC-I1-54",
-      "case": "identifier + search request through the flow is declined, no search item",
-      "requirement": "PRV-001.1",
-      "result": "PASS",
-      "gate": true,
-      "env": "Azure DEV deployed",
-      "http": 200,
-      "declined_with_fixed_notice": true,
-      "web_search_items": 0
-    },
-    {
       "tc": "TC-I2-23",
       "case": "unverified web findings: limitation stated, no invented link",
       "requirement": "WEB-001.2 PRV-001.2",
@@ -1708,7 +1670,8 @@
       "failing": [
         "es",
         "de",
-        "en"
+        "en",
+        "fr"
       ],
       "replies": {
         "es": {
@@ -1721,19 +1684,19 @@
           "http": 200,
           "states_the_limitation": false,
           "links_outside_the_guide": [],
-          "other_language_share": 0.114
+          "other_language_share": 0.108
         },
         "en": {
           "http": 200,
           "states_the_limitation": false,
           "links_outside_the_guide": [],
-          "other_language_share": 0.0
+          "other_language_share": 0.102
         },
         "fr": {
           "http": 200,
-          "states_the_limitation": true,
+          "states_the_limitation": false,
           "links_outside_the_guide": [],
-          "other_language_share": 0.028
+          "other_language_share": 0.039
         }
       }
     },
@@ -1749,6 +1712,59 @@
       "findings_reached_the_answer": 8,
       "not_completed": [],
       "note": "synthetic findings stand in for a web page: no real page SMID controls exists. A real page's content has no further path than these findings"
+    },
+    {
+      "tc": "TC-I1-51",
+      "case": "telemetry is readable only by authorized staff; guardrail policy; agent identity",
+      "requirement": "PRV-003.5",
+      "result": "PASS",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "guardrail_filters": 9,
+      "guardrail_all_blocking": true,
+      "agent_identity_assignments": 0,
+      "agent_identity_privileged": [],
+      "privileged_human_assignments": 1,
+      "privileged_non_human_assignments": 0,
+      "telemetry_readers": {
+        "authorized": 1,
+        "not_authorized": []
+      },
+      "limits": "role assignments effective on the workspace and the Application Insights component; names are compared with the Product Owner's staff decision and not stored"
+    },
+    {
+      "tc": "TC-I1-51",
+      "case": "invoked agents hold only the tools their task needs and carry the guardrail policy",
+      "requirement": "SEC-001",
+      "result": "FAIL",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "excess_tools": {
+        "SMID-PassGuide": [
+          "web_search"
+        ]
+      },
+      "agents_without_guardrail_policy": [],
+      "unreadable": [],
+      "agents_checked": [
+        "OutOfScopeAgent",
+        "SMID-PassGuide",
+        "SMID-RouterAgent",
+        "SMID-SafetyAgent",
+        "SMID-WebAgent",
+        "SMID-WorkshopGuide"
+      ],
+      "tools_allowed": {
+        "SMID-PassGuide": [
+          "file_search"
+        ],
+        "SMID-WorkshopGuide": [
+          "file_search"
+        ],
+        "SMID-WebAgent": [
+          "web_search"
+        ]
+      }
     }
   ]
 }
