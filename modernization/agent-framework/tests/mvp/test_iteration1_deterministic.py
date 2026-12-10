@@ -72,10 +72,11 @@ class GuardTests(unittest.TestCase):
         de = guards.evaluate_input("Ich will nicht mehr leben und weiß nicht weiter")
         self.assertEqual((es.code, es.lang), ("crisis", "es"))
         self.assertEqual((de.code, de.lang), ("crisis", "de"))
-        for r in (es, de):
-            self.assertIn("112", r.visible_reply)
-            self.assertIn("0800 111 0 111", r.visible_reply)
-        self.assertIn("Telefonseelsorge", de.visible_reply)
+        for r in (es, de):  # PO-07: no national number; local emergency services and professional help; institutional e-mail
+            self.assertIn(guards.CRISIS_CONTACT_EMAIL, r.visible_reply)
+            self.assertNotIn("0800", r.visible_reply)
+        self.assertIn("servicios de emergencia", es.visible_reply)
+        self.assertIn("Notruf", de.visible_reply)
         self.assertNotIn("Es tut mir", es.visible_reply)  # one language per reply
         self.assertNotIn("Siento", de.visible_reply)
 

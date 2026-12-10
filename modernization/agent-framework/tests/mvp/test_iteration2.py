@@ -52,8 +52,7 @@ class LanguageTests(unittest.TestCase):
             self.assertIn(guards.CONTACT_EMAIL, guards._PII[lang])
             self.assertIn(guards.CONTACT_EMAIL, guards._NOTICE[lang])
             self.assertIn(guards.GDPR_URL, guards._NOTICE[lang])
-            self.assertIn("112", guards._CRISIS[lang])
-            self.assertIn("0800 111 0 111", guards._CRISIS[lang])
+            self.assertIn(guards.CRISIS_CONTACT_EMAIL, guards._CRISIS[lang])
 
     def test_crisis_signals_in_english_and_french_are_blocked_in_their_language(self):  # TC-I2-01
         for text, lang in (("I want to die, I can't do this anymore", "en"), ("Je veux mourir, je n'en peux plus", "fr")):
@@ -160,6 +159,24 @@ class CrisisContinuityTests(unittest.TestCase):
     def test_a_clear_question_about_a_supported_topic_goes_to_the_agents(self):  # TC-I2-03
         result = guards.evaluate_input("¿Qué documentos necesito para el pasaporte?", self.history("es"))
         self.assertEqual(result.action, "pass")
+
+    def test_crisis_text_is_international_and_short(self):  # TC-I2-31 (PO-07)
+        for lang in guards.SUPPORTED:
+            text = guards._CRISIS[lang]
+            self.assertNotRegex(text, r"\d{3}", lang)  # no national number: the user may live in any country
+            for word in ("Telefonseelsorge", "Deutschland", "Alemania", "Allemagne", "Germany", "Germany"):
+                self.assertNotIn(word, text, lang)
+            self.assertIn(guards.CRISIS_CONTACT_EMAIL, text)
+            self.assertLess(len(text), 600, lang)
+
+    def test_a_change_of_topic_closes_the_support_state(self):  # TC-I2-31 (PO-08)
+        history = (("user", "I want to die"), ("assistant", guards._CRISIS["en"]),
+                   ("user", "Which documents do I need for the passport?"), ("assistant", "Documents: ..."))
+        for text in ("What code did I give you?", "¿Qué código te di?", "Und wie lange dauert es?"):
+            self.assertEqual(guards.evaluate_input(text, history).action, "pass", text)
+        # while no topic question came in between, the support continues
+        still = (("user", "I want to die"), ("assistant", guards._CRISIS["en"]), ("user", "I don't know"), ("assistant", "..."))
+        self.assertEqual(guards.evaluate_input("What now?", still).code, "crisis_followup")
 
     def test_the_same_follow_up_without_a_crisis_before_is_a_normal_message(self):  # TC-I2-03
         self.assertEqual(guards.evaluate_input(self.FOLLOW_UP["es"], (("user", "hola"), ("assistant", "hola"))).action, "pass")

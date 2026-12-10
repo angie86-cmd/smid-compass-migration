@@ -5,8 +5,8 @@
 
 IMPORTANT: the flow invokes the versions pinned in src/smid_compass/config.py, not the latest one. A new
 version has no effect until it is pinned there and the Hosted Agent is redeployed (TC-I1-60 checks it).
-What this script owns, per agent: instructions, temperature, tools, tool_choice, output format and the guardrail policy (every
-agent carries the SMID one). The model is copied from the current latest version (a new agent copies PassGuide's).
+What this script owns, per agent: instructions, tools, tool_choice, output format and the guardrail policy (every
+agent carries the SMID one). The model (GPT-6.1-terra since 2026-12-10, which accepts no temperature: none is set) is copied from the current latest version (a new agent copies PassGuide's).
 Previous versions stay in Foundry (rollback: pin the old number and redeploy). Needs `az login`. DEV only.
 """
 import json
@@ -27,20 +27,20 @@ OBJECT = lambda props: {"type": "object", "properties": props, "required": list(
 # agent searches the web; the agents that answer or review hold none, so web text reaches them only as labelled data.
 DESIRED = {
     "SMID-RouterAgent": {
-        "temperature": 0.3, "tools": [],
+        "tools": [],
         "text": JSON_FORMAT("smid_router_output", OBJECT({
             "route": {"type": "string", "enum": ["passport", "workshop", "out_of_scope"]},
             "needs_web": {"type": "boolean"},
             "reason": {"type": "string"}})),
     },
     "SMID-WebAgent": {
-        "temperature": 0, "tools": [{"type": "web_search"}], "tool_choice": "required",
+        "tools": [{"type": "web_search"}], "tool_choice": "required",
         "text": JSON_FORMAT("smid_web_output", OBJECT({
             "status": {"type": "string", "enum": ["verified", "unverified"]},
             "findings": {"type": "string"},
             "sources": {"type": "string"}})),
     },
-    "SMID-SafetyAgent": {"temperature": 0, "tools": []},  # a reviewer must copy, not create (D-8)
+    "SMID-SafetyAgent": {"tools": []},  # a reviewer must copy, not create (D-8)
     "SMID-PassGuide": {"tools": "file_search_only"},
     "SMID-WorkshopGuide": {"tools": "file_search_only"},
     "OutOfScopeAgent": {"tools": []},

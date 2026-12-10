@@ -253,6 +253,34 @@ resource "azurerm_cognitive_deployment" "gpt_4_1_mini" {
   version_upgrade_option = "OnceNewDefaultVersionAvailable"
 }
 
+# Model deployment: gpt-6.1-terra (model 2026-10-26), the candidate model since 2026-12-10. It was created by hand in Foundry by the
+# Product Owner (GlobalStandard, capacity 125, Microsoft.DefaultV2) and is brought under Terraform with the import block below.
+# NOT applied yet: `terraform plan` shows one import and no change; the import happens only with an explicit `terraform apply`
+# authorised by the Product Owner. gpt-4.1-mini above stays as the baseline for comparison and rollback.
+import {
+  to = azurerm_cognitive_deployment.gpt_6_1_terra
+  id = "${azurerm_cognitive_account.smid_compass_dev.id}/deployments/gpt-6.1-terra"
+}
+
+resource "azurerm_cognitive_deployment" "gpt_6_1_terra" {
+  name                 = "gpt-6.1-terra"
+  cognitive_account_id = azurerm_cognitive_account.smid_compass_dev.id
+
+  model {
+    format  = "OpenAI"
+    name    = "gpt-6.1-terra"
+    version = "2026-10-26"
+  }
+
+  sku {
+    name     = "GlobalStandard"
+    capacity = 125
+  }
+
+  rai_policy_name        = "Microsoft.DefaultV2"
+  version_upgrade_option = "OnceNewDefaultVersionAvailable"
+}
+
 # Model deployment: text-embedding-3-small. Preserves source parity
 # exactly (source/azure/deployments/text-embedding-3-small.raw.json).
 resource "azurerm_cognitive_deployment" "text_embedding_3_small" {

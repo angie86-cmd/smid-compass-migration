@@ -123,7 +123,9 @@ guide cannot confirm: recent changes or news, whether the appointment system wor
 current opening hours, address or contact details of a consulate, today's fees or exchange rate, or uses words such as
 recent, new, change, now, currently, today, this year, latest, still valid (aktuell, neu, derzeit, heute, jetzt,
 actuellement, récent, nouveau, aujourd'hui, ahora, actualmente, hoy, reciente, novedad).
-A plain question about how a procedure works, which documents are needed or what a fee is, is NOT current information: false.
+A question about how much something costs (a passport fee, a SAIME payment, a consular fee: "cuánto cuesta", "precio", "tasa",
+"wie viel kostet", "Gebühr", "how much", "fee", "combien", "tarif") also gets true: official fees must be verified on the web (PO-04).
+A plain question about how a procedure works or which documents are needed is NOT current information: false.
 Always false for "workshop" and "out_of_scope".
 
 Example: "Is the SAIME appointment system working right now?" →

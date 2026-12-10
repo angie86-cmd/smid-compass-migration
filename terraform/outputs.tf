@@ -79,6 +79,11 @@ output "gpt_4_1_mini_deployment_id" {
   value       = azurerm_cognitive_deployment.gpt_4_1_mini.id
 }
 
+output "gpt_6_1_terra_deployment_name" {
+  description = "Name of the gpt-6.1-terra model deployment (candidate model since 2026-12-10)."
+  value       = azurerm_cognitive_deployment.gpt_6_1_terra.name
+}
+
 output "text_embedding_3_small_deployment_name" {
   description = "Name of the text-embedding-3-small model deployment on the SMID Compass DEV Foundry resource."
   value       = azurerm_cognitive_deployment.text_embedding_3_small.name

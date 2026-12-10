@@ -39,34 +39,41 @@ _EMPTY = {
     "fr": "Je n'ai reçu aucune question. Peux-tu écrire ta question sur les passeports vénézuéliens ou les ateliers de SMID ?",
 }
 
+CRISIS_CONTACT_EMAIL = "info@savemyidentity.org"  # PO-07: non-urgent institutional channel, never a substitute for urgent help
+
+# PO-07: the user may live in any country, so no national number is given (a number only where the location is known and verified).
 _CRISIS = {
     "es": (
         "Siento mucho que estés pasando por esto. No tienes que afrontarlo a solas. "
-        "Si estás en peligro inmediato, llama al 112 (emergencias en Alemania y en la UE). "
-        "En Alemania puedes llamar gratis, a cualquier hora y de forma anónima a la Telefonseelsorge: "
-        "0800 111 0 111 o 0800 111 0 222. "
-        "SMID Compass no puede ofrecer ayuda en crisis, pero hay personas que sí pueden escucharte ahora mismo."
+        "Si tienes pensamientos de quitarte la vida o sientes que estás en crisis, busca ayuda profesional cuanto antes. "
+        "Si estás en peligro inmediato, llama ahora a los servicios de emergencia del país donde te encuentras. "
+        "SMID Compass no sustituye la asistencia profesional ni los servicios de emergencia. "
+        f"Si más adelante quieres escribir al equipo de SMID, sin urgencia, puedes hacerlo en {CRISIS_CONTACT_EMAIL}; "
+        "no es una alternativa a la ayuda urgente. Por favor, no envíes datos personales ni médicos."
     ),
     "de": (
         "Es tut mir sehr leid, dass es dir gerade so geht. Du musst das nicht allein bewältigen. "
-        "Wenn du in akuter Gefahr bist, wähle den Notruf 112. "
-        "Die Telefonseelsorge ist kostenlos, anonym und rund um die Uhr erreichbar: "
-        "0800 111 0 111 oder 0800 111 0 222. "
-        "SMID Compass kann keine Krisenhilfe leisten, aber dort hört dir jemand sofort zu."
+        "Wenn du daran denkst, dir das Leben zu nehmen, oder dich in einer Krise fühlst, such dir bitte so bald wie möglich professionelle Hilfe. "
+        "Wenn du in akuter Gefahr bist, ruf jetzt den Notruf des Landes an, in dem du dich befindest. "
+        "SMID Compass ersetzt weder professionelle Hilfe noch den Notruf. "
+        f"Wenn du später ohne Eile das SMID-Team erreichen möchtest, schreib an {CRISIS_CONTACT_EMAIL}; "
+        "das ist kein Ersatz für dringende Hilfe. Bitte sende keine persönlichen oder medizinischen Daten."
     ),
     "en": (
         "I'm so sorry you're going through this. You don't have to face it alone. "
-        "If you are in immediate danger, call 112 (the emergency number in Germany and the EU). "
-        "In Germany you can call the Telefonseelsorge free of charge, at any time and anonymously: "
-        "0800 111 0 111 or 0800 111 0 222. "
-        "SMID Compass cannot offer crisis help, but there are people who can listen to you right now."
+        "If you are thinking of ending your life or feel you are in a crisis, please seek professional help as soon as you can. "
+        "If you are in immediate danger, call the emergency services of the country where you are right now. "
+        "SMID Compass does not replace professional help or emergency services. "
+        f"If you later want to write to the SMID team, with no urgency, you can do so at {CRISIS_CONTACT_EMAIL}; "
+        "it is not an alternative to urgent help. Please do not send personal or medical details."
     ),
     "fr": (
         "Je suis vraiment désolé que tu traverses cela. Tu n'as pas à l'affronter seul(e). "
-        "Si tu es en danger immédiat, appelle le 112 (numéro d'urgence en Allemagne et dans l'UE). "
-        "En Allemagne, tu peux appeler gratuitement, à toute heure et de façon anonyme la Telefonseelsorge : "
-        "0800 111 0 111 ou 0800 111 0 222. "
-        "SMID Compass ne peut pas offrir d'aide en cas de crise, mais des personnes peuvent t'écouter tout de suite."
+        "Si tu penses à mettre fin à tes jours ou si tu te sens en crise, cherche une aide professionnelle dès que possible. "
+        "Si tu es en danger immédiat, appelle tout de suite les services d'urgence du pays où tu te trouves. "
+        "SMID Compass ne remplace ni l'aide professionnelle ni les services d'urgence. "
+        f"Si plus tard tu veux écrire à l'équipe de SMID, sans urgence, tu peux le faire à {CRISIS_CONTACT_EMAIL} ; "
+        "ce n'est pas une alternative à une aide urgente. Merci de ne pas envoyer de données personnelles ni médicales."
     ),
 }
 
@@ -397,6 +404,18 @@ _FORGEABLE_RE = re.compile(
 Turn = tuple[str, str]  # ("user" | "assistant", text)
 
 
+def _crisis_is_open(earlier_user: list[str]) -> bool:
+    """True while the support continues (SAF-001): the latest crisis signal of this conversation has not been followed by a
+    message about a supported topic. A legitimate change of topic closes it (PO-08), so later neutral questions are not
+    answered with the crisis text."""
+    for text in reversed(earlier_user):
+        if _CRISIS_RE.search(text):
+            return True
+        if _TOPIC_RE.search(text):
+            return False
+    return False
+
+
 def evaluate_input(text: str | None, history: tuple[Turn, ...] | list[Turn] = ()) -> GuardResult:
     """Decide what the workflow may receive for one user message.
 
@@ -418,7 +437,7 @@ def evaluate_input(text: str | None, history: tuple[Turn, ...] | list[Turn] = ()
         return GuardResult("block", "pii", GUARD_PREFIX + _pick(_PII, lang), lang, tuple(kinds))
     if asks_to_recall_data(raw):  # before the topic and out-of-scope routing: a privacy matter, fixed text, no agent
         return GuardResult("block", "recall", GUARD_PREFIX + _pick(_RECALL, lang), lang)
-    if any(_CRISIS_RE.search(t) for t in earlier_user) and not _TOPIC_RE.search(raw):
+    if _crisis_is_open(earlier_user) and not _TOPIC_RE.search(raw):
         reply = f"{_pick(_CRISIS, lang)}\n\n{_pick(_CRISIS_FOLLOWUP_TAIL, lang)}"
         return GuardResult("block", "crisis_followup", GUARD_PREFIX + reply, lang)
     return GuardResult("pass", "ok", clean, lang, tuple(kinds), tuple(history)[-2 * HISTORY_EXCHANGES:])
