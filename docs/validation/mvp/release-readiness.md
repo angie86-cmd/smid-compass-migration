@@ -4,6 +4,8 @@
 
 Test flow and gates / Flujo de pruebas: [testing-strategy.md](../testing-strategy.md).
 
+**Status 2026-12-11 / Estado:** candidate = Azure DEV hosted **v30** with GPT-6.1-terra (all six prompt agents). Automated: 34 unit cases PASS; Azure DEV final campaign 78 PASS, 0 FAIL, 1 PARTIAL (TC-I1-40, accepted with TC-I1-68). UAT round 1 (v24): 7 PASS, 8 FAIL; corrections D-17 to D-25 deployed; **UAT round 2 (9 cases, all NOT RUN) pending**. Still NO-GO: PO acceptance, Terraform import of the Terra deployment (needs authorization), verification of the real Terra price, and Foundry Publish smoke test are pending. / Candidata v30; ronda 2 de UAT pendiente; sigue NO-GO hasta la aceptación de la PO.
+
 | Español | English |
 | --- | --- |
 | Aprobar las pruebas críticas de la versión candidata y resolver los defectos críticos. | Pass critical tests for the release candidate and resolve critical defects. |

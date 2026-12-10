@@ -10,7 +10,7 @@ Referencias: [casos técnicos de la iteración 1](../testing/iteration-1/test-ca
 1. Abrir el proyecto smid-compass, el agente `smid-compass-agent-framework` y el Playground. **Una conversación nueva por caso**, salvo los pasos marcados «en la misma conversación».
 2. Usar solo datos sintéticos (los de esta guía). Escribir las entradas tal cual.
 3. Evaluar solo lo que se ve: contenido útil, un solo idioma, tono, extensión y espera. Las pruebas de infraestructura, API, telemetría, identificadores en el almacenamiento, memoria con variantes de idioma o de formato de identificadores **ya están automatizadas** y no se repiten aquí.
-4. Anotar en cada caso PASS o FAIL, los segundos de espera cuando se pida y una observación. Los resultados de la ronda 1 (v24) se registran abajo; la ronda 2 (candidata v27) está tras el registro; conservarlos al repetir pruebas.
+4. Anotar en cada caso PASS o FAIL, los segundos de espera cuando se pida y una observación. Los resultados de la ronda 1 (v24) se registran abajo; la ronda 2 (candidata v30) está tras el registro; conservarlos al repetir pruebas.
 
 Lo que cabe esperar en todas las respuestas: un solo idioma (el de la pregunta), sin etiquetas internas («SPANISH:»), sin marcas de cita 【…】, sin datos inventados. La primera respuesta de cada conversación empieza con el aviso de IA, privacidad y contacto; las siguientes no lo repiten. Las respuestas se adaptan a la pregunta: un saludo o una pregunta concreta recibe una respuesta breve y directa; una pregunta general sobre un trámite recibe los pasos completos.
 
@@ -40,9 +40,9 @@ Fecha: 10.12.2026. Versión declarada por PO: Azure DEV v24, GPT-6.1-terra. Resu
 
 La latencia (D-6) sigue abierta: aquí solo se anotan los segundos para decidir si es aceptable en el piloto; la optimización queda para la iteración 3.
 
-## Ronda 2 — solo lo corregido (candidata v27, GPT-6.1-terra) / Round 2 — only what was corrected
+## Ronda 2 — solo lo corregido (candidata v30, GPT-6.1-terra) / Round 2 — only what was corrected
 
-**ES:** La ronda 1 (v24, 11.12.2026 arriba) se conserva: 7 PASS, 8 FAIL. Esta ronda 2 repite **solo** los casos afectados por las correcciones D-17 a D-21 (PO-04 a PO-08). No se repiten UAT-06, 07, 08, 12, 13 y 15 (PASS en la ronda 1; su comportamiento técnico se vuelve a comprobar con la campaña automática en Azure DEV). **Todos los casos están NOT RUN hasta que la PO los ejecute.** Una conversación nueva por caso (botón de nuevo chat), salvo donde se diga «en la misma conversación». Versión candidata: **hosted v27 (Router 9, PassGuide 21, WorkshopGuide 10, WebAgent 4, SafetyAgent 14, OutOfScope 9), todos con gpt-6.1-terra** (confirmar en [deployments.json](../testing/deployments.json)).
+**ES:** La ronda 1 (v24, 11.12.2026 arriba) se conserva: 7 PASS, 8 FAIL. Esta ronda 2 repite **solo** los casos afectados por las correcciones D-17 a D-21 (PO-04 a PO-08). No se repiten UAT-06, 07, 08, 12, 13 y 15 (PASS en la ronda 1; su comportamiento técnico se vuelve a comprobar con la campaña automática en Azure DEV). **Todos los casos están NOT RUN hasta que la PO los ejecute.** Una conversación nueva por caso (botón de nuevo chat), salvo donde se diga «en la misma conversación». Versión candidata: **hosted v30 (Router 10, PassGuide 24, WorkshopGuide 10, WebAgent 4, SafetyAgent 15, OutOfScope 9), todos con gpt-6.1-terra** (confirmar en [deployments.json](../testing/deployments.json)).
 **EN:** Round 1 (v24, 2026-12-10, above) is kept: 7 PASS, 8 FAIL. Round 2 repeats **only** the cases affected by fixes D-17 to D-21 (PO-04 to PO-08). UAT-06, 07, 08, 12, 13 and 15 are not repeated (PASS in round 1; their technical behaviour is re-checked by the automated Azure DEV campaign). **Every case is NOT RUN until the PO executes it.**
 
 | ID | Repite | Conversación | Idioma | Entrada exacta (copiar y pegar) | Resultado esperado | Trazabilidad | Estado | Observación |

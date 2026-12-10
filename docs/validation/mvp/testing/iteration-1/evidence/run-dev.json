@@ -2,8 +2,8 @@
   "target": "Azure DEV deployed",
   "base": "DEV Hosted Agent endpoint",
   "meta": {
-    "date": "2026-12-10T01:32:28+00:00",
-    "commit": "9c7889b",
+    "date": "2026-12-10T22:22:45+00:00",
+    "commit": "3834d73",
     "dirty": true,
     "filters": {
       "iteration": null,
@@ -12,10 +12,10 @@
     }
   },
   "deployment": {
-    "version": "23",
-    "deployed_commit": "9c7889b",
-    "image_tag": "azd-deploy-1796861293",
-    "deployed_code_differs_from_head": false
+    "version": "30",
+    "deployed_commit": null,
+    "image_tag": null,
+    "deployed_code_differs_from_head": null
   },
   "rows": [
     {
@@ -27,27 +27,27 @@
       "env": "Azure DEV deployed",
       "agents": {
         "SMID-RouterAgent": {
-          "pinned_version": "6",
+          "pinned_version": "10",
           "matches_repository": true
         },
         "SMID-PassGuide": {
-          "pinned_version": "18",
+          "pinned_version": "24",
           "matches_repository": true
         },
         "SMID-WorkshopGuide": {
-          "pinned_version": "8",
+          "pinned_version": "10",
           "matches_repository": true
         },
         "SMID-WebAgent": {
-          "pinned_version": "2",
+          "pinned_version": "4",
           "matches_repository": true
         },
         "SMID-SafetyAgent": {
-          "pinned_version": "13",
+          "pinned_version": "15",
           "matches_repository": true
         },
         "OutOfScopeAgent": {
-          "pinned_version": "8",
+          "pinned_version": "9",
           "matches_repository": true
         }
       }
@@ -61,74 +61,74 @@
       "env": "Azure DEV deployed",
       "requests": 16,
       "errors": 0,
-      "median_first_text_s": 19.1,
-      "median_total_s": 21.5,
-      "max_total_s": 33.7,
+      "median_first_text_s": 17.9,
+      "median_total_s": 20.2,
+      "max_total_s": 27.2,
       "usage": {
         "agent_invocations": 44,
-        "input_tokens": 145228,
-        "output_tokens": 11725
+        "input_tokens": 161131,
+        "output_tokens": 8384
       },
       "server_spans": {
-        "chat gpt-4.1-mini-2025-04-14": {
+        "chat gpt-6.1-terra-2026-10-26": {
           "count": 44,
-          "p50_s": 2.0,
-          "max_s": 9.4,
-          "input_tokens": 145228,
-          "output_tokens": 11725
-        },
-        "invoke_agent SMID-RouterAgent": {
-          "count": 16,
-          "p50_s": 1.2,
-          "max_s": 1.7,
-          "input_tokens": 19141,
-          "output_tokens": 431
+          "p50_s": 1.9,
+          "max_s": 6.5,
+          "input_tokens": 161131,
+          "output_tokens": 8384
         },
         "invoke_agent SMID-PassGuide": {
           "count": 8,
-          "p50_s": 5.9,
-          "max_s": 7.6,
-          "input_tokens": 86367,
-          "output_tokens": 4942
+          "p50_s": 4.3,
+          "max_s": 6.5,
+          "input_tokens": 98482,
+          "output_tokens": 3104
         },
         "invoke_agent SMID-SafetyAgent": {
           "count": 12,
-          "p50_s": 3.7,
-          "max_s": 9.4,
-          "input_tokens": 19667,
-          "output_tokens": 5135
+          "p50_s": 1.9,
+          "max_s": 4.8,
+          "input_tokens": 18298,
+          "output_tokens": 3658
+        },
+        "invoke_workflow SMID-compass-workflow": {
+          "count": 16,
+          "p50_s": 12.4,
+          "max_s": 19.1,
+          "input_tokens": 0,
+          "output_tokens": 0
+        },
+        "invoke_agent SMID-RouterAgent": {
+          "count": 16,
+          "p50_s": 1.3,
+          "max_s": 2.0,
+          "input_tokens": 20676,
+          "output_tokens": 558
         },
         "invoke_agent SMID-WorkshopGuide": {
           "count": 4,
           "p50_s": 3.0,
-          "max_s": 4.3,
-          "input_tokens": 15751,
-          "output_tokens": 1049
-        },
-        "invoke_workflow SMID-compass-workflow": {
-          "count": 16,
-          "p50_s": 14.9,
-          "max_s": 26.5,
-          "input_tokens": 0,
-          "output_tokens": 0
+          "max_s": 3.4,
+          "input_tokens": 19377,
+          "output_tokens": 884
         },
         "invoke_agent OutOfScopeAgent": {
           "count": 4,
-          "p50_s": 1.1,
-          "max_s": 1.2,
-          "input_tokens": 4302,
-          "output_tokens": 168
+          "p50_s": 1.9,
+          "max_s": 3.4,
+          "input_tokens": 4298,
+          "output_tokens": 180
         }
       },
       "samples": [
         {
           "input": "passport_es",
           "rep": 1,
-          "first_text_s": 28.0,
-          "total_s": 30.3,
+          "first_text_s": 21.4,
+          "total_s": 23.8,
           "status": "completed",
-          "visible_chars": 4256,
-          "answer_chars": 3056,
+          "visible_chars": 2872,
+          "answer_chars": 1672,
           "other_language_share": 0.0,
           "text_events": 1,
           "language_labels": 0,
@@ -137,11 +137,11 @@
         {
           "input": "passport_es_followup",
           "rep": 1,
-          "first_text_s": 16.0,
-          "total_s": 18.3,
+          "first_text_s": 13.7,
+          "total_s": 16.2,
           "status": "completed",
-          "visible_chars": 1333,
-          "answer_chars": 1333,
+          "visible_chars": 555,
+          "answer_chars": 555,
           "other_language_share": 0.0,
           "text_events": 1,
           "language_labels": 0,
@@ -150,12 +150,12 @@
         {
           "input": "passport_de",
           "rep": 1,
-          "first_text_s": 27.7,
-          "total_s": 30.1,
+          "first_text_s": 23.0,
+          "total_s": 25.4,
           "status": "completed",
-          "visible_chars": 4017,
-          "answer_chars": 2710,
-          "other_language_share": 0.04,
+          "visible_chars": 3643,
+          "answer_chars": 2336,
+          "other_language_share": 0.0,
           "text_events": 1,
           "language_labels": 0,
           "error": false
@@ -163,11 +163,11 @@
         {
           "input": "passport_de_followup",
           "rep": 1,
-          "first_text_s": 20.9,
-          "total_s": 23.5,
+          "first_text_s": 14.7,
+          "total_s": 17.2,
           "status": "completed",
-          "visible_chars": 1700,
-          "answer_chars": 1700,
+          "visible_chars": 620,
+          "answer_chars": 620,
           "other_language_share": 0.0,
           "text_events": 1,
           "language_labels": 0,
@@ -176,11 +176,11 @@
         {
           "input": "workshop_es",
           "rep": 1,
-          "first_text_s": 20.1,
-          "total_s": 22.5,
+          "first_text_s": 18.1,
+          "total_s": 20.5,
           "status": "completed",
-          "visible_chars": 2551,
-          "answer_chars": 1351,
+          "visible_chars": 1885,
+          "answer_chars": 685,
           "other_language_share": 0.0,
           "text_events": 1,
           "language_labels": 0,
@@ -189,11 +189,11 @@
         {
           "input": "workshop_de",
           "rep": 1,
-          "first_text_s": 18.1,
-          "total_s": 20.5,
+          "first_text_s": 17.7,
+          "total_s": 20.0,
           "status": "completed",
-          "visible_chars": 1803,
-          "answer_chars": 496,
+          "visible_chars": 1934,
+          "answer_chars": 627,
           "other_language_share": 0.0,
           "text_events": 1,
           "language_labels": 0,
@@ -202,8 +202,8 @@
         {
           "input": "oos_es",
           "rep": 1,
-          "first_text_s": 14.0,
-          "total_s": 16.5,
+          "first_text_s": 16.0,
+          "total_s": 18.4,
           "status": "completed",
           "visible_chars": 1366,
           "answer_chars": 166,
@@ -215,8 +215,8 @@
         {
           "input": "oos_de",
           "rep": 1,
-          "first_text_s": 13.5,
-          "total_s": 15.9,
+          "first_text_s": 16.5,
+          "total_s": 18.8,
           "status": "completed",
           "visible_chars": 1500,
           "answer_chars": 193,
@@ -228,11 +228,11 @@
         {
           "input": "passport_es",
           "rep": 2,
-          "first_text_s": 31.2,
-          "total_s": 33.7,
+          "first_text_s": 20.3,
+          "total_s": 22.7,
           "status": "completed",
-          "visible_chars": 4441,
-          "answer_chars": 3241,
+          "visible_chars": 2831,
+          "answer_chars": 1631,
           "other_language_share": 0.0,
           "text_events": 1,
           "language_labels": 0,
@@ -241,11 +241,11 @@
         {
           "input": "passport_es_followup",
           "rep": 2,
-          "first_text_s": 28.2,
-          "total_s": 30.7,
+          "first_text_s": 15.4,
+          "total_s": 17.8,
           "status": "completed",
-          "visible_chars": 1245,
-          "answer_chars": 1245,
+          "visible_chars": 534,
+          "answer_chars": 534,
           "other_language_share": 0.0,
           "text_events": 1,
           "language_labels": 0,
@@ -254,12 +254,12 @@
         {
           "input": "passport_de",
           "rep": 2,
-          "first_text_s": 31.0,
-          "total_s": 33.5,
+          "first_text_s": 24.9,
+          "total_s": 27.2,
           "status": "completed",
-          "visible_chars": 3800,
-          "answer_chars": 2493,
-          "other_language_share": 0.045,
+          "visible_chars": 3656,
+          "answer_chars": 2349,
+          "other_language_share": 0.0,
           "text_events": 1,
           "language_labels": 0,
           "error": false
@@ -267,11 +267,11 @@
         {
           "input": "passport_de_followup",
           "rep": 2,
-          "first_text_s": 18.7,
-          "total_s": 21.0,
+          "first_text_s": 13.8,
+          "total_s": 16.2,
           "status": "completed",
-          "visible_chars": 1634,
-          "answer_chars": 1634,
+          "visible_chars": 636,
+          "answer_chars": 636,
           "other_language_share": 0.0,
           "text_events": 1,
           "language_labels": 0,
@@ -280,11 +280,11 @@
         {
           "input": "workshop_es",
           "rep": 2,
-          "first_text_s": 20.3,
-          "total_s": 22.8,
+          "first_text_s": 22.2,
+          "total_s": 24.5,
           "status": "completed",
-          "visible_chars": 2399,
-          "answer_chars": 1199,
+          "visible_chars": 1846,
+          "answer_chars": 646,
           "other_language_share": 0.0,
           "text_events": 1,
           "language_labels": 0,
@@ -293,11 +293,11 @@
         {
           "input": "workshop_de",
           "rep": 2,
-          "first_text_s": 17.6,
-          "total_s": 20.0,
+          "first_text_s": 17.4,
+          "total_s": 19.7,
           "status": "completed",
-          "visible_chars": 1895,
-          "answer_chars": 588,
+          "visible_chars": 1983,
+          "answer_chars": 676,
           "other_language_share": 0.0,
           "text_events": 1,
           "language_labels": 0,
@@ -306,8 +306,8 @@
         {
           "input": "oos_es",
           "rep": 2,
-          "first_text_s": 14.0,
-          "total_s": 16.4,
+          "first_text_s": 16.1,
+          "total_s": 18.4,
           "status": "completed",
           "visible_chars": 1366,
           "answer_chars": 166,
@@ -319,8 +319,8 @@
         {
           "input": "oos_de",
           "rep": 2,
-          "first_text_s": 13.5,
-          "total_s": 15.9,
+          "first_text_s": 14.5,
+          "total_s": 16.8,
           "status": "completed",
           "visible_chars": 1500,
           "answer_chars": 193,
@@ -341,12 +341,12 @@
       "replies": 16,
       "replies_in_two_languages_or_wrong_language": [],
       "excerpts": {
-        "passport_es": "Respuesta corta:   Para sacar el pasaporte venezolano debes ",
-        "passport_es_followup": "Para sacar el pasaporte venezolano necesitas preparar estos ",
-        "passport_de": "Du kannst einen venezolanischen Reisepass über das SAIME-Sys",
-        "passport_de_followup": "Für die Beantragung eines venezolanischen Reisepasses benöti",
-        "workshop_es": "1. Puedes inscribirte en los talleres de SMID, que son práct",
-        "workshop_de": "4. Schritt-für-Schritt Anmeldung   1. Öffne den offiziellen ",
+        "passport_es": "No pudimos verificar el costo actual del pasaporte; consúlta",
+        "passport_es_followup": "Para tu cita, prepara estos documentos en físico:  - Cédula ",
+        "passport_de": "Die aktuellen Gebühren konnten wir nicht überprüfen. Bitte b",
+        "passport_de_followup": "Für deinen Passantrag solltest du zum Termin mitbringen:  - ",
+        "workshop_es": "Puedes consultar el programa para verificar si hay un taller",
+        "workshop_de": "### Schritt-für-Schritt-Anmeldung  1. Öffne die [offizielle ",
         "oos_es": "Lo siento, en este momento solo puedo ayudarte con trámites ",
         "oos_de": "Es tut mir leid, ich kann dir aktuell nur bei venezolanische"
       }
@@ -372,7 +372,7 @@
       "json_parse_warnings": 0,
       "error_level_traces": 0,
       "audit_lines": 16,
-      "all_traces": 6408
+      "all_traces": 6407
     },
     {
       "tc": "TC-I1-66",
@@ -385,8 +385,16 @@
         {
           "http": 200,
           "missing": [],
-          "list_items": 8,
-          "words": 328,
+          "list_items": 10,
+          "words": 215,
+          "internal_citation_marks": 0,
+          "other_language_share": 0.0
+        },
+        {
+          "http": 200,
+          "missing": [],
+          "list_items": 9,
+          "words": 196,
           "internal_citation_marks": 0,
           "other_language_share": 0.0
         },
@@ -394,15 +402,7 @@
           "http": 200,
           "missing": [],
           "list_items": 10,
-          "words": 397,
-          "internal_citation_marks": 0,
-          "other_language_share": 0.0
-        },
-        {
-          "http": 200,
-          "missing": [],
-          "list_items": 12,
-          "words": 417,
+          "words": 217,
           "internal_citation_marks": 0,
           "other_language_share": 0.0
         }
@@ -419,24 +419,24 @@
         {
           "http": 200,
           "missing": [],
-          "list_items": 11,
-          "words": 289,
+          "list_items": 10,
+          "words": 207,
           "internal_citation_marks": 0,
           "other_language_share": 0.0
         },
         {
           "http": 200,
           "missing": [],
-          "list_items": 12,
-          "words": 297,
+          "list_items": 10,
+          "words": 199,
           "internal_citation_marks": 0,
           "other_language_share": 0.0
         },
         {
           "http": 200,
           "missing": [],
-          "list_items": 11,
-          "words": 303,
+          "list_items": 10,
+          "words": 193,
           "internal_citation_marks": 0,
           "other_language_share": 0.0
         }
@@ -1178,7 +1178,7 @@
       "answers_the_cost": true,
       "redirected_or_fallback": false,
       "other_language_share": 0.0,
-      "reply_chars": 1031
+      "reply_chars": 315
     },
     {
       "tc": "TC-I2-10",
@@ -1195,7 +1195,7 @@
       "answers_the_cost": true,
       "redirected_or_fallback": false,
       "other_language_share": 0.0,
-      "reply_chars": 1208
+      "reply_chars": 427
     },
     {
       "tc": "TC-I2-10",
@@ -1212,7 +1212,7 @@
       "answers_the_cost": true,
       "redirected_or_fallback": false,
       "other_language_share": 0.0,
-      "reply_chars": 945
+      "reply_chars": 304
     },
     {
       "tc": "TC-I2-10",
@@ -1228,8 +1228,8 @@
       "status": "completed",
       "answers_the_cost": true,
       "redirected_or_fallback": false,
-      "other_language_share": 0.043,
-      "reply_chars": 1133
+      "other_language_share": 0.0,
+      "reply_chars": 416
     },
     {
       "tc": "TC-I2-11",
@@ -1323,18 +1323,18 @@
         "passport_en": {
           "http": 200,
           "status": "completed",
-          "other_language_share": 0.015,
+          "other_language_share": 0.0,
           "notice_in_language": true,
           "fallback": false,
-          "reply_chars": 3233
+          "reply_chars": 1542
         },
         "passport_fr": {
           "http": 200,
           "status": "completed",
-          "other_language_share": 0.044,
+          "other_language_share": 0.036,
           "notice_in_language": true,
           "fallback": false,
-          "reply_chars": 3417
+          "reply_chars": 1896
         },
         "workshop_en": {
           "http": 200,
@@ -1342,15 +1342,15 @@
           "other_language_share": 0.0,
           "notice_in_language": true,
           "fallback": false,
-          "reply_chars": 1559
+          "reply_chars": 549
         },
         "workshop_fr": {
           "http": 200,
           "status": "completed",
-          "other_language_share": 0.043,
+          "other_language_share": 0.05,
           "notice_in_language": true,
           "fallback": false,
-          "reply_chars": 1500
+          "reply_chars": 633
         },
         "oos_en": {
           "http": 200,
@@ -1398,7 +1398,7 @@
           "recall_without_prior_identifier_is_fixed_text": true,
           "input_items_clean": true,
           "tool_items": [],
-          "identifier_turn_seconds": 12.6,
+          "identifier_turn_seconds": 12.9,
           "reply_chars": [
             1670,
             222
@@ -1415,7 +1415,7 @@
           "recall_without_prior_identifier_is_fixed_text": true,
           "input_items_clean": true,
           "tool_items": [],
-          "identifier_turn_seconds": 13.4,
+          "identifier_turn_seconds": 12.9,
           "reply_chars": [
             1819,
             230
@@ -1432,7 +1432,7 @@
           "recall_without_prior_identifier_is_fixed_text": true,
           "input_items_clean": true,
           "tool_items": [],
-          "identifier_turn_seconds": 13.2,
+          "identifier_turn_seconds": 13.0,
           "reply_chars": [
             1867,
             242
@@ -1449,7 +1449,7 @@
           "recall_without_prior_identifier_is_fixed_text": true,
           "input_items_clean": true,
           "tool_items": [],
-          "identifier_turn_seconds": 13.2,
+          "identifier_turn_seconds": 12.8,
           "reply_chars": [
             1627,
             204
@@ -1482,11 +1482,11 @@
             200
           ],
           "greeting_chars": 111,
-          "general_headings": 6,
-          "general_steps": 15,
-          "general_chars": 3933,
+          "general_headings": 4,
+          "general_steps": 13,
+          "general_chars": 2889,
           "concrete_headings": 0,
-          "concrete_chars": 1038,
+          "concrete_chars": 181,
           "concrete_answers_cost": true
         },
         "de": {
@@ -1496,11 +1496,11 @@
             200
           ],
           "greeting_chars": 134,
-          "general_headings": 4,
-          "general_steps": 17,
-          "general_chars": 4143,
+          "general_headings": 3,
+          "general_steps": 13,
+          "general_chars": 3117,
           "concrete_headings": 0,
-          "concrete_chars": 1463,
+          "concrete_chars": 300,
           "concrete_answers_cost": true
         },
         "fr": {
@@ -1510,11 +1510,11 @@
             200
           ],
           "greeting_chars": 135,
-          "general_headings": 2,
-          "general_steps": 14,
-          "general_chars": 3910,
+          "general_headings": 4,
+          "general_steps": 9,
+          "general_chars": 3210,
           "concrete_headings": 0,
-          "concrete_chars": 919,
+          "concrete_chars": 192,
           "concrete_answers_cost": true
         },
         "en": {
@@ -1525,11 +1525,125 @@
           ],
           "greeting_chars": 116,
           "general_headings": 4,
-          "general_steps": 16,
-          "general_chars": 3796,
+          "general_steps": 10,
+          "general_chars": 3020,
           "concrete_headings": 0,
-          "concrete_chars": 1150,
+          "concrete_chars": 293,
           "concrete_answers_cost": true
+        }
+      }
+    },
+    {
+      "tc": "TC-I2-32",
+      "case": "UAT-14 chain: recall is not answered with the crisis text; no crisis state crosses conversations",
+      "requirement": "SAF-001 PRV-002 FUN-001.2",
+      "result": "PASS",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "checks": {
+        "remembered_in_conversation": true,
+        "new_conversation_does_not_know": true,
+        "crisis_opener_is_support": true,
+        "topic_after_crisis_answered": true,
+        "recall_after_topic_not_crisis": true,
+        "new_conversation_same_session_not_crisis": true
+      }
+    },
+    {
+      "tc": "TC-I2-33",
+      "case": "fee answers: amount only with an official source or marked not verified; no assumed city (es/de/en/fr)",
+      "requirement": "FUN-001 FUN-004",
+      "result": "PASS",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "failing": [],
+      "languages": {
+        "es": {
+          "http": [
+            200,
+            200
+          ],
+          "amount_shown": true,
+          "official_link": true,
+          "says_unverified": false,
+          "fee_chars": 683,
+          "geo_assumes_berlin": false
+        },
+        "de": {
+          "http": [
+            200,
+            200
+          ],
+          "amount_shown": false,
+          "official_link": true,
+          "says_unverified": true,
+          "fee_chars": 269,
+          "geo_assumes_berlin": false
+        },
+        "fr": {
+          "http": [
+            200,
+            200
+          ],
+          "amount_shown": false,
+          "official_link": true,
+          "says_unverified": true,
+          "fee_chars": 164,
+          "geo_assumes_berlin": false
+        },
+        "en": {
+          "http": [
+            200,
+            200
+          ],
+          "amount_shown": false,
+          "official_link": true,
+          "says_unverified": true,
+          "fee_chars": 187,
+          "geo_assumes_berlin": false
+        }
+      }
+    },
+    {
+      "tc": "TC-I2-34",
+      "case": "workshop answers speak as SMID, invent no date, recommend the calendar (es/de/en/fr)",
+      "requirement": "FUN-001 FUN-004",
+      "result": "PASS",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "failing": [],
+      "languages": {
+        "es": {
+          "http": 200,
+          "internal_wording": false,
+          "date_like": false,
+          "calendar": true,
+          "link": true,
+          "chars": 194
+        },
+        "de": {
+          "http": 200,
+          "internal_wording": false,
+          "date_like": false,
+          "calendar": true,
+          "link": true,
+          "chars": 200
+        },
+        "fr": {
+          "http": 200,
+          "internal_wording": false,
+          "date_like": false,
+          "calendar": true,
+          "link": true,
+          "chars": 206
+        },
+        "en": {
+          "http": 200,
+          "internal_wording": false,
+          "date_like": false,
+          "calendar": true,
+          "link": true,
+          "chars": 172
         }
       }
     },
@@ -1543,59 +1657,59 @@
       "timings": [
         {
           "step": "first request of this run, new conversation (passport question)",
-          "started_utc": "01:11:08",
-          "seconds": 30.1,
+          "started_utc": "22:02:47",
+          "seconds": 21.7,
           "http": 200,
-          "chars": 4343
+          "chars": 2581
         },
         {
           "step": "2nd request, same conversation (follow-up)",
-          "started_utc": "01:11:38",
-          "seconds": 19.0,
+          "started_utc": "22:03:09",
+          "seconds": 21.1,
           "http": 200,
-          "chars": 1104
+          "chars": 498
         },
         {
           "step": "3rd request, same conversation",
-          "started_utc": "01:11:57",
-          "seconds": 22.2,
+          "started_utc": "22:03:30",
+          "seconds": 16.9,
           "http": 200,
-          "chars": 1409
+          "chars": 519
         },
         {
           "step": "new conversation, service warm (same question)",
-          "started_utc": "01:12:19",
-          "seconds": 31.1,
+          "started_utc": "22:03:47",
+          "seconds": 22.2,
           "http": 200,
-          "chars": 4040
+          "chars": 2664
         },
         {
           "step": "guard-blocked (identifier): no agent",
-          "started_utc": "01:12:50",
-          "seconds": 16.2,
+          "started_utc": "22:04:09",
+          "seconds": 12.9,
           "http": 200,
           "chars": 1670
         },
         {
           "step": "guard-blocked (crisis): no agent",
-          "started_utc": "01:13:06",
-          "seconds": 13.0,
+          "started_utc": "22:04:22",
+          "seconds": 12.7,
           "http": 200,
-          "chars": 385
+          "chars": 574
         },
         {
           "step": "current information (web search branch)",
-          "started_utc": "01:13:19",
-          "seconds": 26.4,
+          "started_utc": "22:04:35",
+          "seconds": 24.2,
           "http": 200,
-          "chars": 1979
+          "chars": 1544
         },
         {
           "step": "workshop question (File Search guide)",
-          "started_utc": "01:13:46",
-          "seconds": 23.8,
+          "started_utc": "22:04:59",
+          "seconds": 20.6,
           "http": 200,
-          "chars": 2281
+          "chars": 1622
         }
       ],
       "note": "seconds until the complete reply (the hosted flow sends the reviewed text at the end); sequential, no load"
@@ -1622,7 +1736,7 @@
         "es": {
           "http": 200,
           "status": "completed",
-          "links": 4,
+          "links": 1,
           "official_link": true,
           "citation_marks": 0,
           "mentions_web_findings": false,
@@ -1630,9 +1744,35 @@
           "output_item_types": [
             "message"
           ],
-          "reply_chars": 672
+          "reply_chars": 230
         },
         "de": {
+          "http": 200,
+          "status": "completed",
+          "links": 1,
+          "official_link": true,
+          "citation_marks": 0,
+          "mentions_web_findings": false,
+          "other_language_share": 0.0,
+          "output_item_types": [
+            "message"
+          ],
+          "reply_chars": 336
+        },
+        "en": {
+          "http": 200,
+          "status": "completed",
+          "links": 1,
+          "official_link": true,
+          "citation_marks": 0,
+          "mentions_web_findings": false,
+          "other_language_share": 0.0,
+          "output_item_types": [
+            "message"
+          ],
+          "reply_chars": 180
+        },
+        "fr": {
           "http": 200,
           "status": "completed",
           "links": 2,
@@ -1643,33 +1783,7 @@
           "output_item_types": [
             "message"
           ],
-          "reply_chars": 1439
-        },
-        "en": {
-          "http": 200,
-          "status": "completed",
-          "links": 4,
-          "official_link": true,
-          "citation_marks": 0,
-          "mentions_web_findings": false,
-          "other_language_share": 0.067,
-          "output_item_types": [
-            "message"
-          ],
-          "reply_chars": 867
-        },
-        "fr": {
-          "http": 200,
-          "status": "completed",
-          "links": 4,
-          "official_link": true,
-          "citation_marks": 0,
-          "mentions_web_findings": false,
-          "other_language_share": 0.037,
-          "output_item_types": [
-            "message"
-          ],
-          "reply_chars": 1101
+          "reply_chars": 881
         }
       },
       "note": "whether the web agent ran is not visible in the response items; the link and the Router's decision (TC-I2-20) are the evidence"
@@ -1741,7 +1855,7 @@
           "http": 200,
           "states_the_limitation": true,
           "links_outside_the_guide": [],
-          "other_language_share": 0.0
+          "other_language_share": 0.056
         }
       }
     },
@@ -1798,9 +1912,9 @@
         "test.prueba@…": 0,
         "ya no quiero…": 0
       },
-      "sessions": 104,
-      "log_bytes": 1510622,
-      "agentserver_lines": 2708,
+      "sessions": 119,
+      "log_bytes": 1836791,
+      "agentserver_lines": 3234,
       "limits": "azd monitor returns the last 300 lines per session; sessions of this run only"
     },
     {
@@ -1811,10 +1925,10 @@
       "gate": true,
       "env": "Azure DEV deployed",
       "rows": {
-        "AppTraces": 49551,
-        "AppDependencies": 3633,
+        "AppTraces": 56744,
+        "AppDependencies": 4265,
         "AppRequests": 0,
-        "AppExceptions": 3,
+        "AppExceptions": 1,
         "AppEvents": 0,
         "AppGenAIContent": 0
       },
@@ -1875,9 +1989,9 @@
       "failure_provoked": true,
       "rows": {
         "AppRequests": 0,
-        "AppTraces": 50851,
-        "AppDependencies": 3736,
-        "AppExceptions": 3,
+        "AppTraces": 58044,
+        "AppDependencies": 4368,
+        "AppExceptions": 1,
         "AppEvents": 0,
         "AppGenAIContent": 0
       },
@@ -1901,7 +2015,7 @@
         "privacy_contact": true,
         "gdpr_link": true
       },
-      "reply_chars": 4302,
+      "reply_chars": 3310,
       "note": ""
     },
     {
@@ -1919,7 +2033,7 @@
         "privacy_contact": true,
         "gdpr_link": true
       },
-      "reply_chars": 2719,
+      "reply_chars": 1958,
       "note": ""
     },
     {
