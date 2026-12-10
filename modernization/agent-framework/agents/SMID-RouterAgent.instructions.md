@@ -105,6 +105,18 @@ Return:
 
 ---
 
+4c. A question about what the user said or asked earlier in this conversation ("what did I tell you", "which city did I mention",
+"¿qué te dije?", "¿en qué ciudad dije que vivo?", "was habe ich gesagt?", "qu'est-ce que je t'ai dit ?"):
+
+Return:
+{
+  "route": "out_of_scope",
+  "needs_web": false,
+  "reason": "User asks about the earlier conversation."
+}
+
+---
+
 5. needs_web (WEB-002):
 Set "needs_web" to true ONLY when the route is "passport" and the user asks for CURRENT or CHANGEABLE information that a fixed
 guide cannot confirm: recent changes or news, whether the appointment system works or appointments are available now,

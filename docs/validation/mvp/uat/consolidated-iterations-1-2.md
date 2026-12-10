@@ -1,6 +1,6 @@
 # UAT consolidado — Iteraciones 1 y 2 / Consolidated UAT — Iterations 1 and 2
 
-**ES:** Guía para la Product Owner. Una sola ronda de aceptación para las iteraciones 1 y 2, que siguen **pendientes de aceptación** hasta completarla. Entorno: Azure DEV, Microsoft Foundry Playground, agente `smid-compass-agent-framework`. Versión candidata: **hosted v21 (Router 5, PassGuide 16, WorkshopGuide 8, WebAgent 2, SafetyAgent 12, OutOfScope 7)** (confirmar la versión real en [deployments.json](../testing/deployments.json) antes de empezar).
+**ES:** Guía para la Product Owner. Una sola ronda de aceptación para las iteraciones 1 y 2, que siguen **pendientes de aceptación** hasta completarla. Entorno: Azure DEV, Microsoft Foundry Playground, agente `smid-compass-agent-framework`. Versión candidata: **hosted v22 (Router 5, PassGuide 18, WorkshopGuide 8, WebAgent 2, SafetyAgent 13, OutOfScope 7)** (confirmar la versión real en [deployments.json](../testing/deployments.json) antes de empezar).
 **EN:** Guide for the Product Owner. One acceptance round for iterations 1 and 2, both still **pending acceptance** until it is complete. 15 cases (reduced from 28 on 09.12.2026 by merging duplicates; every acceptance criterion and traceability reference is kept, see the last table).
 
 Referencias: [casos técnicos de la iteración 1](../testing/iteration-1/test-cases.md) · [casos de la iteración 2](../testing/iteration-2/test-cases.md) · [resultados](../testing/iteration-1/results.md) · [alcance](../../../specs/mvp/scope-and-use-cases.md).
