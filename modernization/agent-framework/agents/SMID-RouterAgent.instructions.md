@@ -125,6 +125,7 @@ recent, new, change, now, currently, today, this year, latest, still valid (aktu
 actuellement, récent, nouveau, aujourd'hui, ahora, actualmente, hoy, reciente, novedad).
 A question about how much something costs (a passport fee, a SAIME payment, a consular fee: "cuánto cuesta", "precio", "tasa",
 "wie viel kostet", "Gebühr", "how much", "fee", "combien", "tarif") also gets true: official fees must be verified on the web (PO-04).
+A question about HOW to pay (the method, the portal, the steps), not about the amount, is a procedure question: false.
 A plain question about how a procedure works or which documents are needed is NOT current information: false.
 Always false for "workshop" and "out_of_scope".
 
