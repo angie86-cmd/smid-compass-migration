@@ -22,6 +22,23 @@ The nonprofit migration and Microsoft Agent Framework modernization are implemen
 | v24 PO UAT | 7 PASS, 8 FAIL; formal acceptance pending |
 | PROD / public pilot | Pending acceptance, deployment and verification of anonymous public chat access |
 
+### Current DEV agents / Agentes actuales
+
+The Microsoft Agent Framework v24 orchestrates the following six prompt agents, pinned to their GPT-6.1-terra versions:
+
+| Agent | Version | Responsibility |
+|---|---:|---|
+| SMID-RouterAgent | 8 | Intent classification and routing |
+| SMID-PassGuide | 19 | Venezuelan passport guidance using File Search |
+| SMID-WorkshopGuide | 9 | SMID workshop guidance using File Search |
+| SMID-WebAgent | 3 | Controlled Web Search for current information and official sources |
+| SMID-SafetyAgent | 14 | Safety review and response protection |
+| OutOfScopeAgent | 9 | Out-of-scope requests |
+
+`smid-compass-agent-framework` v24 is the orchestrator. The legacy `smid-compass-agent` prototype is not part of this active flow. Web Search is restricted to SMID-WebAgent.
+
+Source of version pins: [framework configuration](modernization/agent-framework/src/smid_compass/config.py). The historical source inventory below is preserved separately.
+
 ### Model decision / Decisión de modelo
 
 GPT-6.1-terra is the selected DEV candidate because Foundry catalog indicators suggest better quality, safety and throughput with lower estimated model cost than GPT-4.1-mini. Actual savings and security improvements must be validated on SMID workloads. The previous model remains available for rollback.
@@ -41,7 +58,7 @@ Correct UAT findings on official passport pricing, consular location, workshop w
 
 ## Source architecture (historical snapshot)
 
-Current known source components:
+Historical source components:
 
 - Microsoft Foundry resource: smid-compass-resource
 - Microsoft Foundry project: smid-compass
@@ -57,7 +74,7 @@ Model deployments:
   - version: 1
   - deployment type: Global Standard
 
-Agents:
+Historical source agents (before Web Search modernization):
 - SMID-RouterAgent
 - SMID-PassGuide
 - SMID-WorkshopGuide
