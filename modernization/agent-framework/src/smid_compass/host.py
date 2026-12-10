@@ -17,6 +17,60 @@ Then POST to http://localhost:8088/responses as documented by
 agent-framework-foundry-hosting.
 """
 
+import os
+
+# PRV-003.2/.3: azure-ai-agentserver-core captures full gen_ai input/output
+# message content in spans by default ("true" when this variable is unset;
+# observed in the local host console 2026-12-03). Force it off BEFORE the server
+# is built so a platform- or operator-supplied value cannot re-enable it.
+os.environ["OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"] = "false"
+
+
+def configure_telemetry_env(environ) -> str | None:
+    """OPS-001/PRV-003: the container exports its OWN telemetry (errors, latency, audit lines, no message text).
+
+    The platform reserves APPLICATIONINSIGHTS_CONNECTION_STRING and, when the Foundry project is not connected to
+    Application Insights (our choice: that connection turns on service-side tracing of full prompts and answers),
+    injects it EMPTY. The OpenTelemetry distro reads that variable itself and an empty value makes it fail with
+    "Invalid connection string", so nothing is exported. Use our own value when present, else remove the empty one.
+    """
+    # D-4: the platform sets FOUNDRY_AGENT365_TRACING_ENABLED, and the hosting library then adds a second exporter
+    # (Agent365, which also carries gen_ai spans). This agent has no Agent365 role and none is wanted (least
+    # privilege, PRV-003.1): every batch failed with HTTP 403. Only our own Application Insights export stays.
+    environ["FOUNDRY_AGENT365_TRACING_ENABLED"] = "false"
+    own = environ.get("SMID_APPINSIGHTS_CONNECTION_STRING") or None
+    if own:
+        environ["APPLICATIONINSIGHTS_CONNECTION_STRING"] = own
+    elif not environ.get("APPLICATIONINSIGHTS_CONNECTION_STRING"):
+        environ.pop("APPLICATIONINSIGHTS_CONNECTION_STRING", None)
+    return own
+
+
+configure_telemetry_env(os.environ)
+
+# D-6: a storage call (workflow checkpoint or stored response) sometimes got no answer for about 135 s before the
+# request could continue (4 of about 230 requests on 2026-12-08, versions 10 to 12). The Azure SDK default is 300 s
+# and the hosting library does not pass its own value. These calls normally take under 0.1 s.
+STORAGE_CONNECTION_TIMEOUT_S = 10
+STORAGE_READ_TIMEOUT_S = 30
+
+
+def bound_storage_timeouts() -> None:
+    """Give every Foundry storage client short timeouts, so the SDK's normal retry takes over quickly."""
+    from azure.ai.agentserver.core.storage._client import FoundryStorageClient
+
+    original = FoundryStorageClient.__init__
+    if getattr(original, "_smid_bounded", False):
+        return
+
+    def bounded(self, *args, **kwargs):
+        kwargs.setdefault("connection_timeout", STORAGE_CONNECTION_TIMEOUT_S)
+        kwargs.setdefault("read_timeout", STORAGE_READ_TIMEOUT_S)
+        original(self, *args, **kwargs)
+
+    bounded._smid_bounded = True
+    FoundryStorageClient.__init__ = bounded
+
 from agent_framework.declarative import WorkflowFactory
 from agent_framework_foundry_hosting import (
     CheckpointStoreProvider,
@@ -25,8 +79,16 @@ from agent_framework_foundry_hosting import (
     WorkflowTurn,
 )
 
+import logging
+
 from .agents import build_agent_registry
-from .run_workflow import WORKFLOW_YAML_PATH
+from .boundary import InputSanitizerMiddleware
+from .fallback import install_safe_fallback
+from .guards import audit_fields, evaluate_input, workflow_text
+from .mvp_runner import MVP_WORKFLOW_YAML_PATH
+from .notice import install_notice, strip_notice
+
+audit_log = logging.getLogger("smid_compass.audit")
 
 # The hosting library checkpoints workflow state between supersteps (for
 # resumability/background execution) by pickling it, and — reasonably, for
@@ -56,7 +118,35 @@ def build_workflow(request: HostedResponseRequest):
     """
     agents = build_agent_registry()
     factory = WorkflowFactory(agents=agents)
-    return factory.create_workflow_from_yaml_path(WORKFLOW_YAML_PATH)
+    return factory.create_workflow_from_yaml_path(MVP_WORKFLOW_YAML_PATH)
+
+
+def _item_text(item) -> str:
+    """Plain text of one stored message item (input_text or output_text parts)."""
+    content = item.get("content") if hasattr(item, "get") else None
+    if isinstance(content, str):
+        return content
+    return " ".join(
+        part.get("text", "") for part in content or [] if isinstance(part, dict) and isinstance(part.get("text"), str)
+    )
+
+
+def history_turns(items) -> tuple:
+    """The earlier turns of this conversation as (role, text), oldest first (FUN-001.2).
+
+    The items come from the host's own store for this response chain only (PRV-002), so another session's
+    turns cannot appear. The privacy notice the host put in front of a first answer is not part of the dialogue.
+    """
+    turns = []
+    for item in items:
+        if not hasattr(item, "get") or item.get("type") != "message" or item.get("role") not in ("user", "assistant"):
+            continue
+        text = _item_text(item).strip()
+        if item.get("role") == "assistant":
+            text = strip_notice(text)
+        if text:
+            turns.append((item["role"], text))
+    return tuple(turns)
 
 
 async def parse_response(request: HostedResponseRequest) -> WorkflowTurn:
@@ -67,7 +157,20 @@ async def parse_response(request: HostedResponseRequest) -> WorkflowTurn:
     calling it without `await` silently returns a coroutine object instead of
     a string, which the workflow's typed-input validation then rejects.
     """
-    return WorkflowTurn(input=await request.get_input_text())
+    raw = await request.get_input_text()
+    # FUN-001.2 / PRV-002: the earlier turns of this conversation only, read from the host's store for this chain.
+    # A failure to read them must not break the answer: the turn then simply has no memory.
+    try:
+        history = history_turns(await request._context.get_history())  # noqa: SLF001 - the public request has no history accessor
+    except Exception as exc:  # noqa: BLE001
+        audit_log.warning("history unavailable (reason=%s)", type(exc).__name__)
+        history = ()
+    # Boundary guard (FUN-003, SAF-001, PRV-001): identifiers are redacted and
+    # blocked messages are answered by the workflow's guard_gate without any
+    # agent seeing them. Telemetry gets metadata only (PRV-003).
+    guard = evaluate_input(raw, history)
+    audit_log.info("request %s", audit_fields(raw, guard))
+    return WorkflowTurn(input=workflow_text(guard))  # FUN-004: names the answer language
 
 
 def discard_caller_model_options(request: HostedResponseRequest, options: dict) -> dict:
@@ -92,14 +195,29 @@ def discard_caller_model_options(request: HostedResponseRequest, options: dict) 
     return {}
 
 
-def main() -> None:
+def build_server(workflow=build_workflow, notice: bool = True) -> ResponsesHostServer:
+    """The Hosted server with every iteration-1 control installed.
+
+    `workflow` is injectable so tests can serve a controlled (including failing)
+    workflow through the real host, middleware and fallback.
+    """
+    bound_storage_timeouts()
     server = ResponsesHostServer(
-        workflow=build_workflow,
+        workflow=workflow,
         parse_response=parse_response,
         checkpoint_store_provider=CheckpointStoreProvider(allowed_checkpoint_types=_DECLARATIVE_CHECKPOINT_TYPES),
         prepare_options=discard_caller_model_options,
+        applicationinsights_connection_string=os.environ.get("SMID_APPINSIGHTS_CONNECTION_STRING") or None,  # see configure_telemetry_env
     )
-    server.run()
+    server.add_middleware(InputSanitizerMiddleware)  # PRV-006.4/.5: sanitize before the host stores input
+    install_safe_fallback(server)  # SAF-002.1: fixed text instead of a generic response.failed
+    if notice:
+        install_notice(server)  # PRV-004/PRV-005/GDPR-003/AIA-003: notice with the first reply (outermost: also on the fallback)
+    return server
+
+
+def main() -> None:
+    build_server().run()
 
 
 if __name__ == "__main__":

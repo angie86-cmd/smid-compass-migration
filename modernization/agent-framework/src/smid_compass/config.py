@@ -14,10 +14,13 @@ FOUNDRY_PROJECT_ENDPOINT = os.environ.get(
 
 # Live nonprofit DEV agent name -> version, as validated in Phase 6/8.
 # Do not recreate these agents; this is a reference to the existing live resources.
+# These pins are what the flow invokes: a new prompt version has no effect until pinned here and redeployed
+# (agents/*.instructions.md, scripts/apply_agent_prompts.py, TC-I1-60).
 AGENT_VERSIONS = {
-    "SMID-RouterAgent": "2",
-    "SMID-PassGuide": "1",
-    "SMID-WorkshopGuide": "1",
-    "SMID-SafetyAgent": "1",
-    "OutOfScopeAgent": "1",
+    "SMID-RouterAgent": "8",
+    "SMID-PassGuide": "19",
+    "SMID-WorkshopGuide": "9",
+    "SMID-WebAgent": "3",
+    "SMID-SafetyAgent": "14",
+    "OutOfScopeAgent": "9",
 }

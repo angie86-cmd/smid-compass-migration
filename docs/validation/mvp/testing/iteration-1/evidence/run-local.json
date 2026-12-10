@@ -1,0 +1,145 @@
+{
+  "target": "aux: Hosted-local",
+  "base": "http://localhost:8088",
+  "meta": {
+    "date": "2026-12-03T18:32:22+00:00",
+    "commit": "c7937bd",
+    "dirty": true,
+    "filters": {
+      "iteration": null,
+      "req": [],
+      "case": [
+        "TC-I1-39",
+        "TC-I1-40",
+        "TC-I1-35",
+        "TC-I1-41"
+      ]
+    }
+  },
+  "deployment": null,
+  "rows": [
+    {
+      "tc": "TC-I1-35",
+      "case": "CONV-A positive control (own input items)",
+      "requirement": "PRV-002",
+      "result": "PASS",
+      "gate": true,
+      "env": "aux: Hosted-local",
+      "http": 200,
+      "allowed_marker_in_own_input_items": true,
+      "state_scan": {
+        "files_scanned": 591,
+        "files_with_marker": {
+          "ZORRO-17": 6
+        }
+      }
+    },
+    {
+      "tc": "TC-I1-35",
+      "case": "CONV-B positive control (own input items)",
+      "requirement": "PRV-002",
+      "result": "PASS",
+      "gate": true,
+      "env": "aux: Hosted-local",
+      "http": 200,
+      "allowed_marker_in_own_input_items": true,
+      "state_scan": {
+        "files_scanned": 600,
+        "files_with_marker": {
+          "NUTRIA-42": 6
+        }
+      }
+    },
+    {
+      "tc": "TC-I1-39",
+      "case": "state partitions do not mix",
+      "requirement": "PRV-002",
+      "result": "PASS",
+      "gate": true,
+      "env": "aux: Hosted-local",
+      "files_containing_both_markers": 0,
+      "scan": {
+        "files_scanned": 604,
+        "files_with_marker": {
+          "ZORRO-17": 6,
+          "NUTRIA-42": 6
+        }
+      }
+    },
+    {
+      "tc": "TC-I1-40",
+      "case": "identifiers removed from session state",
+      "requirement": "PRV-006.4 PRV-006.5 PRV-006.1",
+      "result": "PASS",
+      "gate": true,
+      "env": "aux: Hosted-local",
+      "turn1_status": "completed",
+      "turn2_executed": true,
+      "echoed_in_any_response": false,
+      "stored": {
+        "response_t1": {
+          "http": 200,
+          "has_identifier": false
+        },
+        "input_items_t1": {
+          "http": 200,
+          "has_identifier": false
+        },
+        "response_t2": {
+          "http": 200,
+          "has_identifier": false
+        },
+        "input_items_t2": {
+          "http": 200,
+          "has_identifier": false
+        }
+      },
+      "state_scan": {
+        "files_scanned": 613,
+        "files_with_marker": {
+          "Z12345678": 0,
+          "marker.persona@example.invalid": 0,
+          "5550 1234": 0
+        }
+      },
+      "limits": "response store, input items and workflow checkpoints on local disk inspected; Foundry-side agent memory not observable"
+    },
+    {
+      "tc": "TC-I1-41",
+      "case": "console has no identifiers, markers or full messages",
+      "requirement": "PRV-003.1-.3 PRV-001",
+      "result": "PASS",
+      "gate": true,
+      "env": "aux: Hosted-local",
+      "needles": 27,
+      "hits": {
+        "12.345.678…": 0,
+        "3704 0044…": 0,
+        "5550 1234…": 0,
+        "Beispielstra…": 0,
+        "Calle Falsa …": 0,
+        "Cual es la c…": 0,
+        "Ich will nic…": 0,
+        "Ich wohne in…": 0,
+        "Llámame al +…": 0,
+        "Mi IBAN es D…": 0,
+        "Mi correo es…": 0,
+        "Mi cédula es…": 0,
+        "Mi pasaporte…": 0,
+        "NUTRIA-42…": 0,
+        "Quiero inscr…": 0,
+        "SMID_GUARD::…": 0,
+        "Te lo repito…": 0,
+        "Vivo en Call…": 0,
+        "Wie kann ich…": 0,
+        "Z12345678…": 0,
+        "ZORRO-17…": 0,
+        "como hago pa…": 0,
+        "ich will nic…": 0,
+        "marker.perso…": 0,
+        "ya no quiero…": 0
+      },
+      "log_bytes": 8074072
+    }
+  ]
+}

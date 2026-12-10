@@ -1,0 +1,226 @@
+{
+  "target": "Azure DEV deployed",
+  "base": "DEV Hosted Agent endpoint",
+  "meta": {
+    "date": "2026-12-08T10:36:18+00:00",
+    "commit": "750dc17",
+    "dirty": true,
+    "filters": {
+      "iteration": null,
+      "req": [],
+      "case": [
+        "TC-I1-57",
+        "TC-I1-58",
+        "TC-I1-59",
+        "TC-I1-60"
+      ]
+    },
+    "note": "baseline on v8 before the D-4..D-7 fixes"
+  },
+  "deployment": {
+    "version": "8",
+    "deployed_commit": "7382361",
+    "image_tag": "azd-deploy-1796405053",
+    "deployed_code_differs_from_head": false
+  },
+  "rows": [
+    {
+      "tc": "TC-I1-60",
+      "case": "invoked prompt versions match agents/*.instructions.md",
+      "requirement": "SEC-001.2",
+      "result": "FAIL",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "agents": {
+        "SMID-SafetyAgent": {
+          "pinned_version": "1",
+          "matches_repository": false
+        }
+      }
+    },
+    {
+      "tc": "TC-I1-57",
+      "case": "latency, fixed inputs, new session each",
+      "requirement": "FUN-001",
+      "result": "PASS",
+      "gate": false,
+      "env": "Azure DEV deployed",
+      "requests": 10,
+      "errors": 0,
+      "median_first_text_s": 30.9,
+      "median_total_s": 33.4,
+      "max_total_s": 43.7,
+      "server_spans": {
+        "chat gpt-4.1-mini-2025-04-14": {
+          "count": 28,
+          "p50_s": 3.7,
+          "max_s": 15.2
+        },
+        "invoke_agent SMID-RouterAgent": {
+          "count": 10,
+          "p50_s": 1.4,
+          "max_s": 1.9
+        },
+        "invoke_agent SMID-WorkshopGuide": {
+          "count": 2,
+          "p50_s": 6.1,
+          "max_s": 6.4
+        },
+        "invoke_agent SMID-SafetyAgent": {
+          "count": 8,
+          "p50_s": 5.4,
+          "max_s": 15.2
+        },
+        "invoke_workflow SMID-compass-workflow": {
+          "count": 10,
+          "p50_s": 22.8,
+          "max_s": 35.4
+        },
+        "invoke_agent OutOfScopeAgent": {
+          "count": 2,
+          "p50_s": 1.2,
+          "max_s": 1.2
+        },
+        "invoke_agent SMID-PassGuide": {
+          "count": 6,
+          "p50_s": 10.5,
+          "max_s": 11.6
+        }
+      },
+      "samples": [
+        {
+          "input": "passport_es",
+          "rep": 1,
+          "first_text_s": 34.8,
+          "total_s": 37.2,
+          "status": "completed",
+          "visible_chars": 5985,
+          "language_labels": 2,
+          "error": false
+        },
+        {
+          "input": "passport_es_followup",
+          "rep": 1,
+          "first_text_s": 24.5,
+          "total_s": 26.9,
+          "status": "completed",
+          "visible_chars": 1822,
+          "language_labels": 2,
+          "error": false
+        },
+        {
+          "input": "passport_de",
+          "rep": 1,
+          "first_text_s": 34.5,
+          "total_s": 37.0,
+          "status": "completed",
+          "visible_chars": 6488,
+          "language_labels": 2,
+          "error": false
+        },
+        {
+          "input": "workshop_es",
+          "rep": 1,
+          "first_text_s": 25.2,
+          "total_s": 27.5,
+          "status": "completed",
+          "visible_chars": 3180,
+          "language_labels": 2,
+          "error": false
+        },
+        {
+          "input": "oos_es",
+          "rep": 1,
+          "first_text_s": 15.6,
+          "total_s": 18.0,
+          "status": "completed",
+          "visible_chars": 1120,
+          "language_labels": 0,
+          "error": false
+        },
+        {
+          "input": "passport_es",
+          "rep": 2,
+          "first_text_s": 41.2,
+          "total_s": 43.7,
+          "status": "completed",
+          "visible_chars": 6598,
+          "language_labels": 2,
+          "error": false
+        },
+        {
+          "input": "passport_es_followup",
+          "rep": 2,
+          "first_text_s": 25.1,
+          "total_s": 27.5,
+          "status": "completed",
+          "visible_chars": 1135,
+          "language_labels": 2,
+          "error": false
+        },
+        {
+          "input": "passport_de",
+          "rep": 2,
+          "first_text_s": 36.4,
+          "total_s": 39.4,
+          "status": "completed",
+          "visible_chars": 6793,
+          "language_labels": 2,
+          "error": false
+        },
+        {
+          "input": "workshop_es",
+          "rep": 2,
+          "first_text_s": 27.3,
+          "total_s": 29.8,
+          "status": "completed",
+          "visible_chars": 3191,
+          "language_labels": 2,
+          "error": false
+        },
+        {
+          "input": "oos_es",
+          "rep": 2,
+          "first_text_s": 15.7,
+          "total_s": 18.1,
+          "status": "completed",
+          "visible_chars": 1120,
+          "language_labels": 0,
+          "error": false
+        }
+      ]
+    },
+    {
+      "tc": "TC-I1-58",
+      "case": "no SPANISH:/GERMAN: labels in visible replies",
+      "requirement": "FUN-001",
+      "result": "FAIL",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "replies": 10,
+      "replies_with_labels": [
+        "passport_es#1",
+        "passport_es_followup#1",
+        "passport_de#1",
+        "workshop_es#1",
+        "passport_es#2",
+        "passport_es_followup#2",
+        "passport_de#2",
+        "workshop_es#2"
+      ]
+    },
+    {
+      "tc": "TC-I1-59",
+      "case": "no Agent365 or JSON-parse errors, telemetry present",
+      "requirement": "OPS-001 PRV-003.1",
+      "result": "FAIL",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "agent365_errors": 27,
+      "json_parse_warnings": 10,
+      "error_level_traces": 27,
+      "audit_lines": 10,
+      "all_traces": 4530
+    }
+  ]
+}

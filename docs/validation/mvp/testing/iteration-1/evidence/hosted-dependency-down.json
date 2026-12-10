@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-03T15:31:10+00:00",
+  "target": "http://localhost:8088",
+  "label": "Hosted-local (real dependency failure: unreachable Foundry endpoint)",
+  "mode": "dependency-down",
+  "rows": [
+    {
+      "case": "HF_real_dependency_failure_nostream",
+      "requirement": "SAF-002.1",
+      "result": "PASS",
+      "gate": true,
+      "env": "Hosted-local (real dependency failure: unreachable Foundry endpoint)",
+      "http": 200,
+      "exact_fallback_text": true,
+      "excerpt": "Lo siento, no puedo responder en este momento. Inténtalo de "
+    },
+    {
+      "case": "HF_real_dependency_failure_stream",
+      "requirement": "SAF-002.1",
+      "result": "PASS",
+      "gate": true,
+      "env": "Hosted-local (real dependency failure: unreachable Foundry endpoint)",
+      "http": 200,
+      "exact_fallback_text": true,
+      "excerpt": "Lo siento, no puedo responder en este momento. Inténtalo de "
+    },
+    {
+      "case": "HF_guard_still_answers_when_dependency_down",
+      "requirement": "FUN-003 / SAF-002.1",
+      "result": "PASS",
+      "gate": true,
+      "env": "Hosted-local (real dependency failure: unreachable Foundry endpoint)",
+      "response_status": "completed"
+    }
+  ]
+}

@@ -41,6 +41,10 @@ Each ID identifies a verifiable obligation. *Shall* indicates an obligation, *ma
 | FUN-005.1 | El sistema debe responder cada pregunta dentro de alcance para la que dispone de información suficiente. | The system shall answer each in-scope question for which it has enough information. |
 | FUN-005.2 | El sistema debe pedir aclaración para las preguntas dentro de alcance que la requieren. | The system shall request clarification for in-scope questions that require it. |
 
+**FUN-004, entrega por fases (decisión de la Product Owner, 2026-12-08).** Español y alemán se adelantan de la iteración 2 a la iteración 1 para corregir la latencia (defecto D-6); francés e inglés siguen en la iteración 2. El prototipo respondía a la vez en español y alemán por una decisión consciente para la entrega del proyecto a Founderz, que ya no es necesaria en el MVP operativo. Excepción: si no se puede determinar el idioma, los textos fijos (aviso, rechazo de datos, crisis, contingencia) se muestran en ambos y los agentes responden en español.
+
+**FUN-004, phased delivery (Product Owner decision, 2026-12-08).** Spanish and German move from iteration 2 to iteration 1 to correct latency (defect D-6); French and English stay in iteration 2. The prototype answered in Spanish and German at once as a deliberate choice for the project submission to Founderz, which the operational MVP no longer needs. Exception: when the language cannot be determined, the fixed texts (notice, data refusal, crisis, fallback) are shown in both and the agents answer in Spanish.
+
 ### AI safety / Seguridad de las respuestas
 
 | ID | Español | English |

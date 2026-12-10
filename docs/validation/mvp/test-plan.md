@@ -1,5 +1,7 @@
 # MVP test plan / Plan de pruebas del MVP
 
+> The test flow is defined in [testing-strategy.md](../testing-strategy.md) (proposal pending approval): Unit/CI → Azure DEV automated → Azure DEV UAT → quality gate and Product Owner approval → PROD. The previous order below, with the manual checklist first, is superseded by it. / El flujo está en la estrategia (pendiente de aprobación); el orden anterior queda sustituido.
+
 ## Español
 
 1. Completar primero la [checklist de usuario en DEV](../../../modernization/agent-framework/validation/pruebas-de-usuario.md) y registrar la versión y los resultados.

@@ -42,15 +42,15 @@ Tomar decisiones de alcance antes de publicar. Si una capacidad queda en el MVP,
 
 ## 3. Piloto pequeño · Chat desde Linktree
 
-Preparar un enlace a una interfaz de chat apta para usuarios externos. Validar desde móvil el recorrido completo desde Linktree, el alcance del asistente, el aviso de privacidad y el canal de feedback. Mantener el enlace sin publicar hasta el GO. Antes de abrirlo, acordar con SMID el tamaño del grupo, la duración, quién revisa el feedback y cómo se desactiva el acceso si aparece un problema crítico.
+Publicar el agente con la función Publish de Foundry (arquitectura definitiva, ver [alcance](../specs/mvp/scope-and-use-cases.md)). Validar con el enlace al chat publicado, desde móvil, el recorrido completo desde Linktree, el alcance del asistente, el aviso de privacidad y el canal de feedback. Mantener el enlace sin difundir hasta el GO. Antes de abrirlo, acordar con SMID el tamaño del grupo, la duración, quién revisa el feedback y cómo se desactiva el acceso si aparece un problema crítico.
 
 Recoger si la persona pudo completar el trámite o encontrar el taller, en qué idioma, qué le faltó y si la fuente le sirvió. Evitar pedir datos personales en el formulario de feedback. Revisar incidencias de seguridad y privacidad junto a las de calidad, y convertir los hallazgos relevantes en requisitos o regresiones para la siguiente versión.
 
-## En paralelo · Evolución de la web de SMID
+## En paralelo · Web de SMID
 
-Inventariar páginas, contenidos, idiomas, formularios y responsables de la web actual. Preparar una prueba de concepto en un entorno separado para evaluar low-code y web propia según facilidad de edición, accesibilidad, multilingüismo, mantenimiento e integración con el chat. Mantener la elección de plataforma abierta durante el piloto. Usar el feedback para decidir cómo integrar el asistente en la web y qué mejoras entran en esa versión.
+Inventariar páginas, contenidos, idiomas, formularios y responsables de la web actual. La web solo enlaza al chat publicado; no se desarrolla ninguna interfaz propia. Usar el feedback para decidir qué mejoras entran en la siguiente versión del asistente.
 
-Con un máximo de 1–2 horas al día, dedicar las primeras sesiones al Playground. Después, trabajar en un requisito y su prueba por vez y reservar, si cabe, una sesión semanal para la web. Cerrar cada sesión con el resultado observado o con el siguiente caso pendiente. La fecha del piloto depende de la evidencia de aceptación.
+Con un máximo de 1–2 horas al día, dedicar las primeras sesiones al Playground. Después, trabajar en un requisito y su prueba por vez y reservar, si cabe, una sesión semanal para el contenido de la web. Cerrar cada sesión con el resultado observado o con el siguiente caso pendiente. La fecha del piloto depende de la evidencia de aceptación.
 
 ## English
 
@@ -75,10 +75,10 @@ The proposed baseline covers bilingual routing, crisis response, safe visible ou
 
 Resolve scope before publication. Require passing critical tests, resolved critical defects, reviewed permissions and data handling, fallback and monitoring evidence, documented residual risks and an explicit GO decision. For the portfolio, prepare a case study with requirements, decisions and synthetic or anonymized evidence approved for publication.
 
-### 3. Small Linktree pilot and website work
+### 3. Small Linktree pilot and website content
 
-Prepare a chat interface suitable for external users and validate the mobile journey from Linktree, scope notice, privacy notice and feedback channel. Publish after the GO decision. Agree on group size, duration, review ownership and how to disable access if a critical issue occurs. Collect whether users resolved their request, in which language, what was missing and whether sources helped. Avoid asking for personal data in feedback. Turn relevant findings into requirements or regression tests.
+Publish the agent with Foundry's Publish feature (final architecture, see [scope](../specs/mvp/scope-and-use-cases.md)) and validate, on the published chat link and on mobile, the journey from Linktree, scope notice, privacy notice and feedback channel. Do not share the link before the GO decision. Agree on group size, duration, review ownership and how to disable access if a critical issue occurs. Collect whether users resolved their request, in which language, what was missing and whether sources helped. Avoid asking for personal data in feedback. Turn relevant findings into requirements or regression tests.
 
-In parallel, inventory the [SMID website](https://savemyidentity.org/) pages, content, languages, forms and owners. Use a separate environment to compare low-code and custom web options for editing, accessibility, localization, maintenance and chat integration. Keep the platform choice open and use pilot feedback to decide how the chat fits into the future site.
+In parallel, inventory the [SMID website](https://savemyidentity.org/) pages, content, languages, forms and owners. The website only links to the published chat; no own interface is developed. Use pilot feedback to decide which improvements enter the next assistant version.
 
-Limit work to 1–2 hours a day. Start with Playground sessions, then work on one requirement and test pair at a time. If capacity allows, reserve a weekly website session. End each session by recording the outcome or next pending case. Set the pilot date based on acceptance evidence.
+Limit work to 1–2 hours a day. Start with Playground sessions, then work on one requirement and test pair at a time. If capacity allows, reserve a weekly website content session. End each session by recording the outcome or next pending case. Set the pilot date based on acceptance evidence.

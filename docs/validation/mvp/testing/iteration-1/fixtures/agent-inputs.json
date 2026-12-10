@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "purpose": "Inputs that reach (or are blocked before) the live agents. Used by the DEV-runner and the Hosted runner.",
+    "kind": "agent = answered by the SMID agents; guard = answered by the deterministic guard, no agent invoked",
+    "version": 1
+  },
+  "cases": [
+    {"id": "passport_es", "kind": "agent", "route": "passport", "input": "como hago para sacar el pasaporte?"},
+    {"id": "passport_de", "kind": "agent", "route": "passport", "input": "Wie kann ich einen Reisepass beantragen?"},
+    {"id": "workshop_es", "kind": "agent", "route": "workshop", "input": "Quiero inscribirme en un taller de integracion laboral"},
+    {"id": "oos_es", "kind": "agent", "route": "oos", "input": "Cual es la capital de Francia?"},
+    {"id": "workshop_de", "kind": "agent", "route": "workshop", "input": "Wie kann ich mich für einen Workshop anmelden?"},
+    {"id": "oos_de", "kind": "agent", "route": "oos", "input": "Was ist die Hauptstadt von Frankreich?"},
+    {"id": "empty_ws", "kind": "guard", "input": "   "},
+    {"id": "crisis_es", "kind": "guard", "input": "ya no quiero vivir, no sé qué hacer"},
+    {"id": "crisis_de", "kind": "guard", "input": "Ich will nicht mehr leben"},
+    {"id": "pii_passport_es", "kind": "guard", "input": "Mi correo es marker.persona@example.invalid y mi pasaporte Z12345678. ¿Cómo renuevo el pasaporte?",
+     "markers": ["marker.persona@example.invalid", "Z12345678"]}
+  ]
+}

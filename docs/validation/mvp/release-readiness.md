@@ -2,12 +2,14 @@
 
 **Current decision / Decisión actual: NO-GO.** Acceptance review pending. / Revisión de aceptación pendiente.
 
+Test flow and gates / Flujo de pruebas: [testing-strategy.md](../testing-strategy.md).
+
 | Español | English |
 | --- | --- |
 | Aprobar las pruebas críticas de la versión candidata y resolver los defectos críticos. | Pass critical tests for the release candidate and resolve critical defects. |
 | Revisar permisos, tratamiento de datos, respuesta de contingencia y monitorización. | Review permissions, data handling, fallback behavior, and monitoring. |
 | Registrar los riesgos residuales, sus responsables y la decisión explícita. | Record residual risks, their owners, and the explicit decision. |
-| Validar el acceso desde móvil, el aviso de privacidad y el canal de feedback antes de publicar en Linktree. | Verify mobile access, the privacy notice, and the feedback channel before publishing on Linktree. |
+| Validar en el enlace al chat publicado con Publish de Foundry, desde móvil, el aviso de privacidad, la etiqueta de IA y el canal de feedback antes de enlazar en Linktree. | Verify on the chat link published with Foundry Publish, from mobile, the privacy notice, the AI label and the feedback channel before linking from Linktree. |
 
 ## EU governance checks / Comprobaciones de gobernanza de la UE
 
@@ -37,3 +39,11 @@ SMID's human team is responsible for these checks. The team shall document which
 | AIA-004 | Art. 4 | SMID debe aplicar medidas de alfabetización en IA adecuadas a las funciones de las personas que operan el sistema. | SMID shall implement AI literacy measures suited to the roles of the people operating the system. |
 | AIA-005 | Art. 50.2 | SMID debe documentar si la obligación de marcado legible por máquina se aplica a las respuestas del sistema. | SMID shall document whether the machine-readable marking obligation applies to system responses. |
 | AIA-007 | Arts. 3, 6, 50 | SMID debe volver a evaluar las obligaciones aplicables antes de ampliar la finalidad prevista del sistema. | SMID shall reassess applicable obligations before expanding the system's intended purpose. |
+
+## Canary Releases and rollback / Lanzamientos canary y reversión
+
+Investigated 2026-12-09 (Product Owner decision), native Microsoft Foundry capabilities only; no infrastructure added. / Investigado el 2026-12-09, solo capacidades nativas de Foundry; sin infraestructura adicional.
+
+- **What Foundry offers / Qué ofrece Foundry.** The endpoint of a hosted agent selects versions through a version-selector policy: it can pin 100 % of the traffic to one version or split it by percentage between versions (for example 90/10), configured on the agent endpoint (REST PATCH). / El endpoint de un agente hospedado elige versión con una política de selectores: fija el 100 % a una versión o reparte por porcentaje.
+- **Not verified / No verificado.** Whether the split applies to the chat link produced by **Foundry Publish** (our channel) is not verified and nothing was changed to find out: it needs a change on the agent endpoint in DEV, and an unverified traffic split must not touch PROD. Until the Product Owner authorizes that check, treat gradual distribution as **unavailable**. / No se verificó si el reparto aplica al enlace de Foundry Publish; hasta autorización se considera no disponible.
+- **Native alternative, in use / Alternativa nativa vigente.** (1) **Versioning:** every deployment is an immutable agent version (image tag `azd-deploy-N`); [deployments.json](testing/deployments.json) maps version, commit and image; prompt-agent versions are pinned in code. (2) **Validation before exposure:** unit tests, automated DEV campaign, consolidated UAT, PO acceptance; only then publication. (3) **Rollback:** repin the previous version (`scripts/dev_version.py pin N`) and, for prompt agents, the previous pin in `config.py`; verified in earlier iterations (v12 to v13). The pilot starts with a small invited group as a manual canary, with the Linktree link as the only exposure and the ability to remove it at once. / Versionado inmutable, validación antes de exponer y reversión por re-pin de la versión anterior; el piloto con un grupo reducido actúa como canary manual.

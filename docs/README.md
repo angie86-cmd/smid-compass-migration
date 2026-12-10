@@ -8,6 +8,7 @@ This directory holds planning, specifications, and validation documentation for 
 - [DEV baseline assessment](validation/mvp-baseline.md)
 - [MVP scope and use cases](specs/mvp/scope-and-use-cases.md)
 - [Draft MVP requirements](specs/mvp/requirements.md)
+- [Testing strategy and governance](validation/testing-strategy.md) (iteration 1 alignment: [strategy-alignment.md](validation/mvp/testing/iteration-1/strategy-alignment.md))
 - [MVP test plan](validation/mvp/test-plan.md)
 - [MVP test cases](validation/mvp/test-cases.md)
 - [MVP traceability](validation/mvp/traceability.md)
