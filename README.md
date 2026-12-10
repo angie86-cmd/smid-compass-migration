@@ -7,7 +7,39 @@ This repository serves two purposes:
 1. Preserve an immutable source snapshot of the existing Microsoft Foundry implementation.
 2. Build a reproducible target environment for the nonprofit tenant using Infrastructure as Code.
 
-## Source architecture
+## Current project status / Estado actual — 2026-12-10
+
+The nonprofit migration and Microsoft Agent Framework modernization are implemented in Azure DEV. MVP iterations 1 and 2 remain **Not completed — pending corrections and formal PO acceptance**. Integration into main (PR #3) is not production release approval.
+
+| Item | Current status |
+|---|---|
+| DEV candidate | Framework v24, GPT-6.1-terra (2026-10-26), Global Standard |
+| Rollback baseline | Framework v23, GPT-4.1-mini (2025-04-14) |
+| Embeddings | text-embedding-3-small, unchanged |
+| Languages | Spanish, German, English, French |
+| Capabilities | Passport and workshop guidance, File Search, controlled Web Search, bounded conversational memory, privacy guards and safety review |
+| v23 technical baseline | 33 unit PASS; DEV 75 PASS, 0 FAIL, 1 PARTIAL (TC-I1-40, alternative evidence TC-I1-68 accepted) |
+| v24 PO UAT | 7 PASS, 8 FAIL; formal acceptance pending |
+| PROD / public pilot | Pending acceptance, deployment and verification of anonymous public chat access |
+
+### Model decision / Decisión de modelo
+
+GPT-6.1-terra is the selected DEV candidate because Foundry catalog indicators suggest better quality, safety and throughput with lower estimated model cost than GPT-4.1-mini. Actual savings and security improvements must be validated on SMID workloads. The previous model remains available for rollback.
+
+See [Model Evaluation](docs/architecture/model-evaluation.md) for the comparison with GPT-6.2-astra, observed token consumption, Azure service costs, nonprofit credit and cost projections. Terraform reconciliation and comparable automated regression for Terra remain pending.
+
+### Next steps / Próximos pasos
+
+Correct UAT findings on official passport pricing, consular location, workshop wording, crisis guidance and conversational context. Revalidate security, privacy and functionality with Terra, then repeat affected UAT cases. D-6 latency remains open. Obtain explicit PO acceptance before PROD deployment and public pilot; verify public access without Microsoft accounts or manual credential renewal. Target: before the General Assembly on 2026-12-15, subject to acceptance.
+
+- [Consolidated UAT results](docs/validation/mvp/uat/consolidated-iterations-1-2.md)
+- [MVP implementation plan](docs/plans/compass-mvp-implementation.md)
+- [Testing strategy](docs/validation/testing-strategy.md)
+- [Release readiness](docs/validation/mvp/release-readiness.md)
+
+**ES:** La migración y modernización están implementadas en DEV. GPT-6.1-terra es el candidato actual; GPT-4.1-mini se conserva como baseline. Las iteraciones 1 y 2 siguen pendientes de correcciones, regresión y aceptación formal. La integración en main no autoriza PROD. El acceso público anónimo debe verificarse antes del piloto. El análisis económico y sus limitaciones están en [Model Evaluation](docs/architecture/model-evaluation.md).
+
+## Source architecture (historical snapshot)
 
 Current known source components:
 
@@ -67,9 +99,9 @@ Source inventory
 
 Do not assume source resource IDs, endpoints, client IDs, principal IDs, agent GUIDs, blueprint IDs or API keys can be reused in the target tenant.
 
-## Current migration status
+## Historical migration status (parity milestone)
 
-Last status refresh: **2026-11-13**
+Historical status refresh: **2026-11-13**
 
 Source snapshot: **COMPLETE** — frozen at `source-snapshot-v1`
 
@@ -89,7 +121,7 @@ Application-layer restoration status:
 - Phase 8 parity validation: **COMPLETE — PARITY SMOKE TEST PASSED** — see [docs/validation/phase-8-parity-validation.md](docs/validation/phase-8-parity-validation.md)
 - Phase 9 baseline freeze: **COMPLETE (documentation)** — nonprofit parity baseline validated; Git tag `nonprofit-parity-v1` to be created manually
 
-## Migration status overview
+## Historical migration status overview
 
 - Phase 0 — Source preservation: **COMPLETE**
 - Phase 1 — Target architecture: **COMPLETE**
@@ -102,9 +134,9 @@ Application-layer restoration status:
 - Phase 8 — Parity validation: **COMPLETE / PARITY SMOKE TEST PASSED**
 - Phase 9 — Freeze nonprofit parity baseline: **COMPLETE**
 
-The migration-to-parity milestone is complete. The next technical work is **Modernization v2 — Microsoft Agent Framework migration in DEV** (Phase 11); it has not started. The validated parity baseline is the reference point for that work and must remain unmodified until modernization explicitly branches from it.
+The migration-to-parity milestone is complete. At the November parity milestone, the next technical work was **Modernization v2 — Microsoft Agent Framework migration in DEV** (Phase 11), since implemented as described above. The validated parity baseline is the reference point for that work and must remain unmodified until modernization explicitly branches from it.
 
-Current phase: **Awaiting manual Git freeze (`nonprofit-parity-v1` tag); next engineering phase is Modernization v2**
+Historical phase at 2026-11-13: **Parity baseline freeze; modernization was the next engineering phase**.
 
 Strategy: migrate → validate parity → modernize
 
@@ -153,7 +185,7 @@ Phase 8 completed on **2026-11-13**. A migration parity smoke validation — not
 
 Phase 9 completed (documentation) on **2026-11-13**: the source-parity migration is reconstructed, end-to-end parity smoke validation passed, validation evidence is stored in the repository, and this repository state represents the validated nonprofit parity baseline. The Git tag `nonprofit-parity-v1` marking this baseline is to be created manually (not created by this update).
 
-Current technical objective: begin **Modernization v2 — Microsoft Agent Framework migration in DEV** (not started yet). No PROD deployment beyond the Phase 10 pilot sequencing already defined, and no further parity migration work, is expected before that.
+Historical next objective (2026-11-13): begin **Modernization v2 — Microsoft Agent Framework migration in DEV**. For the current objective, see the project status above.
 
 See [docs/architecture/target-migration-architecture-v1.md](docs/architecture/target-migration-architecture-v1.md), [docs/plans/nonprofit-migration-plan-v1.md](docs/plans/nonprofit-migration-plan-v1.md), [target/migration/README.md](target/migration/README.md), and [docs/preflight/nonprofit-preflight.md](docs/preflight/nonprofit-preflight.md).
 
