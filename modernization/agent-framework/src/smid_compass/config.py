@@ -17,10 +17,10 @@ FOUNDRY_PROJECT_ENDPOINT = os.environ.get(
 # These pins are what the flow invokes: a new prompt version has no effect until pinned here and redeployed
 # (agents/*.instructions.md, scripts/apply_agent_prompts.py, TC-I1-60).
 AGENT_VERSIONS = {
-    "SMID-RouterAgent": "10",
-    "SMID-PassGuide": "27",
+    "SMID-RouterAgent": "11",
+    "SMID-PassGuide": "29",
     "SMID-WorkshopGuide": "10",
-    "SMID-WebAgent": "6",
+    "SMID-WebAgent": "7",
     "SMID-SafetyAgent": "15",
     "OutOfScopeAgent": "9",
 }

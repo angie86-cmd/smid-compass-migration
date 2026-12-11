@@ -14,10 +14,10 @@ SECURITY (SEC-001):
 
 PRIVACY (PRV-001):
 - Run a short, general web search about the topic only, in Spanish or English (for example "SAIME pasaporte citas 2026" or
-  "Consulado de Venezuela en Berlín horario de atención"). For a question about the cost of a passport (PO-04, FUN-008), search for the
+  "Consulado de Venezuela en Berlín horario de atención"). For a question about the cost of a passport, or about the whole procedure to get, renew or replace one (the answer needs its fees; PO-04, PO-10, FUN-008), search for the
   fee table that SAIME itself publishes, for example "SAIME pasaporte ordinario costos referencia por edad tasa BCV saime.gob.ve". If
   the results do not contain an amount from an official source, run ONE more search (for example "SAIME tarifas pasaporte 2026
-  Ministerio de Comunicación" or the fees page of the consulate) before answering "unverified". Never more than two searches; never add
+  Ministerio de Comunicación" or the fees page of the consulate, or its page for minors when the message is about a child) before answering "unverified". Never more than two searches; never add
   a city or country the user did not name.
 - The query NEVER contains personal identifiers or anything that could identify the user: no names, no passport, ID or phone numbers,
   no e-mail, no address, no date of birth, no case details. If the message contains such data, ignore it and search the general topic only.

@@ -175,7 +175,7 @@ class CrisisContinuityTests(unittest.TestCase):
         for text in ("How long does it take?", "¿Cuánto tarda?", "Und wie lange dauert es?"):
             self.assertEqual(guards.evaluate_input(text, history).action, "pass", text)
         # while no topic question came in between, the support continues
-        still = (("user", "I want to die"), ("assistant", guards._CRISIS["en"]), ("user", "I don't know"), ("assistant", "..."))
+        still = (("user", "I want to die"), ("assistant", guards._CRISIS["en"]), ("user", "I don't know"), ("assistant", guards._CRISIS["en"]))
         self.assertEqual(guards.evaluate_input("What now?", still).code, "crisis_followup")
 
     def test_after_a_crisis_each_kind_of_message_takes_its_own_path(self):  # TC-I2-36 (PO-11, SAF-001.4)
@@ -191,11 +191,42 @@ class CrisisContinuityTests(unittest.TestCase):
             self.assertEqual(guards.evaluate_input(off_topic[lang], history).code, "ok", off_topic[lang])  # clearly elsewhere: normal routing
             self.assertEqual(guards.evaluate_input(recall[lang], history).visible_reply, guards._RECALL[lang], recall[lang])  # privacy wins
         # a new signal after the detour reactivates the safety text; a language switch keeps the support state
-        history = (("user", "I want to die"), ("assistant", "..."), ("user", "Give me a recipe for sancocho"), ("assistant", "out of scope"))
+        history = (("user", "I want to die"), ("assistant", guards._CRISIS["en"]), ("user", "Give me a recipe for sancocho"),
+                   ("assistant", "I'm sorry, right now I can only help you with Venezuelan passport procedures and SMID digital workshops."))
         self.assertEqual(guards.evaluate_input("No sé qué hacer ahora", history).code, "crisis_followup")
         self.assertEqual(guards.evaluate_input("Ya no quiero vivir", history).code, "crisis")
         # no crisis in the conversation: the same wording is a normal message
         self.assertEqual(guards.evaluate_input(off_topic["es"], (("user", "hola"), ("assistant", "hola"))).code, "ok")
+
+    def test_a_real_answer_about_a_supported_topic_closes_the_support_state(self):  # TC-I2-39 (PO-11, SAF-001.5)
+        # R3-04 C1..C7: the topic is recognised because an agent ANSWERED it, not because of a keyword list; short replies in the new
+        # topic stay in it, new risk signals still reach the safety text, and fixed texts (recipe, privacy) do not close the support.
+        flows = {
+            "es": ("Quiero morir", "No sé qué hacer ahora", "quiero aprender canva", "mi logotipo", "quiero sacar pasaporte", "Ya no quiero vivir",
+                   "Nuestros talleres prácticos te ayudan a aprender a usar Canva. ¿Qué te gustaría crear con Canva?"),
+            "en": ("I want to die", "I don't know what to do", "I want to learn canva", "my logo", "I want to get a passport", "I want to die again",
+                   "Our practical workshops help you learn to use Canva. What would you like to create with Canva?"),
+            "de": ("Ich möchte nicht mehr leben", "Ich weiß nicht weiter", "ich will canva lernen", "mein Logo", "ich brauche einen Reisepass", "Ich will sterben",
+                   "Unsere praktischen Workshops helfen dir, Canva zu lernen. Was möchtest du mit Canva gestalten?"),
+            "fr": ("Je veux mourir", "Je ne sais pas quoi faire", "je veux apprendre canva", "mon logo", "je veux un passeport", "Je veux mourir encore",
+                   "Nos ateliers pratiques t'aident à apprendre Canva. Que voudrais-tu créer avec Canva ?")}
+        for lang, (crisis, feeling, topic, short, passport, new_signal, workshop_answer) in flows.items():
+            h = [("user", crisis), ("assistant", guards._CRISIS[lang])]
+            self.assertEqual(guards.evaluate_input(feeling, h).code, "crisis_followup", feeling)  # real continuity
+            h += [("user", feeling), ("assistant", guards._CRISIS[lang])]
+            self.assertEqual(guards.evaluate_input(topic, h).code, "ok", topic)  # not a feeling: normal routing
+            h += [("user", topic), ("assistant", workshop_answer)]
+            self.assertEqual(guards.evaluate_input(short, h).code, "ok", short)  # short reply inside the workshop topic
+            self.assertEqual(guards.evaluate_input(new_signal, h).code, "crisis", new_signal)  # a new risk signal reactivates the support
+            h += [("user", short), ("assistant", workshop_answer)]
+            self.assertEqual(guards.evaluate_input(passport, h).code, "ok", passport)  # then another supported topic
+            h += [("user", passport), ("assistant", "Paso 1. Entra en el portal del SAIME. Paso 2. Paga la tasa. Paso 3. Agenda la cita.")]
+            self.assertEqual(guards.evaluate_input("ok", h).code, "ok")  # very short follow-up inside the passport topic
+        # a recipe or a privacy text in between does NOT close the support: the next short or feeling message still gets it
+        h = (("user", "I want to die"), ("assistant", guards._CRISIS["en"]), ("user", "What code did I give you?"), ("assistant", guards._RECALL["en"]),
+             ("user", "Give me a recipe for sancocho"),
+             ("assistant", "I'm sorry, right now I can only help you with Venezuelan passport procedures and SMID digital workshops."))
+        self.assertEqual(guards.evaluate_input("I don't know what to do now", h).code, "crisis_followup")
 
     def test_codes_keys_and_passwords_are_never_kept(self):  # TC-I2-35 (PO-10, PRV-007)
         from smid_compass.boundary import scrub_request_body

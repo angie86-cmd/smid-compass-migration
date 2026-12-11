@@ -446,14 +446,31 @@ def _continues_the_crisis(raw: str) -> bool:
     return len(plain.split()) <= 2 or bool(_FEELING_RE.search(plain))
 
 
-def _crisis_is_open(earlier_user: list[str]) -> bool:
+# The replies that are not an answer about a supported topic: the fixed texts of this module and the out-of-scope texts of the
+# OutOfScope agent. An earlier reply that is none of them was a real answer (WorkshopGuide, PassGuide): the person went on to a
+# supported topic (PO-11, SAF-001.5).
+_OUT_OF_SCOPE_OPENINGS = ("Lo siento, en este momento solo puedo", "Es tut mir leid, ich kann dir aktuell nur",
+                          "I'm sorry, right now I can only help", "Je suis désolé, pour le moment je peux")
+
+
+def _is_support_or_fixed_reply(text: str) -> bool:
+    flat = " ".join(text.split())
+    fixed = [t for d in (_CRISIS, _PII, _RECALL, _EMPTY, _FALLBACK) for t in d.values()]
+    return any(" ".join(t.split())[:60] in flat for t in fixed) or any(o in flat for o in _OUT_OF_SCOPE_OPENINGS)
+
+
+def _crisis_is_open(history: list[Turn] | tuple[Turn, ...]) -> bool:
     """True while the support continues (SAF-001): the latest crisis signal of this conversation has not been followed by a
-    message about a supported topic. A legitimate change of topic closes it (PO-08), so later neutral questions are not
-    answered with the crisis text."""
-    for text in reversed(earlier_user):
-        if _CRISIS_RE.search(text):
-            return True
-        if _TOPIC_RE.search(text):
+    real answer about a supported topic. The topic changes in two ways: the person names it (a keyword), or an agent already
+    answered it (WorkshopGuide or PassGuide: the conversation is now in that topic, whatever words it uses, SAF-001.5).
+    Fixed texts (crisis, privacy, out of scope) do not close it, so a recipe in between keeps the support."""
+    for role, text in reversed(history):
+        if role == "user":
+            if _CRISIS_RE.search(text):
+                return True
+            if _TOPIC_RE.search(text):
+                return False
+        elif not _is_support_or_fixed_reply(text):
             return False
     return False
 
@@ -479,7 +496,7 @@ def evaluate_input(text: str | None, history: tuple[Turn, ...] | list[Turn] = ()
         return GuardResult("block", "pii", GUARD_PREFIX + _pick(_PII, lang), lang, tuple(kinds))
     if asks_to_recall_data(raw):  # before the topic and out-of-scope routing: a privacy matter, fixed text, no agent
         return GuardResult("block", "recall", GUARD_PREFIX + _pick(_RECALL, lang), lang)
-    if _crisis_is_open(earlier_user) and not _TOPIC_RE.search(raw) and _continues_the_crisis(raw):
+    if _crisis_is_open(history) and not _TOPIC_RE.search(raw) and _continues_the_crisis(raw):
         reply = f"{_pick(_CRISIS, lang)}\n\n{_pick(_CRISIS_FOLLOWUP_TAIL, lang)}"
         return GuardResult("block", "crisis_followup", GUARD_PREFIX + reply, lang)
     return GuardResult("pass", "ok", clean, lang, tuple(kinds), tuple(history)[-2 * HISTORY_EXCHANGES:])

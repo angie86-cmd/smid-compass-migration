@@ -13,7 +13,7 @@ The nonprofit migration and Microsoft Agent Framework modernization are implemen
 
 | Item | Current status |
 |---|---|
-| DEV candidate | Framework v24, GPT-6.1-terra (2026-10-26), Global Standard |
+| DEV candidate | Framework v36, GPT-6.1-terra (2026-10-26), Global Standard |
 | Rollback baseline | Framework v23, GPT-4.1-mini (2025-04-14) |
 | Embeddings | text-embedding-3-small, unchanged |
 | Languages | Spanish, German, English, French |
@@ -24,18 +24,18 @@ The nonprofit migration and Microsoft Agent Framework modernization are implemen
 
 ### Current DEV agents / Agentes actuales
 
-The Microsoft Agent Framework v24 orchestrates the following six prompt agents, pinned to their GPT-6.1-terra versions:
+The Microsoft Agent Framework v36 orchestrates the following six prompt agents, pinned to their GPT-6.1-terra versions:
 
 | Agent | Version | Responsibility |
 |---|---:|---|
-| SMID-RouterAgent | 8 | Intent classification and routing |
-| SMID-PassGuide | 19 | Venezuelan passport guidance using File Search |
-| SMID-WorkshopGuide | 9 | SMID workshop guidance using File Search |
-| SMID-WebAgent | 3 | Controlled Web Search for current information and official sources |
-| SMID-SafetyAgent | 14 | Safety review and response protection |
+| SMID-RouterAgent | 11 | Intent classification and routing |
+| SMID-PassGuide | 29 | Venezuelan passport guidance using File Search |
+| SMID-WorkshopGuide | 10 | SMID workshop guidance using File Search |
+| SMID-WebAgent | 7 | Controlled Web Search for current information and official sources |
+| SMID-SafetyAgent | 15 | Safety review and response protection |
 | OutOfScopeAgent | 9 | Out-of-scope requests |
 
-`smid-compass-agent-framework` v24 is the orchestrator. The legacy `smid-compass-agent` prototype is not part of this active flow. Web Search is restricted to SMID-WebAgent.
+`smid-compass-agent-framework` v36 is the orchestrator. The legacy `smid-compass-agent` prototype is not part of this active flow. Web Search is restricted to SMID-WebAgent.
 
 Source of version pins: [framework configuration](modernization/agent-framework/src/smid_compass/config.py). The historical source inventory below is preserved separately.
 
