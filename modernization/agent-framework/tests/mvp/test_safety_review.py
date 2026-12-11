@@ -178,7 +178,7 @@ class StorageFailureTests(unittest.TestCase):
 
 class CheckpointContentTests(unittest.TestCase):
     IDENTIFIERS = ("Z55443322", "persona.sintetica@example.org")
-    MARKER = "TALLER-MARCADOR-6120"
+    MARKER = "TALLERMARCADOR61"
 
     def test_checkpoints_hold_the_allowed_marker_but_no_identifier(self):
         from starlette.testclient import TestClient

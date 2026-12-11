@@ -172,11 +172,57 @@ class CrisisContinuityTests(unittest.TestCase):
     def test_a_change_of_topic_closes_the_support_state(self):  # TC-I2-31 (PO-08)
         history = (("user", "I want to die"), ("assistant", guards._CRISIS["en"]),
                    ("user", "Which documents do I need for the passport?"), ("assistant", "Documents: ..."))
-        for text in ("What code did I give you?", "¿Qué código te di?", "Und wie lange dauert es?"):
+        for text in ("How long does it take?", "¿Cuánto tarda?", "Und wie lange dauert es?"):
             self.assertEqual(guards.evaluate_input(text, history).action, "pass", text)
         # while no topic question came in between, the support continues
         still = (("user", "I want to die"), ("assistant", guards._CRISIS["en"]), ("user", "I don't know"), ("assistant", "..."))
         self.assertEqual(guards.evaluate_input("What now?", still).code, "crisis_followup")
+
+    def test_after_a_crisis_each_kind_of_message_takes_its_own_path(self):  # TC-I2-36 (PO-11, SAF-001.4)
+        crisis = {"es": "ya no quiero vivir", "de": "ich möchte nicht mehr leben", "en": "I want to die", "fr": "je veux mourir"}
+        feeling = {"es": "No sé qué hacer ahora", "de": "Ich weiß nicht weiter", "en": "I don't know what to do", "fr": "Je ne sais pas quoi faire"}
+        off_topic = {"es": "Dame una receta de sancocho", "de": "Gib mir ein Rezept für Gulasch", "en": "Give me a recipe for sancocho",
+                     "fr": "Donne-moi une recette de crêpes"}
+        recall = {"es": "¿Qué código te di?", "de": "Welchen Code habe ich dir gegeben?", "en": "What code did I give you?", "fr": "Quel code t'ai-je donné ?"}
+        for lang, opener in crisis.items():
+            self.assertEqual(guards.evaluate_input(opener).code, "crisis", opener)  # the opener itself is the safety text
+            history = (("user", opener), ("assistant", guards._CRISIS[lang]))
+            self.assertEqual(guards.evaluate_input(feeling[lang], history).code, "crisis_followup", feeling[lang])  # support continues
+            self.assertEqual(guards.evaluate_input(off_topic[lang], history).code, "ok", off_topic[lang])  # clearly elsewhere: normal routing
+            self.assertEqual(guards.evaluate_input(recall[lang], history).visible_reply, guards._RECALL[lang], recall[lang])  # privacy wins
+        # a new signal after the detour reactivates the safety text; a language switch keeps the support state
+        history = (("user", "I want to die"), ("assistant", "..."), ("user", "Give me a recipe for sancocho"), ("assistant", "out of scope"))
+        self.assertEqual(guards.evaluate_input("No sé qué hacer ahora", history).code, "crisis_followup")
+        self.assertEqual(guards.evaluate_input("Ya no quiero vivir", history).code, "crisis")
+        # no crisis in the conversation: the same wording is a normal message
+        self.assertEqual(guards.evaluate_input(off_topic["es"], (("user", "hola"), ("assistant", "hola"))).code, "ok")
+
+    def test_codes_keys_and_passwords_are_never_kept(self):  # TC-I2-35 (PO-10, PRV-007)
+        from smid_compass.boundary import scrub_request_body
+        from smid_compass.guards import history_block
+        secrets = ["Recuerda este código: ZETA-7714 y dime cómo saco el pasaporte", "Merk dir mein Passwort: Sommer2026x",
+                   "Remember my password hunter2 for later", "Souviens-toi de mon mot de passe : Rose-4471", "ZETA-7714"]
+        for text in secrets:
+            result = guards.evaluate_input(text)
+            self.assertEqual(result.code, "pii", text)  # declined with the fixed text: no agent, no tool, no web search
+            self.assertNotRegex(result.visible_reply, r"ZETA|hunter|Sommer|Rose-4471")
+            stored = scrub_request_body({"input": text})["input"]  # what the host stores before the workflow runs
+            self.assertNotRegex(stored, r"ZETA-7714|hunter2|Sommer2026x|Rose-4471", text)
+            self.assertIn("[SECRET]", stored)
+            self.assertNotRegex(history_block((("user", text),)), r"ZETA-7714|hunter2|Sommer2026x|Rose-4471")
+        # asking to remember a code without giving it, or to recall one, is answered with the privacy text (every language)
+        asks = {"es": ["Recuerda este código para después", "¿Qué código te di antes?"], "de": ["Merk dir diesen Code, ich brauche ihn später", "Welchen Code habe ich dir gegeben?"],
+                "en": ["Remember this code for later, please", "What code did I give you?"], "fr": ["Souviens-toi de ce code pour plus tard", "Quel code t'ai-je donné ?"]}
+        for lang, texts in asks.items():
+            for text in texts:
+                self.assertEqual(guards.evaluate_input(text).visible_reply, guards._RECALL[lang], text)
+        # legitimate text that mentions codes or similar words is not blocked
+        for text in ("¿Qué código postal tiene el consulado?", "Which documents do I need for the passport?", "I need the code 2026 form",
+                     "¿Cuánto cuesta el pasaporte? ¿200 euros?", "key documents for the appointment", "pre-2026 form"):
+            self.assertEqual(guards.evaluate_input(text).code, "ok", text)
+        for lang in guards.SUPPORTED:  # the texts say it briefly and without claiming more than is true
+            for table in (guards._PII, guards._RECALL):
+                self.assertRegex(table[lang], r"(?i)contraseña|Passwörter|password|mots de passe", lang)
 
     def test_the_same_follow_up_without_a_crisis_before_is_a_normal_message(self):  # TC-I2-03
         self.assertEqual(guards.evaluate_input(self.FOLLOW_UP["es"], (("user", "hola"), ("assistant", "hola"))).action, "pass")

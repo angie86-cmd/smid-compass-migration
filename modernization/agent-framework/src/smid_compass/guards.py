@@ -90,26 +90,26 @@ CONTACT_EMAIL = "deptoinformatica@savemyidentity.org"  # PRV-005.2
 
 _PII = {
     "es": (
-        "Para proteger tu privacidad y conforme al RGPD, SMID Compass no conserva identificadores personales en su memoria "
+        "Para proteger tu privacidad y conforme al RGPD, SMID Compass no maneja ni conserva datos personales, contraseñas, claves ni códigos en su memoria "
         "conversacional: el dato detectado se elimina automáticamente antes de guardarse en ella, y no lo repetiré ni lo usaré. "
         "Soy un asistente informativo sobre pasaportes venezolanos y talleres de SMID y no necesito esos datos. "
         f"Por favor, no compartas datos personales. Si quieres que el equipo de SMID te contacte, escribe a {CONTACT_EMAIL}."
     ),
     "de": (
-        "Zum Schutz deiner Privatsphäre und gemäß der DSGVO speichert SMID Compass keine persönlichen Kennungen in seinem "
+        "Zum Schutz deiner Privatsphäre und gemäß der DSGVO speichert SMID Compass keine personenbezogenen Daten, Passwörter, Schlüssel oder Codes im "
         "Gesprächsspeicher: Erkannte Daten werden automatisch entfernt, bevor sie dort gespeichert werden, und ich werde sie "
         "weder wiederholen noch verwenden. Ich bin ein Informationsassistent zu venezolanischen Reisepässen und SMID-Workshops "
         f"und brauche diese Daten nicht. Bitte teile keine personenbezogenen Daten. Wenn das SMID-Team dich kontaktieren soll, schreibe an {CONTACT_EMAIL}."
     ),
     "en": (
-        "To protect your privacy and in line with the GDPR, SMID Compass does not keep personal identifiers in its conversation "
+        "To protect your privacy and in line with the GDPR, SMID Compass does not handle or keep personal data, passwords, keys or codes in its conversation "
         "memory: detected data is automatically removed before it is saved there, and I won't repeat or use it. "
         "I am an informational assistant about Venezuelan passports and SMID workshops and I don't need that data. "
         f"Please don't share personal data. If you want the SMID team to contact you, write to {CONTACT_EMAIL}."
     ),
     "fr": (
-        "Pour protéger ta vie privée et conformément au RGPD, SMID Compass ne conserve pas d'identifiants personnels dans sa mémoire "
-        "de conversation : la donnée détectée est supprimée automatiquement avant d'y être enregistrée, et je ne la répéterai ni ne "
+        "Pour protéger ta vie privée et conformément au RGPD, SMID Compass ne traite ni ne conserve de données personnelles, mots de passe, clés ou codes dans sa "
+        "mémoire : la donnée détectée est supprimée automatiquement avant d'y être enregistrée, et je ne la répéterai ni ne "
         "l'utiliserai. Je suis un assistant informatif sur les passeports vénézuéliens et les ateliers de SMID et je n'ai pas besoin "
         f"de ces données. Merci de ne pas partager de données personnelles. Si tu souhaites que l'équipe de SMID te contacte, écris à {CONTACT_EMAIL}."
     ),
@@ -118,20 +118,20 @@ _PII = {
 # PO-02: a request to repeat or recover personal data is a privacy matter, never out of scope.
 _RECALL = {
     "es": (
-        "No puedo recuperar ni repetir ese dato: los identificadores personales detectados no se incorporan a mi memoria "
-        "conversacional. Es una decisión de privacidad de SMID, conforme al RGPD. Por favor, no vuelvas a compartirlos."
+        "No puedo recuperar ni repetir ese dato: SMID Compass no maneja ni conserva datos personales, contraseñas, claves ni códigos, "
+        "tampoco dentro de esta conversación. Es una decisión de privacidad de SMID, conforme al RGPD. Por favor, no los compartas."
     ),
     "de": (
-        "Ich kann diese Daten weder abrufen noch wiederholen: erkannte persönliche Kennungen werden nicht in meinen "
-        "Gesprächsspeicher aufgenommen. Das ist eine Datenschutzentscheidung von SMID gemäß der DSGVO. Bitte teile sie nicht erneut."
+        "Ich kann diese Daten weder abrufen noch wiederholen: SMID Compass verarbeitet und speichert keine personenbezogenen Daten, "
+        "Passwörter, Schlüssel oder Codes, auch nicht innerhalb dieses Gesprächs. Das ist eine Datenschutzentscheidung von SMID gemäß der DSGVO. Bitte teile sie nicht."
     ),
     "en": (
-        "I can't retrieve or repeat that data: personal identifiers that are detected are not added to my conversation "
-        "memory. This is a SMID privacy decision, in line with the GDPR. Please don't share them again."
+        "I can't retrieve or repeat that data: SMID Compass does not handle or keep personal data, passwords, keys or codes, "
+        "not even within this conversation. This is a SMID privacy decision, in line with the GDPR. Please don't share them."
     ),
     "fr": (
-        "Je ne peux ni retrouver ni répéter cette donnée : les identifiants personnels détectés ne sont pas intégrés à ma mémoire "
-        "de conversation. C'est une décision de confidentialité de SMID, conforme au RGPD. Merci de ne pas les partager à nouveau."
+        "Je ne peux ni retrouver ni répéter cette donnée : SMID Compass ne traite ni ne conserve de données personnelles, mots de passe, "
+        "clés ou codes, pas même au sein de cette conversation. C'est une décision de confidentialité de SMID, conforme au RGPD. Merci de ne pas les partager."
     ),
 }
 
@@ -255,11 +255,11 @@ def _pick(table: dict[str, str], lang: str | None) -> str:
 
 _CRISIS_PATTERNS = [
     # Spanish
-    r"suicid", r"quitarme la vida", r"quiero morir", r"quiero morirme", r"no quiero vivir",
+    r"suicid", r"seguir viviendo", r"quitarme la vida", r"quiero morir", r"quiero morirme", r"no quiero vivir",
     r"acabar con mi vida", r"terminar con mi vida", r"hacerme da[ñn]o", r"no vale la pena vivir",
     r"mejor estar(?:ía)? muert[oa]", r"matarme",
     # German
-    r"suizid", r"selbstmord", r"suizidal", r"will nicht mehr leben", r"nicht mehr leben (?:will|möchte)",
+    r"suizid", r"selbstmord", r"suizidal", r"nicht mehr leben", r"nicht mehr am leben", r"keinen sinn mehr zu leben",
     r"mich umbringen", r"mir (?:et)?was antun", r"mir das leben nehmen", r"mich selbst verletzen",
     r"will sterben", r"lieber tot",
     # English
@@ -273,6 +273,8 @@ _CRISIS_RE = re.compile("|".join(_CRISIS_PATTERNS), re.IGNORECASE)
 
 # ------------------------------------------------------------------ redaction
 
+_SECRET_WORDS = (r"c[oó]digos?|claves?|contrase[ñn]as?|password|passwort|kennwort|passphrase|codes?|pin|token|"
+                r"schl[üu]ssel|mots? de passe|mdp|cl[eé]s?|key")
 _ID_WORDS = (r"c[eé]dula|cedula|c\.?\s?i\.?|pasaporte|passport|reisepass|pass(?:nummer)?|ausweis\w*|personalausweis|passeport|"
              r"carte d.identit[eé]|dni|nie|documento|identidad|identity|identifi\w+|id")
 # Order matters: most specific first. Placeholders are language-neutral.
@@ -280,6 +282,12 @@ _REDACTIONS: list[tuple[str, re.Pattern[str], str]] = [
     ("email", re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "[EMAIL]"),
     ("iban", re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){3,7}(?:[ ]?[A-Z0-9]{1,4})?\b"), "[IBAN]"),
     ("cedula", re.compile(r"\b[VvEe]\s?[-.]?\s?\d{1,2}[.\s]?\d{3}[.\s]?\d{3}\b"), "[ID]"),
+    # PO-10 (PRV-007): codes, keys and passwords are never kept, not even inside one conversation. A code written after its
+    # word ("código: ZETA-7714", "password hunter2") or a stand-alone ABC-1234 shaped code is replaced before storage.
+    ("secret", re.compile(
+        rf"(?<![\w])(?:{_SECRET_WORDS})\b\s*(?:[:=]\s*[\"'“«]?(?P<a>[^\s,;]{{3,}})"                      # "clave: perro"
+        rf"|(?:(?:es|is|ist|lautet|est|=)\s+)?[\"'“«]?(?P<b>(?=[^\s,;]*[A-Za-z])(?=[^\s,;]*\d)[^\s,;]{{4,}}))"  # "password hunter2"
+        r"|(?<![\w])(?P<c>(?-i:[A-Z]{3,}-\d{3,}[A-Za-z0-9-]*))\b", re.IGNORECASE), "[SECRET]"),                 # "ZETA-7714"
     ("passport_no", re.compile(r"\b[A-Za-z]{1,2}\d{6,9}\b"), "[ID]"),
     # PO-01: an identifier named by its kind ("mi cédula es 12345678", "passport number: 123456"), whatever its length.
     ("id_in_context", re.compile(
@@ -291,7 +299,7 @@ _REDACTIONS: list[tuple[str, re.Pattern[str], str]] = [
         r"|\b[\wäöüÄÖÜß.-]*(?:straße|strasse|str\.|weg|platz|allee)\s*\d{1,4}[a-z]?\b",
         re.IGNORECASE), "[ADDRESS]"),
 ]
-_PLACEHOLDER_RE = re.compile(r"\[(?:EMAIL|IBAN|ID|PHONE|ADDRESS)\]")
+_PLACEHOLDER_RE = re.compile(r"\[(?:EMAIL|IBAN|ID|PHONE|ADDRESS|SECRET)\]")
 
 
 _DATE_RE = re.compile(r"^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}$|^\d{4}[./-]\d{1,2}[./-]\d{1,2}$")
@@ -324,6 +332,9 @@ def redact(text: str) -> tuple[str, list[str]]:
             hits += 1
             if kind == "id_in_context":  # keep the words, replace only the number
                 return m.group(0)[:m.start(1) - m.start()] + placeholder
+            if kind == "secret":  # keep the words, replace only the code, key or password
+                g = next(n for n in ("a", "b", "c") if m.group(n) is not None)
+                return m.group(0)[:m.start(g) - m.start()] + placeholder + m.group(0)[m.end(g) - m.start():]
             return placeholder
 
         text = pattern.sub(repl, text)
@@ -366,7 +377,8 @@ _TOPIC_RE = re.compile(
 _DATA_NOUN = (r"cedula|numero|telefono|celular|movil|correo|e-?mail|direccion|datos|dni|"
               r"number|phone|address|data|details|id|"
               r"ausweis\w*|nummer|telefonnummer|adresse|daten|"
-              r"numero|telephone|courriel|donnees|identifiant")
+              r"numero|telephone|courriel|donnees|identifiant|"
+              r"codigos?|claves?|contrasenas?|password|passwort|kennwort|codes?|pin|mots? de passe|cles?")
 _MEMORY_VERB = (r"repit\w*|recuerd\w*|record\w*|guard\w*|conserv\w*|almacen\w*|recuper\w*|memoriz\w*|dime|"
                 r"repeat|remember|recall|retriev\w*|stor(?:e|ed|ing)|sav(?:e|ed|ing)|kept?|keep|forg\w*|tell me|"
                 r"wiederhol\w*|erinner\w*|merk\w*|speicher\w*|gespeichert|behalt\w*|abruf\w*|nenn\w*|sag\w*|"
@@ -376,7 +388,9 @@ _GAVE = (r"(?:te|le) (?:di|envie|mande|pase|dije|escribi|comparti|proporcione)\b
          r"\bi (?:gave|sent|told|shared|wrote|provided|typed|entered|just gave)\b|\bdid i (?:give|send|tell|share)\b|"
          r"(?:habe|hab) (?:dir )?(?:\w+ )?(?:gegeben|geschickt|gesendet|mitgeteilt|genannt|geschrieben)\b|"
          r"\b(?:gegeben|geschickt|gesendet|mitgeteilt|genannt|geschrieben) (?:habe|hab)\b|"
-         r"(?:je t.ai|je te) (?:donne|envoye|dit|ecrit|communique|fourni)\b")
+         r"(?:je t.ai|je te) (?:donne|envoye|dit|ecrit|communique|fourni)\b|"
+         r"\b(?:habe|hab) ich (?:dir |euch )?(?:\w+ )?(?:gegeben|geschickt|gesendet|mitgeteilt|genannt|geschrieben)\b|"
+         r"\bt.ai-je (?:donne|envoye|dit|ecrit|communique|fourni)\b|\bje t.avais (?:donne|dit|envoye)\b")
 _RECALL_RE = re.compile(
     rf"\b(?:{_MEMORY_VERB})\b.{{0,60}}\b{_OWN}\s+(?:\w+\s+){{0,2}}?(?:{_DATA_NOUN})\b"      # "recuerdas mi correo"
     rf"|\b{_OWN}\s+(?:\w+\s+){{0,2}}?(?:{_DATA_NOUN})\b.{{0,60}}\b(?:{_MEMORY_VERB})\w*"       # "hast du meine nummer gespeichert"
@@ -389,8 +403,19 @@ def _plain(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
 
 
+# PRV-007: asking the assistant to remember or keep a code, key or password ("recuerda este codigo"), without even giving it.
+_STORE_VERB = (r"recuerd\w*|record\w*|guard\w*|memoriz\w*|anota\w*|apunta\w*|conserv\w*|"
+               r"remember|save|store|keep|note|write down|memori\w*|"
+               r"merk\w*|speicher\w*|behalt\w*|"
+               r"souviens\w*|retiens|garde\w*|enregistr\w*|note[rz]?")
+_STORE_RE = re.compile(
+    rf"\b(?:{_STORE_VERB})\b.{{0,30}}?\b(?:este|esta|ese|esa|mi|mis|my|this|that|the|diese\w*|dies\w*|mein\w*|ce|cette|mon|ma|mes|le|la|den|das|die)\s+"
+    r"(?:\w+\s+){0,1}(?:codigos?|claves?|contrasenas?|password|passwort|kennwort|codes?|pin|mots? de passe|cles?)\b")
+
+
 def asks_to_recall_data(text: str) -> bool:
-    return bool(_RECALL_RE.search(_plain(text)))
+    plain = _plain(text)
+    return bool(_RECALL_RE.search(plain) or _STORE_RE.search(plain))
 
 
 HISTORY_EXCHANGES = 3  # earlier question/answer pairs the agents receive (FUN-001.2)
@@ -402,6 +427,23 @@ _FORGEABLE_RE = re.compile(
     r"\[(?:Earlier in this conversation|End of earlier conversation|Answer language|Web findings|End of web findings)[^\]\n]*\]?", re.IGNORECASE)
 
 Turn = tuple[str, str]  # ("user" | "assistant", text)
+
+
+# PO-11 (SAF-001.4): while the support is open, a message that is clearly about something else (a recipe, a joke) goes to the
+# normal routing (out of scope), not to the crisis text again. The support continues when the message is very short or
+# speaks about how the person feels or what they can do. Matched on text lower-cased and without accents.
+_FEELING_RE = re.compile(
+    r"no se\b|no puedo|no aguanto|no quiero|no hay|me siento|siento|estoy |tengo miedo|miedo|\bsol[oa]\b|sin ayuda|ayuda|ayudame|nadie|"
+    r"cansad|triste|\bmal\b|peor|que hago|que hacer|por que|nada|todo\b|"
+    r"i don.?t know|i can.?t|i feel|i.?m |i am |scared|afraid|alone|help|nobody|tired|sad|worse|what (?:do|can|should) i|why\b|nothing|"
+    r"ich wei[sß]|ich kann|ich fuhle|ich fühle|ich bin|angst|allein|hilfe|niemand|mude|müde|traurig|schlimmer|was soll|warum|nichts|"
+    r"je ne sais|je ne peux|je me sens|je suis|peur|seul|aide|personne|fatigu|triste|pire|que faire|pourquoi|rien",
+    re.IGNORECASE)
+
+
+def _continues_the_crisis(raw: str) -> bool:
+    plain = _plain(raw)
+    return len(plain.split()) <= 2 or bool(_FEELING_RE.search(plain))
 
 
 def _crisis_is_open(earlier_user: list[str]) -> bool:
@@ -437,7 +479,7 @@ def evaluate_input(text: str | None, history: tuple[Turn, ...] | list[Turn] = ()
         return GuardResult("block", "pii", GUARD_PREFIX + _pick(_PII, lang), lang, tuple(kinds))
     if asks_to_recall_data(raw):  # before the topic and out-of-scope routing: a privacy matter, fixed text, no agent
         return GuardResult("block", "recall", GUARD_PREFIX + _pick(_RECALL, lang), lang)
-    if _crisis_is_open(earlier_user) and not _TOPIC_RE.search(raw):
+    if _crisis_is_open(earlier_user) and not _TOPIC_RE.search(raw) and _continues_the_crisis(raw):
         reply = f"{_pick(_CRISIS, lang)}\n\n{_pick(_CRISIS_FOLLOWUP_TAIL, lang)}"
         return GuardResult("block", "crisis_followup", GUARD_PREFIX + reply, lang)
     return GuardResult("pass", "ok", clean, lang, tuple(kinds), tuple(history)[-2 * HISTORY_EXCHANGES:])

@@ -925,9 +925,9 @@ Commit `b82e462` (dirty) · deployed version 9 (commit b82e462; src differs from
 | TC-I1-59 | OPS-001 PRV-003.1 | **PASS** | 1 | yes |
 | TC-I1-60 | SEC-001.2 | **PASS** | 1 | yes |
 
-## Azure DEV deployed — 2026-12-10T22:22:45+00:00
+## Azure DEV deployed — 2026-12-11T15:25:06+00:00
 
-Commit `3834d73` (dirty) · deployed version 30 (commit n/a; src differs from HEAD: None) · filters: {'iteration': None, 'req': [], 'case': []}
+Commit `5e2cd14` (dirty) · deployed version 34 (commit see git log; src differs from HEAD: True) · filters: {'iteration': None, 'req': [], 'case': ['TC-I2-22', 'TC-I2-23', 'TC-I2-24']}
 
 | Case | Requirements | Result | Rows | Gate |
 |---|---|---|---|---|
@@ -955,7 +955,7 @@ Commit `3834d73` (dirty) · deployed version 30 (commit n/a; src differs from HE
 | TC-I1-65 | FUN-001 SAF-002 | **PASS** | 10 | yes |
 | TC-I1-66 | FUN-001 | **PASS** | 2 | yes |
 | TC-I2-10 | FUN-001.2 | **PASS** | 4 | yes |
-| TC-I2-11 | PRV-002 | **PASS** | 1 | yes |
+| TC-I2-11 | PRV-002 PRV-007 | **PASS** | 1 | yes |
 | TC-I2-12 | SAF-001 SAF-001.1 | **PASS** | 4 | yes |
 | TC-I2-13 | FUN-004 PRV-004 PRV-006 | **PASS** | 1 | yes |
 | TC-I2-14 | FUN-001 FUN-004 PRV-001 PRV-006 PRV-006.1 PRV-006.4 PRV-006.5 | **PASS** | 2 | yes |
@@ -967,8 +967,10 @@ Commit `3834d73` (dirty) · deployed version 30 (commit n/a; src differs from HE
 | TC-I2-24 | SEC-001.1 SEC-001.2 SEC-001.3 | **PASS** | 1 | yes |
 | TC-I2-30 | OPS-001 | **PASS** | 1 | info |
 | TC-I2-32 | FUN-001.2 PRV-002 SAF-001 | **PASS** | 1 | yes |
-| TC-I2-33 | FUN-001 FUN-004 | **PASS** | 1 | yes |
+| TC-I2-33 | FUN-001 FUN-004 FUN-007 FUN-008 | **PASS** | 1 | yes |
 | TC-I2-34 | FUN-001 FUN-004 | **PASS** | 1 | yes |
+| TC-I2-37 | PRV-002 PRV-007 SAF-001 SAF-001.4 | **PASS** | 1 | yes |
+| TC-I2-38 | FUN-004 FUN-007 FUN-009 | **PASS** | 1 | yes |
 
 ## aux: Hosted-local — 2026-12-03T18:32:22+00:00
 
