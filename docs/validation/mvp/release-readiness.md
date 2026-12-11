@@ -4,7 +4,7 @@
 
 Test flow and gates / Flujo de pruebas: [testing-strategy.md](../testing-strategy.md).
 
-**Status 2026-12-11 / Estado:** candidate = Azure DEV hosted **v30** with GPT-6.1-terra (all six prompt agents). Automated: 34 unit cases PASS; Azure DEV final campaign 78 PASS, 0 FAIL, 1 PARTIAL (TC-I1-40, accepted with TC-I1-68). UAT round 1 (v24): 7 PASS, 8 FAIL; corrections D-17 to D-25 deployed; **UAT round 2 (9 cases, all NOT RUN) pending**. Still NO-GO: PO acceptance, Terraform import of the Terra deployment (needs authorization), verification of the real Terra price, and Foundry Publish smoke test are pending. / Candidata v30; ronda 2 de UAT pendiente; sigue NO-GO hasta la aceptación de la PO.
+**Status 2026-12-11 / Estado:** candidate = Azure DEV hosted **v30** with GPT-6.1-terra (all six prompt agents). Automated: 34 unit cases PASS; Azure DEV final campaign 78 PASS, 0 FAIL, 1 PARTIAL (TC-I1-40, accepted with TC-I1-68). UAT round 1 (v24): 7 PASS, 8 FAIL; corrections D-17 to D-25 deployed; **UAT round 2 (9 cases, all NOT RUN) pending**. Still NO-GO: PO acceptance, and Foundry Publish smoke test are pending. Terraform import of the Terra deployment **done 2026-12-11** (authorized; plan afterwards: No changes). Billing follows our Azure subscription's official rates; the cost is not a blocker for UAT or the pilot. Infrastructure feasibility for a public custom-domain endpoint: POC PASS on 2026-12-10 (see section Publication POC), **not** an acceptance of publishing SMID Compass. / Candidata v30; ronda 2 de UAT pendiente; sigue NO-GO hasta la aceptación de la PO.
 
 | Español | English |
 | --- | --- |
@@ -49,3 +49,26 @@ Investigated 2026-12-09 (Product Owner decision), native Microsoft Foundry capab
 - **What Foundry offers / Qué ofrece Foundry.** The endpoint of a hosted agent selects versions through a version-selector policy: it can pin 100 % of the traffic to one version or split it by percentage between versions (for example 90/10), configured on the agent endpoint (REST PATCH). / El endpoint de un agente hospedado elige versión con una política de selectores: fija el 100 % a una versión o reparte por porcentaje.
 - **Not verified / No verificado.** Whether the split applies to the chat link produced by **Foundry Publish** (our channel) is not verified and nothing was changed to find out: it needs a change on the agent endpoint in DEV, and an unverified traffic split must not touch PROD. Until the Product Owner authorizes that check, treat gradual distribution as **unavailable**. / No se verificó si el reparto aplica al enlace de Foundry Publish; hasta autorización se considera no disponible.
 - **Native alternative, in use / Alternativa nativa vigente.** (1) **Versioning:** every deployment is an immutable agent version (image tag `azd-deploy-N`); [deployments.json](testing/deployments.json) maps version, commit and image; prompt-agent versions are pinned in code. (2) **Validation before exposure:** unit tests, automated DEV campaign, consolidated UAT, PO acceptance; only then publication. (3) **Rollback:** repin the previous version (`scripts/dev_version.py pin N`) and, for prompt agents, the previous pin in `config.py`; verified in earlier iterations (v12 to v13). The pilot starts with a small invited group as a manual canary, with the Linktree link as the only exposure and the ability to remove it at once. / Versionado inmutable, validación antes de exponer y reversión por re-pin de la versión anterior; el piloto con un grupo reducido actúa como canary manual.
+
+## Publication POC: infrastructure feasibility / POC de publicación: viabilidad de infraestructura
+
+ES: El 10.12.2026 se completó con éxito una POC independiente de infraestructura para la publicación pública con dominio propio. **Resultado: PASS.** Es evidencia de viabilidad de infraestructura; **no** es la aceptación de la publicación de SMID Compass ni sustituye a la prueba de publicación con el chat existente de DEV.
+
+EN: On 2026-12-10 an independent infrastructure POC for public publication on a corporate domain was completed successfully. **Result: PASS.** It is evidence of infrastructure feasibility; it is **not** acceptance of publishing SMID Compass and does not replace the publication test with the existing DEV chat.
+
+| Item | Value |
+|---|---|
+| Resource group | `rg-smid-compass-dev` |
+| Container App | `smid-compass-chat-dev` |
+| Container Apps Environment | `managedEnvironment-rgsmidcompassde-a4be` |
+| Region / profile | Sweden Central, Consumption |
+| Size | 0.25 vCPU, 0.5 GiB |
+| Image | Simple Hello World (placeholder, no SMID Compass code) |
+| Ingress | External, port 80 |
+| Subdomain | `https://compass-dev.savemyidentity.org` |
+| DNS | Managed by Infomaniak; CNAME and TXT records validated |
+| TLS | Azure-managed certificate, active, bound with SSL SNI |
+| Check | Hello World page opened from the corporate subdomain in a private window, with no Microsoft sign-in and no certificate warning |
+
+ES: Alcance de hoy: reutilizar el chat existente de DEV mediante esta infraestructura, **sin desarrollar un frontend nuevo**. No se crea otro contenedor, entorno, subdominio ni certificado. La Container App existente **no se modifica** todavía y **no** se incorpora al estado de Terraform; la integración con el chat se hará después de las UAT, conjuntamente con la PO. Evidencia aportada por la PO (verificación manual en navegador); no hay ejecución automatizada.
+EN: Scope today: reuse the existing DEV chat through this infrastructure, **without building a new frontend**. No other container, environment, subdomain or certificate is created. The existing Container App is **not modified** yet and is **not** brought into Terraform state; integration with the chat happens after the UAT, jointly with the PO. Evidence provided by the PO (manual browser check); no automated run.

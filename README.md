@@ -43,7 +43,7 @@ Source of version pins: [framework configuration](modernization/agent-framework/
 
 GPT-6.1-terra is the selected DEV candidate because Foundry catalog indicators suggest better quality, safety and throughput with lower estimated model cost than GPT-4.1-mini. Actual savings and security improvements must be validated on SMID workloads. The previous model remains available for rollback.
 
-See [Model Evaluation](docs/architecture/model-evaluation.md) for the comparison with GPT-6.2-astra, observed token consumption, Azure service costs, nonprofit credit and cost projections. Terraform reconciliation and comparable automated regression for Terra remain pending.
+See [Model Evaluation](docs/architecture/model-evaluation.md) for the comparison with GPT-6.2-astra, observed token consumption, Azure service costs, nonprofit credit and cost projections. The Terra deployment is imported into the DEV Terraform state (2026-12-11, `plan`: No changes); the economic reference for billing is the official Microsoft Azure price list.
 
 ### Next steps / Próximos pasos
 
