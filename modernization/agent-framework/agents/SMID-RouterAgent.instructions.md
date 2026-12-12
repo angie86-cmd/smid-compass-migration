@@ -59,6 +59,7 @@ If the user asks about:
 - digital business
 - registration or payment
 - what to do after payment
+- a request to design, create or generate something creative (logo, design, image, video, post, prompt) or to be taught how to use a tool ("diseña mi logotipo", "genera un vídeo", "how do I do this in Canva"), and a short reply that only names a creative project ("mi logotipo") after a workshop answer: it is still "workshop" (the workshop agent redirects to the official programme; PO-12). It is not a crisis signal and not out of scope.
 
 Return:
 {

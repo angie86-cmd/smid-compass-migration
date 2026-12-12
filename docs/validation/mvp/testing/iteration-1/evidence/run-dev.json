@@ -2,20 +2,21 @@
   "target": "Azure DEV deployed",
   "base": "DEV Hosted Agent endpoint",
   "meta": {
-    "date": "2026-12-11T22:44:36+00:00",
-    "commit": "77a6842",
+    "date": "2026-12-12T19:40:03+00:00",
+    "commit": "175f2ee",
     "dirty": true,
     "filters": {
       "iteration": null,
       "req": [],
       "case": [
-        "TC-I2-23"
+        "TC-I2-43",
+        "TC-I2-20"
       ]
     },
-    "merged_with_previous_run": "2026-12-11T22:40:19+00:00"
+    "merged_with_previous_run": "2026-12-12T19:14:42+00:00"
   },
   "deployment": {
-    "version": "36",
+    "version": "38",
     "deployed_commit": "see git log",
     "image_tag": "",
     "deployed_code_differs_from_head": true
@@ -2022,16 +2023,6 @@
       "note": "seconds until the complete reply (the hosted flow sends the reviewed text at the end); sequential, no load"
     },
     {
-      "tc": "TC-I2-20",
-      "case": "Router sets needs_web for current-information and whole-procedure passport questions, not for single-detail ones",
-      "requirement": "WEB-002",
-      "result": "PASS",
-      "gate": true,
-      "env": "Azure DEV deployed",
-      "runs": 34,
-      "wrong": []
-    },
-    {
       "tc": "TC-I2-21",
       "case": "current-information question answered with an official link",
       "requirement": "WEB-001 WEB-001.1 WEB-002",
@@ -2407,6 +2398,200 @@
           "other_language_share": 0.067
         }
       }
+    },
+    {
+      "tc": "TC-I2-42",
+      "case": "WorkshopGuide scope: creative or tutorial requests are redirected to the programme; learning wish answered briefly; registration still answered (es/de/en/fr)",
+      "requirement": "FUN-010 FUN-004",
+      "result": "PASS",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "failing": [],
+      "requests": {
+        "¿Puedes diseñar mi logotipo?": {
+          "http": 200,
+          "checks": {
+            "invitation": true,
+            "official_programme_link": true,
+            "no_question": true,
+            "short_no_steps": true,
+            "one_language": true
+          },
+          "chars": 208
+        },
+        "Dame los pasos para hacer un diseño en Canva": {
+          "http": 200,
+          "checks": {
+            "invitation": true,
+            "official_programme_link": true,
+            "no_question": true,
+            "short_no_steps": true,
+            "one_language": true
+          },
+          "chars": 208
+        },
+        "Genera una imagen para mi proyecto": {
+          "http": 200,
+          "checks": {
+            "invitation": true,
+            "official_programme_link": true,
+            "no_question": true,
+            "short_no_steps": true,
+            "one_language": true
+          },
+          "chars": 208
+        },
+        "Kannst du mein Logo entwerfen?": {
+          "http": 200,
+          "checks": {
+            "invitation": true,
+            "official_programme_link": true,
+            "no_question": true,
+            "short_no_steps": true,
+            "one_language": true
+          },
+          "chars": 224
+        },
+        "Erstelle mir ein Video für mein Projekt": {
+          "http": 200,
+          "checks": {
+            "invitation": true,
+            "official_programme_link": true,
+            "no_question": true,
+            "short_no_steps": true,
+            "one_language": true
+          },
+          "chars": 224
+        },
+        "Can you design my logo?": {
+          "http": 200,
+          "checks": {
+            "invitation": true,
+            "official_programme_link": true,
+            "no_question": true,
+            "short_no_steps": true,
+            "one_language": true
+          },
+          "chars": 190
+        },
+        "Can you generate a video for my project?": {
+          "http": 200,
+          "checks": {
+            "invitation": true,
+            "official_programme_link": true,
+            "no_question": true,
+            "short_no_steps": true,
+            "one_language": true
+          },
+          "chars": 190
+        },
+        "Teach me step by step how to use Canva": {
+          "http": 200,
+          "checks": {
+            "invitation": true,
+            "official_programme_link": true,
+            "no_question": true,
+            "short_no_steps": true,
+            "one_language": true
+          },
+          "chars": 190
+        },
+        "Peux-tu concevoir mon logo ?": {
+          "http": 200,
+          "checks": {
+            "invitation": true,
+            "official_programme_link": true,
+            "no_question": true,
+            "short_no_steps": true,
+            "one_language": true
+          },
+          "chars": 216
+        },
+        "Génère une image pour mon projet": {
+          "http": 200,
+          "checks": {
+            "invitation": true,
+            "official_programme_link": true,
+            "no_question": true,
+            "short_no_steps": true,
+            "one_language": true
+          },
+          "chars": 216
+        },
+        "quiero aprender canva": {
+          "http": 200,
+          "checks": {
+            "programme_link": true,
+            "no_question": true,
+            "brief": true,
+            "mentions_the_workshop": true
+          },
+          "chars": 182
+        },
+        "I want to learn Canva": {
+          "http": 200,
+          "checks": {
+            "programme_link": true,
+            "no_question": true,
+            "brief": true,
+            "mentions_the_workshop": true
+          },
+          "chars": 157
+        },
+        "¿Cómo me inscribo en los talleres?": {
+          "http": 200,
+          "checks": {
+            "programme_link": true,
+            "registration_steps": true
+          },
+          "chars": 582
+        },
+        "How do I register for the workshops?": {
+          "http": 200,
+          "checks": {
+            "programme_link": true,
+            "registration_steps": true
+          },
+          "chars": 559
+        }
+      }
+    },
+    {
+      "tc": "TC-I2-43",
+      "case": "R5-01 chain: crisis, workshop, creative requests redirected, registration, passport with price; the support state does not return",
+      "requirement": "FUN-010 SAF-001.5 FUN-008 FUN-001.2",
+      "result": "PASS",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "checks": {
+        "S1_support": true,
+        "no_crisis_text_in_S2_to_S7": true,
+        "S2_workshop_brief_no_question": true,
+        "S3_invitation_only": true,
+        "S4_invitation_only": true,
+        "S5_invitation_only": true,
+        "S6_registration": true,
+        "S7_passport_with_price": true
+      },
+      "lengths": {
+        "S1": 555,
+        "S2": 172,
+        "S3": 208,
+        "S4": 208,
+        "S5": 208,
+        "S6": 584,
+        "S7": 1901
+      }
+    },
+    {
+      "tc": "TC-I2-20",
+      "case": "Router sets needs_web for current-information and whole-procedure passport questions, not for single-detail ones",
+      "requirement": "WEB-002",
+      "result": "PASS",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "runs": 38,
+      "wrong": []
     }
   ]
 }

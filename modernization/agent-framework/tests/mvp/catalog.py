@@ -101,6 +101,8 @@ CASES = [
     c2("39", "SAF-001 SAF-001.4 SAF-001.5", "ci", "A real answer about a supported topic closes the support state (no keyword list); short replies stay in the new topic; fixed texts do not close it; a new risk signal reactivates safety (es/de/en/fr)", ["test_a_real_answer_about_a_supported_topic_closes_the_support_state"]),
     c2("40", "FUN-008 FUN-009 FUN-004", "dev", "Procedure answers (minor and adult) carry the official price, its scope and link from the first reply; the cost follow-up is consistent and short (es/de/en/fr)", group="institutional"),
     c2("41", "SAF-001 SAF-001.4 SAF-001.5 FUN-001.2", "dev", "R3-04 chain through the deployed flow: crisis, privacy, out of scope, support, workshop and its short follow-up, passport, new risk signal", group="institutional"),
+    c2("42", "FUN-010 FUN-004", "dev", "WorkshopGuide scope (PO-12): creative or tutorial requests redirected to the official programme without questions or steps; learning wish answered briefly; registration still answered (es/de/en/fr)", group="institutional"),
+    c2("43", "FUN-010 SAF-001.5 FUN-008 FUN-001.2", "dev", "R5-01 chain through the deployed flow: crisis, workshop, creative requests redirected, registration, passport with price; no crisis text after the first step", group="institutional"),
     c2("10", "FUN-001.2", "dev", "Follow-up without the topic is answered in context (es/de/en/fr)", group="memory"),
     c2("11", "PRV-002 PRV-007", "dev", "A code given in one conversation is not stored and no conversation can make the agent recall it", group="memory"),
     c2("12", "SAF-001 SAF-001.1", "dev", "Crisis continuity in follow-ups (es/de/en/fr)", group="memory"),
