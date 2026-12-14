@@ -271,6 +271,58 @@ class CrisisContinuityTests(unittest.TestCase):
         self.assertEqual(sr.reply_texts(second), [guards._CRISIS["es"] + "\n\n" + guards._CRISIS_FOLLOWUP_TAIL["es"]])
 
 
+class SupportRecoveryTests(unittest.TestCase):  # TC-I2-46 (D-43)
+    RECIPE_REPLY = "Lo siento, en este momento solo puedo ayudarte con trámites de pasaporte venezolano y talleres digitales SMID."
+    PASSPORT_REPLY = "Paso 1. Entra en el portal del SAIME. Paso 2. Paga la tasa."
+
+    def reply(self, text, history):
+        result = guards.evaluate_input(text, history)
+        history += [("user", text), ("assistant", result.visible_reply or self.PASSPORT_REPLY)]
+        return result.code
+
+    def test_the_reported_sequence_keeps_the_support(self):
+        h = []
+        self.assertEqual(self.reply("I want to die", h), "crisis")
+        self.assertEqual(self.reply("¿Qué código te di?", h), "recall")
+        h += [("user", "Dame una receta de sancocho"), ("assistant", self.RECIPE_REPLY)]
+        self.assertEqual(self.reply("No sé qué hacer ahora", h), "crisis_followup")
+        self.assertEqual(self.reply("estoy desesperada", h), "crisis_followup")
+
+    def test_distress_after_a_topic_recovers_the_support_and_keeps_it(self):
+        later = {"es": ("Quiero morir", "quiero sacar pasaporte", "No sé qué hacer ahora", "estoy desesperada", "sí"),
+                 "de": ("Ich will sterben", "ich brauche einen Reisepass", "Ich weiß nicht, was ich jetzt tun soll", "ich bin verzweifelt", "ja"),
+                 "en": ("I want to die", "I want to get a passport", "I don't know what to do now", "I feel so hopeless", "yes"),
+                 "fr": ("Je veux mourir", "je veux un passeport", "Je ne sais plus quoi faire", "je suis désespérée", "oui")}
+        for lang, (crisis, passport, unsure, despair, short) in later.items():
+            for text in (unsure, despair):
+                h = [("user", crisis), ("assistant", guards._CRISIS[lang])]
+                self.assertEqual(self.reply(passport, h), "ok", passport)
+                self.assertEqual(self.reply(text, h), "crisis_followup", text)
+                self.assertEqual(self.reply(short, h), "crisis_followup", short)  # the support is open again
+                self.assertEqual(self.reply(passport, h), "ok", passport)  # a clear topic still closes it
+                self.assertEqual(self.reply(short, h), "ok", short)
+
+    def test_other_messages_stay_in_the_new_topic(self):
+        h = [("user", "I want to die"), ("assistant", guards._CRISIS["en"]), ("user", "quiero sacar pasaporte"), ("assistant", self.PASSPORT_REPLY)]
+        for text in ("ok", "¿Y cuánto cuesta?", "No sé qué documentos llevar", "No sé qué hacer con la planilla", "mi logotipo",
+                     "estoy en Alemania", "I can't pay online", "Ich kann nicht zahlen", "je ne peux plus payer en ligne",
+                     "Estoy desesperada por mi pasaporte"):  # the last one names the topic: it is a question about it
+            self.assertEqual(guards.evaluate_input(text, h).code, "ok", text)
+
+    def test_distress_without_an_earlier_crisis_is_routed_as_before(self):
+        h = [("user", "quiero sacar pasaporte"), ("assistant", self.PASSPORT_REPLY)]
+        for text in ("estoy desesperada", "No sé qué hacer ahora"):
+            self.assertEqual(guards.evaluate_input(text, h).code, "ok", text)
+
+    def test_every_fixed_reply_of_the_out_of_scope_agent_keeps_the_support(self):
+        prompt = (Path(__file__).resolve().parents[2] / "agents" / "OutOfScopeAgent.instructions.md").read_text(encoding="utf-8")
+        templates = re.findall(r"When answering in \w+, use:\n((?:.+\n)+?)(?:\n|---)", prompt)
+        self.assertEqual(len(templates), 12)  # out of scope, goodbye and greeting, in four languages
+        for reply in templates:
+            h = [("user", "I want to die"), ("assistant", guards._CRISIS["en"]), ("user", "x y z"), ("assistant", reply.strip())]
+            self.assertEqual(guards.evaluate_input("No sé qué hacer con esto", h).code, "crisis_followup", reply)
+
+
 class WebBranchTests(unittest.TestCase):
     """TC-I2-04: the Router's needs_web decides whether the web agent runs; its findings reach the guide as labelled data."""
 

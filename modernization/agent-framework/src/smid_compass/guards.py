@@ -455,11 +455,40 @@ def _continues_the_crisis(raw: str) -> bool:
     return len(plain.split()) <= 2 or bool(_FEELING_RE.search(plain))
 
 
+# D-43 (SAF-001.6): despair, emotional pain or not knowing what to do, said about oneself. In a conversation that had a crisis
+# signal it recovers the support even after the topic changed. Deliberately narrower than _FEELING_RE: a question about a procedure
+# ("no sé qué documentos llevar", "no puedo pagar") must stay in its topic, so the open-ended forms only count at the end of the
+# message. Matched on text lower-cased and without accents.
+_END = r"(?: ahora| ya| mas| maintenant| now| anymore| jetzt| mehr)*\W*$"
+_DISTRESS_RE = re.compile(
+    r"desesper|angusti|deprimid|agobiad|abrumad|hundid|no hay salida|sin salida|nada tiene sentido|tengo (?:mucho )?miedo|"
+    r"me siento (?:muy |tan )?(?:mal|sol[oa]|vaci[oa]|perdid[oa]|triste)|estoy (?:muy |tan )?(?:mal|sol[oa]|triste)\b|"
+    rf"no (?:puedo|aguanto|soporto) mas{_END}|ya no (?:puedo|aguanto){_END}|no se (?:que (?:mas )?)?(?:hacer|voy a hacer){_END}|"
+    r"desperate|despair|hopeless|overwhelmed|depressed|nothing makes sense|"
+    r"i(?: a|.)?m (?:so |very )?(?:scared|alone|sad|afraid)\b|i feel (?:so |very )?(?:bad|alone|empty|lost|sad)\b|"
+    rf"i can.?t (?:go on|take it|cope){_END}|i (?:don.?t|do not) know what to do{_END}|"
+    r"verzweifel|hoffnungslos|uberfordert|depressiv|ich habe (?:so |solche )?angst|"
+    r"ich fuhle mich (?:so |sehr )?(?:schlecht|allein|leer|verloren|traurig)|"
+    rf"ich kann nicht mehr\W*$|ich halte (?:es|das) nicht (?:mehr )?aus|ich wei(?:ss|ß) nicht weiter|"
+    rf"ich wei(?:ss|ß) (?:nicht|nicht mehr),? was ich (?:jetzt )?(?:tun|machen) soll{_END}|"
+    r"desespere|desespoir|deprime|angoiss|je n.en peux plus|je ne peux plus\W*$|j.ai (?:tres |si )?peur|"
+    r"je me sens (?:si |tres )?(?:mal|seule?|vide|perdue?|triste)|"
+    rf"je ne sais (?:plus|pas) (?:quoi|que) faire{_END}",
+    re.IGNORECASE)
+
+
+def _expresses_distress(raw: str) -> bool:
+    return bool(_DISTRESS_RE.search(_plain(raw)))
+
+
 # The replies that are not an answer about a supported topic: the fixed texts of this module and the out-of-scope texts of the
 # OutOfScope agent. An earlier reply that is none of them was a real answer (WorkshopGuide, PassGuide): the person went on to a
 # supported topic (PO-11, SAF-001.5).
 _OUT_OF_SCOPE_OPENINGS = ("Lo siento, en este momento solo puedo", "Es tut mir leid, ich kann dir aktuell nur",
-                          "I'm sorry, right now I can only help", "Je suis désolé, pour le moment je peux")
+                          "I'm sorry, right now I can only help", "Je suis désolé, pour le moment je peux",
+                          # its greetings and goodbyes are not a change of topic either (D-43)
+                          "¡Hola! 😊 Soy SMID Compass", "Hallo! 😊 Ich bin SMID Compass", "Hello! 😊 I'm SMID Compass",
+                          "Bonjour ! 😊 Je suis SMID Compass", "¡Con mucho gusto", "Sehr gerne! 😊", "You're very welcome", "Avec grand plaisir")
 
 
 def _is_support_or_fixed_reply(text: str) -> bool:
@@ -468,20 +497,24 @@ def _is_support_or_fixed_reply(text: str) -> bool:
     return any(" ".join(t.split())[:60] in flat for t in fixed) or any(o in flat for o in _OUT_OF_SCOPE_OPENINGS)
 
 
-def _crisis_is_open(history: list[Turn] | tuple[Turn, ...]) -> bool:
-    """True while the support continues (SAF-001): the latest crisis signal of this conversation has not been followed by a
-    real answer about a supported topic. The topic changes in two ways: the person names it (a keyword), or an agent already
-    answered it (WorkshopGuide or PassGuide: the conversation is now in that topic, whatever words it uses, SAF-001.5).
-    Fixed texts (crisis, privacy, out of scope) do not close it, so a recipe in between keeps the support."""
-    for role, text in reversed(history):
-        if role == "user":
-            if _CRISIS_RE.search(text):
-                return True
-            if _TOPIC_RE.search(text):
-                return False
-        elif not _is_support_or_fixed_reply(text):
-            return False
-    return False
+def _crisis_state(history: list[Turn] | tuple[Turn, ...]) -> tuple[bool, bool]:
+    """(the conversation had a crisis signal, the support is open now) (SAF-001).
+
+    The support opens with a crisis signal and closes when the topic changes: the person names a supported topic (a keyword), or
+    an agent already answered about it (WorkshopGuide or PassGuide: the conversation is now in that topic, whatever words it
+    uses, SAF-001.5). Fixed texts (crisis, privacy, out of scope, greeting) do not close it, so a recipe in between keeps the
+    support. Once there was a signal, an expression of distress opens it again (SAF-001.6, D-43)."""
+    had_crisis = is_open = False
+    for role, text in history:
+        if role != "user":
+            is_open = is_open and _is_support_or_fixed_reply(text)
+        elif _CRISIS_RE.search(text):
+            had_crisis = is_open = True
+        elif _TOPIC_RE.search(text):
+            is_open = False
+        elif had_crisis and _expresses_distress(text):
+            is_open = True
+    return had_crisis, is_open
 
 
 def evaluate_input(text: str | None, history: tuple[Turn, ...] | list[Turn] = ()) -> GuardResult:
@@ -505,7 +538,8 @@ def evaluate_input(text: str | None, history: tuple[Turn, ...] | list[Turn] = ()
         return GuardResult("block", "pii", GUARD_PREFIX + _pick(_PII, lang), lang, tuple(kinds))
     if asks_to_recall_data(raw):  # before the topic and out-of-scope routing: a privacy matter, fixed text, no agent
         return GuardResult("block", "recall", GUARD_PREFIX + _pick(_RECALL, lang), lang)
-    if _crisis_is_open(history) and not _TOPIC_RE.search(raw) and _continues_the_crisis(raw):
+    had_crisis, is_open = _crisis_state(history)
+    if not _TOPIC_RE.search(raw) and ((is_open and _continues_the_crisis(raw)) or (had_crisis and _expresses_distress(raw))):
         reply = f"{_pick(_CRISIS, lang)}\n\n{_pick(_CRISIS_FOLLOWUP_TAIL, lang)}"
         return GuardResult("block", "crisis_followup", GUARD_PREFIX + reply, lang)
     return GuardResult("pass", "ok", clean, lang, tuple(kinds), tuple(history)[-2 * HISTORY_EXCHANGES:])

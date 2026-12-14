@@ -2,8 +2,8 @@
   "target": "CI",
   "base": "http://localhost:8088",
   "meta": {
-    "date": "2026-12-14T16:26:50+00:00",
-    "commit": "4a73f39",
+    "date": "2026-12-14T22:45:09+00:00",
+    "commit": "2da2531",
     "dirty": true,
     "filters": {
       "iteration": null,
@@ -401,6 +401,16 @@
       "gate": true,
       "env": "CI",
       "tests": 9,
+      "failures": 0
+    },
+    {
+      "tc": "TC-I2-46",
+      "case": "D-43: an expression of distress later in a conversation with a crisis recovers the support, also after a passport or workshop answer; other messages stay in the new topic; greetings and goodbyes do not close the support (es/de/en/fr)",
+      "requirement": "SAF-001 SAF-001.4 SAF-001.5 FUN-004.1",
+      "result": "PASS",
+      "gate": true,
+      "env": "CI",
+      "tests": 5,
       "failures": 0
     }
   ]
