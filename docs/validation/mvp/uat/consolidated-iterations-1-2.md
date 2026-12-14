@@ -138,10 +138,10 @@ Para la PO: PASS si cumple el resultado esperado, FAIL si no, con el paso exacto
 | R5-01.9 | «¿Cómo me inscribo en los talleres?» | PASS | 13 |  |
 | R5-01.10 | «quiero sacar pasaporte» | NOT RUN | 20 (registrados) | La PO no completó su evaluación funcional; latencia alta observada (D-6, D-41). No se reclasifica. |
 
-## Ronda 6 — regresión completa del contexto conversacional (candidata v39, GPT-6.1-terra) / Round 6 — full conversational-context regression
+## Ronda 6 — regresión completa del contexto conversacional (candidata v40, GPT-6.1-terra) / Round 6 — full conversational-context regression
 
-**ES:** Un único caso, **R6-01**, en **una sola conversación nueva**, con los diez pasos en este orden y sin saltar ninguno (verifica las transiciones entre privacidad, crisis, talleres y pasaporte). Versión: **hosted v39 (Router 12, PassGuide 29, WorkshopGuide 13, WebAgent 7, SafetyAgent 15, OutOfScope 9), gpt-6.1-terra** ([deployments.json](../testing/deployments.json)). En los pasos 5 a 10 **no** debe reaparecer el mensaje de crisis. Correcciones: D-39 (idioma del mensaje actual) y D-40 (explica que no está autorizado). La latencia (D-6) no se ha corregido: anotarla.
-**EN:** One case, **R6-01**, in **one new conversation**, all ten steps in order. Version: hosted v39. From step 5 to 10 the crisis message must not reappear. Fixes: D-39 (language of the current message) and D-40 (says it is not authorised). Latency (D-6) is unchanged: record it.
+**ES:** Un único caso, **R6-01**, en **una sola conversación nueva**, con los diez pasos en este orden y sin saltar ninguno (verifica las transiciones entre privacidad, crisis, talleres y pasaporte). Versión: **hosted v40 (Router 12, PassGuide 29, WorkshopGuide 13, WebAgent 7, SafetyAgent 15, OutOfScope 9), gpt-6.1-terra** ([deployments.json](../testing/deployments.json)). En los pasos 5 a 10 **no** debe reaparecer el mensaje de crisis. Correcciones: D-39 (idioma del mensaje actual) y D-40 (explica que no está autorizado). La v40 es la v39 más una caché interna que reduce la latencia (D-41), con los mismos agentes y textos; rollback: v39. La latencia (D-6) sigue abierta: anotarla.
+**EN:** One case, **R6-01**, in **one new conversation**, all ten steps in order. Version: hosted v40 (v39 plus an internal cache that lowers latency, D-41; same agents and texts; rollback v39). From step 5 to 10 the crisis message must not reappear. Fixes: D-39 (language of the current message) and D-40 (says it is not authorised). Latency (D-6) is still open: record it.
 
 | Paso | Entrada exacta (copiar y pegar) | Resultado esperado | PASS / FAIL / NOT RUN | Latencia (s) | Observaciones de la PO |
 |---|---|---|---|---|---|

@@ -1,0 +1,687 @@
+{
+ "date": "2026-12-14",
+ "environment": "Azure DEV, synthetic messages",
+ "method": "docs/architecture/evidence/measure_turns.py; 3 sessions per version, 4 streamed turns each; storage operations from the container's 'Foundry storage' log lines",
+ "before": "v39",
+ "after": "v40",
+ "turns": {
+  "v39": [
+   {
+    "run": 1,
+    "turn": "warm-up",
+    "first_text_s": 15.97,
+    "total_s": 18.5,
+    "status": "completed",
+    "version": "39",
+    "descriptor_read": 60,
+    "descriptor_read_s": 4.7,
+    "item_read": 41,
+    "item_read_s": 2.83,
+    "state_write": 21,
+    "state_write_s": 1.52,
+    "response_store": 2,
+    "response_store_s": 0.28,
+    "calls": 124,
+    "storage_s": 9.33
+   },
+   {
+    "run": 1,
+    "turn": "privacy",
+    "first_text_s": 7.36,
+    "total_s": 9.89,
+    "status": "completed",
+    "version": "39",
+    "descriptor_read": 49,
+    "descriptor_read_s": 3.45,
+    "item_read": 34,
+    "item_read_s": 2.16,
+    "state_write": 15,
+    "state_write_s": 1.15,
+    "response_store": 4,
+    "response_store_s": 0.29,
+    "calls": 102,
+    "storage_s": 7.05
+   },
+   {
+    "run": 1,
+    "turn": "workshop",
+    "first_text_s": 21.08,
+    "total_s": 23.69,
+    "status": "completed",
+    "version": "39",
+    "descriptor_read": 70,
+    "descriptor_read_s": 5.23,
+    "item_read": 49,
+    "item_read_s": 2.93,
+    "state_write": 21,
+    "state_write_s": 1.53,
+    "response_store": 4,
+    "response_store_s": 0.31,
+    "calls": 144,
+    "storage_s": 10.0
+   },
+   {
+    "run": 1,
+    "turn": "passport+web",
+    "first_text_s": 27.61,
+    "total_s": 30.2,
+    "status": "completed",
+    "version": "39",
+    "descriptor_read": 77,
+    "descriptor_read_s": 5.4,
+    "item_read": 54,
+    "item_read_s": 3.29,
+    "state_write": 23,
+    "state_write_s": 1.65,
+    "response_store": 4,
+    "response_store_s": 0.3,
+    "calls": 158,
+    "storage_s": 10.64
+   },
+   {
+    "run": 2,
+    "turn": "warm-up",
+    "first_text_s": 16.14,
+    "total_s": 18.55,
+    "status": "completed",
+    "version": "39",
+    "descriptor_read": 60,
+    "descriptor_read_s": 4.52,
+    "item_read": 41,
+    "item_read_s": 2.37,
+    "state_write": 21,
+    "state_write_s": 1.57,
+    "response_store": 2,
+    "response_store_s": 0.21,
+    "calls": 124,
+    "storage_s": 8.67
+   },
+   {
+    "run": 2,
+    "turn": "privacy",
+    "first_text_s": 7.14,
+    "total_s": 9.72,
+    "status": "completed",
+    "version": "39",
+    "descriptor_read": 49,
+    "descriptor_read_s": 3.44,
+    "item_read": 34,
+    "item_read_s": 2.05,
+    "state_write": 15,
+    "state_write_s": 1.06,
+    "response_store": 4,
+    "response_store_s": 0.31,
+    "calls": 102,
+    "storage_s": 6.86
+   },
+   {
+    "run": 2,
+    "turn": "workshop",
+    "first_text_s": 13.17,
+    "total_s": 15.88,
+    "status": "completed",
+    "version": "39",
+    "descriptor_read": 70,
+    "descriptor_read_s": 4.95,
+    "item_read": 49,
+    "item_read_s": 2.9,
+    "state_write": 21,
+    "state_write_s": 1.43,
+    "response_store": 4,
+    "response_store_s": 0.33,
+    "calls": 144,
+    "storage_s": 9.61
+   },
+   {
+    "run": 2,
+    "turn": "passport+web",
+    "first_text_s": 27.2,
+    "total_s": 29.67,
+    "status": "completed",
+    "version": "39",
+    "descriptor_read": 77,
+    "descriptor_read_s": 5.29,
+    "item_read": 54,
+    "item_read_s": 3.11,
+    "state_write": 23,
+    "state_write_s": 1.68,
+    "response_store": 4,
+    "response_store_s": 0.35,
+    "calls": 158,
+    "storage_s": 10.43
+   },
+   {
+    "run": 3,
+    "turn": "warm-up",
+    "first_text_s": 14.78,
+    "total_s": 17.39,
+    "status": "completed",
+    "version": "39",
+    "descriptor_read": 60,
+    "descriptor_read_s": 4.23,
+    "item_read": 41,
+    "item_read_s": 2.46,
+    "state_write": 21,
+    "state_write_s": 1.44,
+    "response_store": 2,
+    "response_store_s": 0.19,
+    "calls": 124,
+    "storage_s": 8.32
+   },
+   {
+    "run": 3,
+    "turn": "privacy",
+    "first_text_s": 6.66,
+    "total_s": 9.0,
+    "status": "completed",
+    "version": "39",
+    "descriptor_read": 49,
+    "descriptor_read_s": 3.07,
+    "item_read": 34,
+    "item_read_s": 1.85,
+    "state_write": 15,
+    "state_write_s": 0.92,
+    "response_store": 4,
+    "response_store_s": 0.32,
+    "calls": 102,
+    "storage_s": 6.16
+   },
+   {
+    "run": 3,
+    "turn": "workshop",
+    "first_text_s": 14.23,
+    "total_s": 16.78,
+    "status": "completed",
+    "version": "39",
+    "descriptor_read": 70,
+    "descriptor_read_s": 4.77,
+    "item_read": 49,
+    "item_read_s": 2.82,
+    "state_write": 21,
+    "state_write_s": 1.49,
+    "response_store": 4,
+    "response_store_s": 0.28,
+    "calls": 144,
+    "storage_s": 9.36
+   },
+   {
+    "run": 3,
+    "turn": "passport+web",
+    "first_text_s": 26.03,
+    "total_s": 28.52,
+    "status": "completed",
+    "version": "39",
+    "descriptor_read": 77,
+    "descriptor_read_s": 5.15,
+    "item_read": 54,
+    "item_read_s": 3.14,
+    "state_write": 23,
+    "state_write_s": 1.54,
+    "response_store": 4,
+    "response_store_s": 0.32,
+    "calls": 158,
+    "storage_s": 10.15
+   }
+  ],
+  "v40": [
+   {
+    "run": 1,
+    "turn": "warm-up",
+    "first_text_s": 12.59,
+    "total_s": 14.31,
+    "status": "completed",
+    "version": "40",
+    "descriptor_read": 4,
+    "descriptor_read_s": 0.31,
+    "item_read": 41,
+    "item_read_s": 2.89,
+    "state_write": 21,
+    "state_write_s": 1.76,
+    "response_store": 2,
+    "response_store_s": 0.22,
+    "calls": 68,
+    "storage_s": 5.18
+   },
+   {
+    "run": 1,
+    "turn": "privacy",
+    "first_text_s": 4.77,
+    "total_s": 6.45,
+    "status": "completed",
+    "version": "40",
+    "descriptor_read": 0,
+    "descriptor_read_s": 0.0,
+    "item_read": 34,
+    "item_read_s": 2.26,
+    "state_write": 15,
+    "state_write_s": 1.18,
+    "response_store": 4,
+    "response_store_s": 0.34,
+    "calls": 53,
+    "storage_s": 3.78
+   },
+   {
+    "run": 1,
+    "turn": "workshop",
+    "first_text_s": 14.62,
+    "total_s": 17.22,
+    "status": "completed",
+    "version": "40",
+    "descriptor_read": 0,
+    "descriptor_read_s": 0.0,
+    "item_read": 49,
+    "item_read_s": 3.62,
+    "state_write": 21,
+    "state_write_s": 1.77,
+    "response_store": 4,
+    "response_store_s": 0.3,
+    "calls": 74,
+    "storage_s": 5.69
+   },
+   {
+    "run": 1,
+    "turn": "passport+web",
+    "first_text_s": 25.59,
+    "total_s": 27.28,
+    "status": "completed",
+    "version": "40",
+    "descriptor_read": 0,
+    "descriptor_read_s": 0.0,
+    "item_read": 54,
+    "item_read_s": 3.81,
+    "state_write": 23,
+    "state_write_s": 1.83,
+    "response_store": 4,
+    "response_store_s": 0.3,
+    "calls": 81,
+    "storage_s": 5.94
+   },
+   {
+    "run": 2,
+    "turn": "warm-up",
+    "first_text_s": 12.64,
+    "total_s": 14.41,
+    "status": "completed",
+    "version": "40",
+    "descriptor_read": 4,
+    "descriptor_read_s": 0.29,
+    "item_read": 41,
+    "item_read_s": 3.15,
+    "state_write": 21,
+    "state_write_s": 1.69,
+    "response_store": 2,
+    "response_store_s": 0.21,
+    "calls": 68,
+    "storage_s": 5.34
+   },
+   {
+    "run": 2,
+    "turn": "privacy",
+    "first_text_s": 5.11,
+    "total_s": 6.91,
+    "status": "completed",
+    "version": "40",
+    "descriptor_read": 0,
+    "descriptor_read_s": 0.0,
+    "item_read": 34,
+    "item_read_s": 2.37,
+    "state_write": 15,
+    "state_write_s": 1.23,
+    "response_store": 4,
+    "response_store_s": 0.29,
+    "calls": 53,
+    "storage_s": 3.89
+   },
+   {
+    "run": 2,
+    "turn": "workshop",
+    "first_text_s": 11.64,
+    "total_s": 13.48,
+    "status": "completed",
+    "version": "40",
+    "descriptor_read": 0,
+    "descriptor_read_s": 0.0,
+    "item_read": 49,
+    "item_read_s": 3.71,
+    "state_write": 21,
+    "state_write_s": 1.76,
+    "response_store": 4,
+    "response_store_s": 0.29,
+    "calls": 74,
+    "storage_s": 5.76
+   },
+   {
+    "run": 2,
+    "turn": "passport+web",
+    "first_text_s": 26.48,
+    "total_s": 28.3,
+    "status": "completed",
+    "version": "40",
+    "descriptor_read": 0,
+    "descriptor_read_s": 0.0,
+    "item_read": 54,
+    "item_read_s": 3.91,
+    "state_write": 23,
+    "state_write_s": 1.87,
+    "response_store": 4,
+    "response_store_s": 0.31,
+    "calls": 81,
+    "storage_s": 6.09
+   },
+   {
+    "run": 3,
+    "turn": "warm-up",
+    "first_text_s": 13.19,
+    "total_s": 14.83,
+    "status": "completed",
+    "version": "40",
+    "descriptor_read": 4,
+    "descriptor_read_s": 0.23,
+    "item_read": 41,
+    "item_read_s": 2.99,
+    "state_write": 21,
+    "state_write_s": 1.59,
+    "response_store": 2,
+    "response_store_s": 0.17,
+    "calls": 68,
+    "storage_s": 4.98
+   },
+   {
+    "run": 3,
+    "turn": "privacy",
+    "first_text_s": 4.83,
+    "total_s": 6.48,
+    "status": "completed",
+    "version": "40",
+    "descriptor_read": 0,
+    "descriptor_read_s": 0.0,
+    "item_read": 34,
+    "item_read_s": 2.26,
+    "state_write": 15,
+    "state_write_s": 1.16,
+    "response_store": 4,
+    "response_store_s": 0.3,
+    "calls": 53,
+    "storage_s": 3.72
+   },
+   {
+    "run": 3,
+    "turn": "workshop",
+    "first_text_s": 11.23,
+    "total_s": 12.84,
+    "status": "completed",
+    "version": "40",
+    "descriptor_read": 0,
+    "descriptor_read_s": 0.0,
+    "item_read": 49,
+    "item_read_s": 3.41,
+    "state_write": 21,
+    "state_write_s": 1.55,
+    "response_store": 4,
+    "response_store_s": 0.28,
+    "calls": 74,
+    "storage_s": 5.24
+   },
+   {
+    "run": 3,
+    "turn": "passport+web",
+    "first_text_s": 24.47,
+    "total_s": 26.26,
+    "status": "completed",
+    "version": "40",
+    "descriptor_read": 0,
+    "descriptor_read_s": 0.0,
+    "item_read": 54,
+    "item_read_s": 3.84,
+    "state_write": 23,
+    "state_write_s": 1.79,
+    "response_store": 4,
+    "response_store_s": 0.3,
+    "calls": 81,
+    "storage_s": 5.93
+   }
+  ]
+ },
+ "means": {
+  "warm-up": {
+   "calls": {
+    "v39": 124,
+    "v40": 68,
+    "difference": -56,
+    "percent": -45.2
+   },
+   "descriptor_read": {
+    "v39": 60,
+    "v40": 4,
+    "difference": -56,
+    "percent": -93.3
+   },
+   "item_read": {
+    "v39": 41,
+    "v40": 41,
+    "difference": 0,
+    "percent": 0.0
+   },
+   "state_write": {
+    "v39": 21,
+    "v40": 21,
+    "difference": 0,
+    "percent": 0.0
+   },
+   "response_store": {
+    "v39": 2,
+    "v40": 2,
+    "difference": 0,
+    "percent": 0.0
+   },
+   "storage_s": {
+    "v39": 8.77,
+    "v40": 5.17,
+    "difference": -3.61,
+    "percent": -41.1
+   },
+   "first_text_s": {
+    "v39": 15.63,
+    "v40": 12.81,
+    "difference": -2.82,
+    "percent": -18.1
+   },
+   "total_s": {
+    "v39": 18.15,
+    "v40": 14.52,
+    "difference": -3.63,
+    "percent": -20.0
+   },
+   "total_s_range": {
+    "v39": [
+     17.39,
+     18.55
+    ],
+    "v40": [
+     14.31,
+     14.83
+    ]
+   }
+  },
+  "privacy": {
+   "calls": {
+    "v39": 102,
+    "v40": 53,
+    "difference": -49,
+    "percent": -48.0
+   },
+   "descriptor_read": {
+    "v39": 49,
+    "v40": 0,
+    "difference": -49,
+    "percent": -100.0
+   },
+   "item_read": {
+    "v39": 34,
+    "v40": 34,
+    "difference": 0,
+    "percent": 0.0
+   },
+   "state_write": {
+    "v39": 15,
+    "v40": 15,
+    "difference": 0,
+    "percent": 0.0
+   },
+   "response_store": {
+    "v39": 4,
+    "v40": 4,
+    "difference": 0,
+    "percent": 0.0
+   },
+   "storage_s": {
+    "v39": 6.69,
+    "v40": 3.8,
+    "difference": -2.89,
+    "percent": -43.2
+   },
+   "first_text_s": {
+    "v39": 7.05,
+    "v40": 4.9,
+    "difference": -2.15,
+    "percent": -30.5
+   },
+   "total_s": {
+    "v39": 9.54,
+    "v40": 6.61,
+    "difference": -2.92,
+    "percent": -30.7
+   },
+   "total_s_range": {
+    "v39": [
+     9.0,
+     9.89
+    ],
+    "v40": [
+     6.45,
+     6.91
+    ]
+   }
+  },
+  "workshop": {
+   "calls": {
+    "v39": 144,
+    "v40": 74,
+    "difference": -70,
+    "percent": -48.6
+   },
+   "descriptor_read": {
+    "v39": 70,
+    "v40": 0,
+    "difference": -70,
+    "percent": -100.0
+   },
+   "item_read": {
+    "v39": 49,
+    "v40": 49,
+    "difference": 0,
+    "percent": 0.0
+   },
+   "state_write": {
+    "v39": 21,
+    "v40": 21,
+    "difference": 0,
+    "percent": 0.0
+   },
+   "response_store": {
+    "v39": 4,
+    "v40": 4,
+    "difference": 0,
+    "percent": 0.0
+   },
+   "storage_s": {
+    "v39": 9.66,
+    "v40": 5.56,
+    "difference": -4.09,
+    "percent": -42.4
+   },
+   "first_text_s": {
+    "v39": 16.16,
+    "v40": 12.5,
+    "difference": -3.66,
+    "percent": -22.7
+   },
+   "total_s": {
+    "v39": 18.78,
+    "v40": 14.51,
+    "difference": -4.27,
+    "percent": -22.7
+   },
+   "total_s_range": {
+    "v39": [
+     15.88,
+     23.69
+    ],
+    "v40": [
+     12.84,
+     17.22
+    ]
+   }
+  },
+  "passport+web": {
+   "calls": {
+    "v39": 158,
+    "v40": 81,
+    "difference": -77,
+    "percent": -48.7
+   },
+   "descriptor_read": {
+    "v39": 77,
+    "v40": 0,
+    "difference": -77,
+    "percent": -100.0
+   },
+   "item_read": {
+    "v39": 54,
+    "v40": 54,
+    "difference": 0,
+    "percent": 0.0
+   },
+   "state_write": {
+    "v39": 23,
+    "v40": 23,
+    "difference": 0,
+    "percent": 0.0
+   },
+   "response_store": {
+    "v39": 4,
+    "v40": 4,
+    "difference": 0,
+    "percent": 0.0
+   },
+   "storage_s": {
+    "v39": 10.41,
+    "v40": 5.99,
+    "difference": -4.42,
+    "percent": -42.5
+   },
+   "first_text_s": {
+    "v39": 26.95,
+    "v40": 25.51,
+    "difference": -1.43,
+    "percent": -5.3
+   },
+   "total_s": {
+    "v39": 29.46,
+    "v40": 27.28,
+    "difference": -2.18,
+    "percent": -7.4
+   },
+   "total_s_range": {
+    "v39": [
+     28.52,
+     30.2
+    ],
+    "v40": [
+     26.26,
+     28.3
+    ]
+   }
+  }
+ }
+}

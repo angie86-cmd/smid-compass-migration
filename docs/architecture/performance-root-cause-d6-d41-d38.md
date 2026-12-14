@@ -2,6 +2,9 @@
 
 **Fecha / Date:** 2026-12-14 · **Candidata / Candidate:** hosted v39, GPT-6.1-terra · **Estado / Status:** solo investigación; **ninguna alternativa implementada**, pendiente de autorización de la Product Owner / investigation only; nothing implemented, awaiting the Product Owner's authorisation.
 
+> **Estado 14.12.2026:** la PO autorizó B1; implementado en la candidata **v40** de Azure DEV. Resultado medido en el apartado 10. Los apartados 1 a 9 describen el estado **anterior** (v38/v39).
+> **Status:** B1 authorised and implemented in DEV candidate **v40**; measured result in section 10. Sections 1 to 9 describe the earlier state.
+
 ## Resumen / Summary
 
 **ES:** La plataforma guarda el estado del workflow con **14 llamadas HTTP secuenciales por cada paso (superstep)** al almacén de estado de Foundry, más unas 30 fijas por turno. La mitad de esas 14 son una consulta de metadatos del almacén que **se repite sin caché**. Un aviso de privacidad, sin ningún modelo, recorre 5 pasos: unas 100 llamadas y unos 6 s de 9 s. El aviso de «resilience DISABLED» es un mensaje de arranque del contenedor y **no tiene relación causal** con esas llamadas. Recomendación: cachear esa consulta de metadatos (cambio pequeño en `host.py`), con una mejora estimada de **2,8 a 3,8 s en cada turno**.
@@ -186,3 +189,44 @@ AppTraces | where tostring(Properties) has "<id>" and Message startswith "Foundr
 - La reproducción local cuenta llamadas, no tiempos.
 - No se miden los ~3 s de «resto» (plataforma, red, carga de historial) ni el primer texto visible.
 - Retención y ubicación de los almacenes de Foundry: según documentación y código, **no verificadas** inspeccionando el servicio.
+
+## 10. Implementación autorizada y resultado medido (v40) / Authorised implementation and measured result
+
+La PO autorizó el 14.12.2026 **solo** la alternativa B1. Implementada en [host.py](../../modernization/agent-framework/src/smid_compass/host.py) (`cache_store_lookups`, commit `4a73f39`) y desplegada en Azure DEV como **v40**. Sin cambios de prompts, agentes, modelo, `store=true`, resiliencia ni persistencia.
+The PO authorised **only** alternative B1 on 2026-12-14. Implemented in `host.py` and deployed to Azure DEV as **v40**. No prompt, agent, model, `store=true`, resilience or persistence change.
+
+### 10.1 Qué se guarda / What is kept
+
+Una huella SHA-256 de (proyecto, nombre del almacén, modo de aislamiento, versión de API), en memoria, máximo 1.024 entradas: únicamente «este almacén existe». No se guarda el descriptor, ningún elemento, contenido, identificador ni estado de sesión. Cada operación de elemento sigue yendo al servicio con sus propias cabeceras, así que la autorización y el aislamiento no cambian. El nombre del almacén incluye el ámbito y la conversación, por lo que dos sesiones, proyectos o almacenes nunca comparten entrada. Pruebas: TC-I2-45 ([test_store_cache.py](../../modernization/agent-framework/tests/mvp/test_store_cache.py)).
+
+La primera vez por tipo de almacén y contenedor se hace una lectura adicional para registrar `item_ttl_seconds` y `user_isolation` (sin nombres).
+
+### 10.2 Medición antes y después / Before and after
+
+Azure DEV, 14.12.2026, 3 sesiones por versión y 4 turnos en streaming cada una; medias. Datos: [d41-before-after.json](evidence/d41-before-after.json); método: [measure_turns.py](evidence/measure_turns.py).
+
+| Turno / Turn | Operaciones v39 → v40 | Almacenamiento (suma, s) | Primer texto visible (s) | Total (s) | Rango total v39 / v40 (s) |
+|---|---|---|---|---|---|
+| Privacidad (fija) | 102 → 53 (−48 %) | 6,69 → 3,80 (−43 %) | 7,05 → 4,90 (−30 %) | 9,54 → 6,61 (**−2,9 s, −31 %**) | 9,0–9,9 / 6,5–6,9 |
+| Talleres | 144 → 74 (−49 %) | 9,66 → 5,56 (−42 %) | 16,16 → 12,50 (−23 %) | 18,78 → 14,51 (−4,3 s, −23 %) | 15,9–23,7 / 12,8–17,2 |
+| Pasaporte + web | 158 → 81 (−49 %) | 10,41 → 5,99 (−43 %) | 26,95 → 25,51 (−5 %) | 29,46 → 27,28 (−2,2 s, −7 %) | 28,5–30,2 / 26,3–28,3 |
+| Primer turno (arranque en frío) | 124 → 68 (−45 %) | 8,77 → 5,17 (−41 %) | 15,63 → 12,81 (−18 %) | 18,15 → 14,52 (−3,6 s, −20 %) | 17,4–18,6 / 14,3–14,8 |
+
+Las lecturas del descriptor pasan de 49–77 por turno a **0** (4 en el primer turno de cada contenedor). Lo atribuible al parche es la reducción de operaciones y de almacenamiento; el total de talleres y pasaporte incluye además la variación de los modelos y de la búsqueda web. El texto sigue apareciendo casi al final de la respuesta. Muestra pequeña (3 por caso): no son percentiles.
+
+**Frente a los criterios del apartado 7, que siguen siendo una propuesta no aprobada:** privacidad y talleres quedarían dentro (≤ 7 s y ≤ 16 s de media; un turno de talleres tardó 17,2 s), pasaporte dentro (≤ 32 s); las llamadas por paso bajan de 14 a unas 7.
+
+### 10.3 Dependencia interna, compatibilidad y rollback / Internal dependency, compatibility and rollback
+
+- Depende de `azure-ai-agentserver-core` **2.3.1b1** (fijada en `constraints.txt`, clase marcada como experimental): sustituye en ejecución `FoundryStateStore.get_or_create` y envuelve `set_item`, `create_item` y `list_keys`; usa el constructor público, que el SDK documenta para omitir la consulta. TC-I2-45 falla si la versión instalada cambia.
+- Al actualizar el SDK o la librería de hosting: revisar si el problema está resuelto (entonces **quitar el parche**), ejecutar TC-I2-45 y repetir la medición.
+- Si un almacén desaparece mientras el contenedor vive (borrado manual), la primera escritura falla (respuesta de contingencia), la caché se vacía y la siguiente petición lo vuelve a crear.
+- **Rollback:** `python scripts/dev_version.py pin 39` (inmediato, sin imagen nueva); o revertir el commit y desplegar.
+
+### 10.4 Riesgo residual del warning (D-38) / Residual risk of the warning
+
+Configuración mantenida. Si el contenedor se detiene de forma brusca durante una respuesta, esa respuesta puede quedar en `in_progress` sin recuperación automática; las demás y el historial no se ven afectados. No se ha observado. El tratamiento en la interfaz pública es el requisito [INT-003](../specs/mvp/requirements.md).
+
+### 10.5 Privacidad y retención / Privacy and retention
+
+Resultados verificados en el servicio: [data-retention-and-deletion.md](data-retention-and-deletion.md).
