@@ -19,7 +19,7 @@ FOUNDRY_PROJECT_ENDPOINT = os.environ.get(
 AGENT_VERSIONS = {
     "SMID-RouterAgent": "12",
     "SMID-PassGuide": "29",
-    "SMID-WorkshopGuide": "12",
+    "SMID-WorkshopGuide": "13",
     "SMID-WebAgent": "7",
     "SMID-SafetyAgent": "15",
     "OutOfScopeAgent": "9",

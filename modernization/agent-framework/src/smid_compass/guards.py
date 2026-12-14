@@ -214,30 +214,39 @@ _WORDS = {
         "ich", "nicht", "und", "der", "die", "das", "ist", "mir", "mein", "meine", "will", "wie", "kann",
         "muss", "einen", "ein", "eine", "mich", "habe", "bin", "was", "wo", "auch", "nur", "noch", "mehr",
         "hallo", "danke", "reisepass", "pass", "brauche", "für", "wann", "gibt", "kostet", "verloren",
+        "gib", "sag", "kennwort", "rezept", "erinnerst", "dir", "dein", "deine",
     },
     "es": {
-        "yo", "no", "que", "qué", "el", "los", "las", "me", "mi", "mis", "quiero", "estoy", "como",
+        "yo", "no", "que", "qué", "el", "los", "las", "mi", "mis", "quiero", "estoy", "como",
         "cómo", "para", "por", "una", "y", "es", "tengo", "puedo", "ya", "más", "mas", "vivir",
         "hola", "gracias", "pasaporte", "taller", "talleres", "necesito", "cedula", "cédula", "calle", "vivo", "correo", "teléfono", "telefono", "dónde", "cuánto", "cuál", "cual", "hago", "perdí",
+        "te", "di", "dame", "dime", "sé", "código", "codigo", "clave", "contraseña", "algún", "algun", "sabes", "tienes", "recuerdas",
+        "recuerda", "diste", "dije", "puedes", "siento", "ayuda", "ayúdame", "ahora", "hacer", "receta",
     },
     "en": {
         "the", "and", "is", "are", "my", "i", "i'm", "how", "what", "when", "where", "which", "does", "can", "could",
         "need", "want", "lost", "passport", "much", "cost", "costs", "please", "hello", "hi", "thanks", "thank", "workshop",
         "workshops", "to", "of", "with", "about", "have", "get", "new", "renew", "long", "take", "takes", "do", "you",
+        "give", "recipe", "remember", "your", "tell", "did", "design",
     },
     "fr": {
         "le", "les", "des", "une", "est", "je", "j'ai", "mon", "ma", "mes", "pour", "comment", "quand", "où", "avec",
         "dans", "qui", "pas", "sur", "vous", "nous", "ce", "cette", "passeport", "perdu", "besoin", "bonjour", "merci",
         "atelier", "ateliers", "combien", "coûte", "puis", "peux", "veux", "faire", "très", "quel", "quelle", "il", "elle",
+        "donne", "moi", "recette", "mot", "passe", "souviens",
     },
 }
 SUPPORTED = ("es", "de", "fr", "en")
+# Characters that (practically) only one of the four languages writes: they identify it even when no listed word is present.
+_MARKS = {"es": "¿¡ñ", "de": "ßäöü", "fr": "çœèêî"}
 
 
 def detect_language(text: str) -> str | None:
     """Return 'es', 'de', 'fr', 'en', or None when the signal is empty, ambiguous or tied."""
-    words = re.findall(r"[a-zäöüßáéíóúñàâçèêëîïôùûœ']+", text.lower())
-    scores = sorted(((sum(w in vocabulary for w in words), lang) for lang, vocabulary in _WORDS.items()), reverse=True)
+    lowered = text.lower()
+    words = re.findall(r"[a-zäöüßáéíóúñàâçèêëîïôùûœ']+", lowered)
+    scores = sorted(((sum(w in vocabulary for w in words) + 2 * any(c in lowered for c in _MARKS.get(lang, "")), lang)
+                     for lang, vocabulary in _WORDS.items()), reverse=True)
     (best, lang), (second, _) = scores[0], scores[1]
     return lang if best > second else None
 

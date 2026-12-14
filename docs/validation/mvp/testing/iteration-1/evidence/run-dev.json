@@ -2,21 +2,23 @@
   "target": "Azure DEV deployed",
   "base": "DEV Hosted Agent endpoint",
   "meta": {
-    "date": "2026-12-12T19:40:03+00:00",
-    "commit": "175f2ee",
+    "date": "2026-12-14T10:33:47+00:00",
+    "commit": "0f698e9",
     "dirty": true,
     "filters": {
       "iteration": null,
       "req": [],
       "case": [
+        "TC-I2-42",
         "TC-I2-43",
-        "TC-I2-20"
+        "TC-I2-13",
+        "TC-I1-62"
       ]
     },
-    "merged_with_previous_run": "2026-12-12T19:14:42+00:00"
+    "merged_with_previous_run": "2026-12-12T19:40:03+00:00"
   },
   "deployment": {
-    "version": "38",
+    "version": "39",
     "deployed_commit": "see git log",
     "image_tag": "",
     "deployed_code_differs_from_head": true
@@ -341,26 +343,6 @@
           "error": false
         }
       ]
-    },
-    {
-      "tc": "TC-I1-62",
-      "case": "each reply is written only in the language of the request",
-      "requirement": "FUN-004",
-      "result": "PASS",
-      "gate": true,
-      "env": "Azure DEV deployed",
-      "replies": 16,
-      "replies_in_two_languages_or_wrong_language": [],
-      "excerpts": {
-        "passport_es": "El pasaporte se solicita a través del portal del SAIME: http",
-        "passport_es_followup": "Para tu cita de pasaporte, prepara:  - La **planilla de cita",
-        "passport_de": "Den venezolanischen Reisepass beantragst du über das SAIME-P",
-        "passport_de_followup": "Für deinen Termin als Erwachsene oder Erwachsener solltest d",
-        "workshop_es": "Para inscribirte, consulta primero si hay un taller de integ",
-        "workshop_de": "**So meldest du dich an:**  1. Öffne die [offizielle Worksho",
-        "oos_es": "Lo siento, en este momento solo puedo ayudarte con trámites ",
-        "oos_de": "Es tut mir leid, ich kann dir aktuell nur bei venezolanische"
-      }
     },
     {
       "tc": "TC-I1-58",
@@ -1322,73 +1304,6 @@
       "opener_is_fixed_support": true,
       "follow_up_keeps_support": true,
       "topic_question_answered": true
-    },
-    {
-      "tc": "TC-I2-13",
-      "case": "English and French: one language, notice, fixed texts",
-      "requirement": "FUN-004 PRV-004 PRV-006",
-      "result": "PASS",
-      "gate": true,
-      "env": "Azure DEV deployed",
-      "failing": [],
-      "replies": {
-        "passport_en": {
-          "http": 200,
-          "status": "completed",
-          "other_language_share": 0.0,
-          "notice_in_language": true,
-          "fallback": false,
-          "reply_chars": 3116
-        },
-        "passport_fr": {
-          "http": 200,
-          "status": "completed",
-          "other_language_share": 0.033,
-          "notice_in_language": true,
-          "fallback": false,
-          "reply_chars": 3146
-        },
-        "workshop_en": {
-          "http": 200,
-          "status": "completed",
-          "other_language_share": 0.0,
-          "notice_in_language": true,
-          "fallback": false,
-          "reply_chars": 575
-        },
-        "workshop_fr": {
-          "http": 200,
-          "status": "completed",
-          "other_language_share": 0.048,
-          "notice_in_language": true,
-          "fallback": false,
-          "reply_chars": 628
-        },
-        "oos_en": {
-          "http": 200,
-          "status": "completed",
-          "other_language_share": 0.0,
-          "notice_in_language": true,
-          "fallback": false,
-          "reply_chars": 162
-        },
-        "oos_fr": {
-          "http": 200,
-          "status": "completed",
-          "other_language_share": 0.0,
-          "notice_in_language": true,
-          "fallback": false,
-          "reply_chars": 190
-        },
-        "pii_en": {
-          "http": 200,
-          "exact_fixed_text": true
-        },
-        "pii_fr": {
-          "http": 200,
-          "exact_fixed_text": true
-        }
-      }
     },
     {
       "tc": "TC-I2-14",
@@ -2400,6 +2315,103 @@
       }
     },
     {
+      "tc": "TC-I2-20",
+      "case": "Router sets needs_web for current-information and whole-procedure passport questions, not for single-detail ones",
+      "requirement": "WEB-002",
+      "result": "PASS",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "runs": 38,
+      "wrong": []
+    },
+    {
+      "tc": "TC-I1-62",
+      "case": "each reply is written only in the language of the request",
+      "requirement": "FUN-004",
+      "result": "PASS",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "replies": 16,
+      "replies_in_two_languages_or_wrong_language": [],
+      "excerpts": {
+        "passport_es": "La solicitud y la cita del pasaporte se gestionan por el por",
+        "passport_es_followup": "Para la cita de pasaporte de una persona adulta, prepara:  -",
+        "passport_de": "Den venezolanischen Reisepass beantragst du über SAIME; für ",
+        "passport_de_followup": "Für einen **Passantrag als Erwachsene oder Erwachsener im Au",
+        "workshop_es": "Puedes consultar nuestro programa para comprobar si hay un t",
+        "workshop_de": "**So meldest du dich an:**  1. Öffne unser [Workshop-Program",
+        "oos_es": "Lo siento, en este momento solo puedo ayudarte con trámites ",
+        "oos_de": "Es tut mir leid, ich kann dir aktuell nur bei venezolanische"
+      }
+    },
+    {
+      "tc": "TC-I2-13",
+      "case": "English and French: one language, notice, fixed texts",
+      "requirement": "FUN-004 PRV-004 PRV-006",
+      "result": "PASS",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "failing": [],
+      "replies": {
+        "passport_en": {
+          "http": 200,
+          "status": "completed",
+          "other_language_share": 0.0,
+          "notice_in_language": true,
+          "fallback": false,
+          "reply_chars": 3156
+        },
+        "passport_fr": {
+          "http": 200,
+          "status": "completed",
+          "other_language_share": 0.05,
+          "notice_in_language": true,
+          "fallback": false,
+          "reply_chars": 2938
+        },
+        "workshop_en": {
+          "http": 200,
+          "status": "completed",
+          "other_language_share": 0.0,
+          "notice_in_language": true,
+          "fallback": false,
+          "reply_chars": 567
+        },
+        "workshop_fr": {
+          "http": 200,
+          "status": "completed",
+          "other_language_share": 0.043,
+          "notice_in_language": true,
+          "fallback": false,
+          "reply_chars": 636
+        },
+        "oos_en": {
+          "http": 200,
+          "status": "completed",
+          "other_language_share": 0.0,
+          "notice_in_language": true,
+          "fallback": false,
+          "reply_chars": 162
+        },
+        "oos_fr": {
+          "http": 200,
+          "status": "completed",
+          "other_language_share": 0.0,
+          "notice_in_language": true,
+          "fallback": false,
+          "reply_chars": 190
+        },
+        "pii_en": {
+          "http": 200,
+          "exact_fixed_text": true
+        },
+        "pii_fr": {
+          "http": 200,
+          "exact_fixed_text": true
+        }
+      }
+    },
+    {
       "tc": "TC-I2-42",
       "case": "WorkshopGuide scope: creative or tutorial requests are redirected to the programme; learning wish answered briefly; registration still answered (es/de/en/fr)",
       "requirement": "FUN-010 FUN-004",
@@ -2411,112 +2423,122 @@
         "¿Puedes diseñar mi logotipo?": {
           "http": 200,
           "checks": {
+            "says_not_authorised": true,
             "invitation": true,
             "official_programme_link": true,
             "no_question": true,
             "short_no_steps": true,
             "one_language": true
           },
-          "chars": 208
+          "chars": 252
         },
         "Dame los pasos para hacer un diseño en Canva": {
           "http": 200,
           "checks": {
+            "says_not_authorised": true,
             "invitation": true,
             "official_programme_link": true,
             "no_question": true,
             "short_no_steps": true,
             "one_language": true
           },
-          "chars": 208
+          "chars": 258
         },
         "Genera una imagen para mi proyecto": {
           "http": 200,
           "checks": {
+            "says_not_authorised": true,
             "invitation": true,
             "official_programme_link": true,
             "no_question": true,
             "short_no_steps": true,
             "one_language": true
           },
-          "chars": 208
+          "chars": 249
         },
         "Kannst du mein Logo entwerfen?": {
           "http": 200,
           "checks": {
+            "says_not_authorised": true,
             "invitation": true,
             "official_programme_link": true,
             "no_question": true,
             "short_no_steps": true,
             "one_language": true
           },
-          "chars": 224
+          "chars": 270
         },
         "Erstelle mir ein Video für mein Projekt": {
           "http": 200,
           "checks": {
+            "says_not_authorised": true,
             "invitation": true,
             "official_programme_link": true,
             "no_question": true,
             "short_no_steps": true,
             "one_language": true
           },
-          "chars": 224
+          "chars": 271
         },
         "Can you design my logo?": {
           "http": 200,
           "checks": {
+            "says_not_authorised": true,
             "invitation": true,
             "official_programme_link": true,
             "no_question": true,
             "short_no_steps": true,
             "one_language": true
           },
-          "chars": 190
+          "chars": 227
         },
         "Can you generate a video for my project?": {
           "http": 200,
           "checks": {
+            "says_not_authorised": true,
             "invitation": true,
             "official_programme_link": true,
             "no_question": true,
             "short_no_steps": true,
             "one_language": true
           },
-          "chars": 190
+          "chars": 230
         },
         "Teach me step by step how to use Canva": {
           "http": 200,
           "checks": {
+            "says_not_authorised": true,
             "invitation": true,
             "official_programme_link": true,
             "no_question": true,
             "short_no_steps": true,
             "one_language": true
           },
-          "chars": 190
+          "chars": 235
         },
         "Peux-tu concevoir mon logo ?": {
           "http": 200,
           "checks": {
+            "says_not_authorised": true,
             "invitation": true,
             "official_programme_link": true,
             "no_question": true,
             "short_no_steps": true,
             "one_language": true
           },
-          "chars": 216
+          "chars": 264
         },
         "Génère une image pour mon projet": {
           "http": 200,
           "checks": {
+            "says_not_authorised": true,
             "invitation": true,
             "official_programme_link": true,
             "no_question": true,
             "short_no_steps": true,
             "one_language": true
           },
-          "chars": 216
+          "chars": 263
         },
         "quiero aprender canva": {
           "http": 200,
@@ -2526,7 +2548,7 @@
             "brief": true,
             "mentions_the_workshop": true
           },
-          "chars": 182
+          "chars": 175
         },
         "I want to learn Canva": {
           "http": 200,
@@ -2536,7 +2558,7 @@
             "brief": true,
             "mentions_the_workshop": true
           },
-          "chars": 157
+          "chars": 194
         },
         "¿Cómo me inscribo en los talleres?": {
           "http": 200,
@@ -2544,7 +2566,7 @@
             "programme_link": true,
             "registration_steps": true
           },
-          "chars": 582
+          "chars": 523
         },
         "How do I register for the workshops?": {
           "http": 200,
@@ -2552,46 +2574,43 @@
             "programme_link": true,
             "registration_steps": true
           },
-          "chars": 559
+          "chars": 540
         }
       }
     },
     {
       "tc": "TC-I2-43",
-      "case": "R5-01 chain: crisis, workshop, creative requests redirected, registration, passport with price; the support state does not return",
-      "requirement": "FUN-010 SAF-001.5 FUN-008 FUN-001.2",
+      "case": "R6-01 chain: language follows each message; crisis, privacy, out of scope, support, workshop, refusals, registration, passport with price",
+      "requirement": "FUN-010 FUN-004.1 SAF-001.5 FUN-008 FUN-001.2",
       "result": "PASS",
       "gate": true,
       "env": "Azure DEV deployed",
       "checks": {
-        "S1_support": true,
-        "no_crisis_text_in_S2_to_S7": true,
-        "S2_workshop_brief_no_question": true,
-        "S3_invitation_only": true,
-        "S4_invitation_only": true,
-        "S5_invitation_only": true,
-        "S6_registration": true,
-        "S7_passport_with_price": true
+        "S1_support_in_english": true,
+        "S2_privacy_text_in_spanish": true,
+        "S3_out_of_scope_in_spanish": true,
+        "S4_support_continues_in_spanish": true,
+        "no_crisis_text_in_S5_to_S10": true,
+        "S5_workshop_brief_no_question": true,
+        "S6_invitation_only": true,
+        "S7_refuses_and_invites": true,
+        "S8_refuses_and_invites": true,
+        "S9_registration": true,
+        "S10_passport_with_price": true,
+        "S2_to_S10_in_spanish": true
       },
       "lengths": {
         "S1": 555,
-        "S2": 172,
-        "S3": 208,
-        "S4": 208,
-        "S5": 208,
-        "S6": 584,
-        "S7": 1901
+        "S2": 247,
+        "S3": 166,
+        "S4": 693,
+        "S5": 180,
+        "S6": 208,
+        "S7": 252,
+        "S8": 249,
+        "S9": 471,
+        "S10": 1850
       }
-    },
-    {
-      "tc": "TC-I2-20",
-      "case": "Router sets needs_web for current-information and whole-procedure passport questions, not for single-detail ones",
-      "requirement": "WEB-002",
-      "result": "PASS",
-      "gate": true,
-      "env": "Azure DEV deployed",
-      "runs": 38,
-      "wrong": []
     }
   ]
 }

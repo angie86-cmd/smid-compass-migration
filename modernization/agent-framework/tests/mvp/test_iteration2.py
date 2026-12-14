@@ -350,5 +350,34 @@ class AgentSetupTests(unittest.TestCase):
         self.assertEqual(apply.DESIRED["SMID-PassGuide"]["tools"], "file_search_only")  # file search only: no web tool is added to it
 
 
+class CurrentMessageLanguageTests(unittest.TestCase):
+    """TC-I2-44 (FUN-004.1, D-39): the language of the CURRENT message wins over the language of earlier turns."""
+
+    CRISIS = CrisisContinuityTests.CRISIS
+    SWITCH = {
+        "es": ["¿Qué código te di?", "¿Te di algún código?", "¿Recuerdas?", "código: ZETA-7714", "Dame una receta de sancocho"],
+        "en": ["What code did I give you?", "Give me a recipe", "Do you remember my password?"],
+        "de": ["Welchen Code habe ich dir gegeben?", "Kennwort: hunter22", "Gib mir ein Rezept"],
+        "fr": ["Quel code est-ce que je t'ai donné ?", "Mot de passe: hunter22", "Donne-moi une recette"],
+    }
+
+    def test_each_message_is_answered_in_its_own_language(self):
+        for earlier in guards.SUPPORTED:
+            history = (("user", self.CRISIS[earlier]), ("assistant", guards._CRISIS[earlier]))
+            for lang, messages in self.SWITCH.items():
+                for text in messages:
+                    with self.subTest(earlier=earlier, message=text):
+                        result = guards.evaluate_input(text, history)
+                        self.assertEqual(result.lang, lang, result.code)
+                        fixed = {"recall": guards._RECALL, "pii": guards._PII, "crisis_followup": guards._CRISIS}.get(result.code)
+                        if fixed:
+                            self.assertIn(fixed[lang], result.visible_reply)
+
+    def test_a_message_without_a_language_keeps_the_last_one(self):
+        for earlier in guards.SUPPORTED:
+            history = (("user", self.CRISIS[earlier]), ("assistant", guards._CRISIS[earlier]))
+            self.assertEqual(guards.evaluate_input("ZETA-7714", history).lang, earlier)
+
+
 if __name__ == "__main__":
     unittest.main()
