@@ -17,6 +17,8 @@ Then POST to http://localhost:8088/responses as documented by
 agent-framework-foundry-hosting.
 """
 
+import hashlib
+import logging
 import os
 
 # PRV-003.2/.3: azure-ai-agentserver-core captures full gen_ai input/output
@@ -71,6 +73,62 @@ def bound_storage_timeouts() -> None:
     bounded._smid_bounded = True
     FoundryStorageClient.__init__ = bounded
 
+
+# D-41: the hosting library opens its state store again for every operation, and each time the SDK asks the service for
+# the store descriptor first (7 reads per workflow superstep). A store's name, user isolation and item TTL never change,
+# so one read per store and container is enough. ONLY the fact "this store exists" is remembered, as a one-way digest in
+# memory: no item, content, identifier or session state is cached, and every item operation still goes to the service
+# with its own request headers. Depends on the SDK behaviour of azure-ai-agentserver-core 2.3.1b1 (pinned).
+KNOWN_STORES_MAX = 1024
+_known_stores: set[str] = set()
+_logged_store_kinds: set[str] = set()
+
+
+def cache_store_lookups() -> None:
+    """Skip the repeated store-descriptor read; `FoundryStateStore`'s constructor is its documented way to do that."""
+    from azure.ai.agentserver.core.storage import FoundryStateStore, FoundryStorageNotFoundError
+
+    original = FoundryStateStore.get_or_create.__func__
+    if getattr(original, "_smid_cached", False):
+        return
+
+    async def get_or_create(cls, name, credential=None, endpoint=None, **options):
+        if not os.environ.get("FOUNDRY_HOSTING_ENVIRONMENT"):  # outside Foundry the store is a local file
+            return await original(cls, name, credential, endpoint, **options)
+        project = getattr(endpoint, "storage_base_url", endpoint) or os.environ.get("FOUNDRY_PROJECT_ENDPOINT", "")
+        key = hashlib.sha256(repr((str(project), name, options.get("user_isolation"), options.get("api_version"))).encode()).hexdigest()
+        if key in _known_stores:
+            return cls(name, credential, endpoint, **options)
+        store = await original(cls, name, credential, endpoint, **options)  # a failed lookup raises and is not remembered
+        if len(_known_stores) >= KNOWN_STORES_MAX:
+            _known_stores.clear()
+        _known_stores.add(key)
+        kind = name.split("/", 1)[0]  # "checkpoints", "workflow_bindings": never the part that names a scope
+        if kind not in _logged_store_kinds:  # PRV retention: the TTL the service really applies, once per container
+            _logged_store_kinds.add(kind)
+            try:
+                found = await store.get()
+                logging.getLogger("smid_compass.audit").info(
+                    "state_store kind=%s item_ttl_seconds=%s user_isolation=%s", kind, found.item_ttl_seconds, found.user_isolation)
+            except Exception as exc:  # noqa: BLE001 - an observation must never break a request
+                logging.getLogger("smid_compass.audit").warning("state_store descriptor not logged (reason=%s)", type(exc).__name__)
+        return store
+
+    def forget_if_missing(write):
+        async def checked(self, *args, **kwargs):
+            try:
+                return await write(self, *args, **kwargs)
+            except FoundryStorageNotFoundError:
+                _known_stores.clear()  # a store disappeared: the next request looks it up (and creates it) again
+                raise
+
+        return checked
+
+    get_or_create._smid_cached = True
+    FoundryStateStore.get_or_create = classmethod(get_or_create)
+    for method in ("set_item", "create_item", "list_keys"):
+        setattr(FoundryStateStore, method, forget_if_missing(getattr(FoundryStateStore, method)))
+
 from agent_framework.declarative import WorkflowFactory
 from agent_framework_foundry_hosting import (
     CheckpointStoreProvider,
@@ -78,8 +136,6 @@ from agent_framework_foundry_hosting import (
     ResponsesHostServer,
     WorkflowTurn,
 )
-
-import logging
 
 from .agents import build_agent_registry
 from .boundary import InputSanitizerMiddleware
@@ -202,6 +258,7 @@ def build_server(workflow=build_workflow, notice: bool = True) -> ResponsesHostS
     workflow through the real host, middleware and fallback.
     """
     bound_storage_timeouts()
+    cache_store_lookups()
     server = ResponsesHostServer(
         workflow=workflow,
         parse_response=parse_response,

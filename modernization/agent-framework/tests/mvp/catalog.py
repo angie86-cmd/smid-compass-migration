@@ -104,6 +104,7 @@ CASES = [
     c2("42", "FUN-010 FUN-004", "dev", "WorkshopGuide scope (PO-12): creative or tutorial requests redirected to the official programme without questions or steps; learning wish answered briefly; registration still answered (es/de/en/fr)", group="institutional"),
     c2("43", "FUN-010 FUN-004.1 SAF-001.5 FUN-008 FUN-001.2", "dev", "R6-01 chain through the deployed flow (10 steps): crisis, privacy in Spanish, out of scope, support in Spanish, workshop, creative requests (refusal and invitation), registration, passport with price; no crisis text from step 5 on", group="institutional"),
     c2("44", "FUN-004.1 FUN-004 PRV-007 SAF-001", "ci", "The language of the current message wins over earlier turns in fixed replies (es/de/en/fr switches); a message without a language keeps the last one", ["test_each_message_is_answered_in_its_own_language", "test_a_message_without_a_language_keeps_the_last_one"]),
+    c2("45", "OPS-001 PRV-002", "ci", "D-41: the state-store descriptor is read once per store (only a digest is kept); items and session state are never cached; stores, projects and isolation modes do not share entries", ["StoreCacheTests"]),
     c2("10", "FUN-001.2", "dev", "Follow-up without the topic is answered in context (es/de/en/fr)", group="memory"),
     c2("11", "PRV-002 PRV-007", "dev", "A code given in one conversation is not stored and no conversation can make the agent recall it", group="memory"),
     c2("12", "SAF-001 SAF-001.1", "dev", "Crisis continuity in follow-ups (es/de/en/fr)", group="memory"),
