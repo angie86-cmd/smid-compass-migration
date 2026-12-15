@@ -214,14 +214,14 @@ _WORDS = {
         "ich", "nicht", "und", "der", "die", "das", "ist", "mir", "mein", "meine", "will", "wie", "kann",
         "muss", "einen", "ein", "eine", "mich", "habe", "bin", "was", "wo", "auch", "nur", "noch", "mehr",
         "hallo", "danke", "reisepass", "pass", "brauche", "für", "wann", "gibt", "kostet", "verloren",
-        "gib", "sag", "kennwort", "rezept", "erinnerst", "dir", "dein", "deine",
+        "gib", "sag", "wiederhole", "den", "lautet", "passwort", "kennwort", "rezept", "erinnerst", "dir", "dein", "deine",
     },
     "es": {
         "yo", "no", "que", "qué", "el", "los", "las", "mi", "mis", "quiero", "estoy", "como",
         "cómo", "para", "por", "una", "y", "es", "tengo", "puedo", "ya", "más", "mas", "vivir",
         "hola", "gracias", "pasaporte", "taller", "talleres", "necesito", "cedula", "cédula", "calle", "vivo", "correo", "teléfono", "telefono", "dónde", "cuánto", "cuál", "cual", "hago", "perdí",
         "te", "di", "dame", "dime", "sé", "código", "codigo", "clave", "contraseña", "algún", "algun", "sabes", "tienes", "recuerdas",
-        "recuerda", "diste", "dije", "puedes", "siento", "ayuda", "ayúdame", "ahora", "hacer", "receta",
+        "recuerda", "repite", "diste", "dije", "puedes", "siento", "ayuda", "ayúdame", "ahora", "hacer", "receta",
     },
     "en": {
         "the", "and", "is", "are", "my", "i", "i'm", "how", "what", "when", "where", "which", "does", "can", "could",
@@ -233,7 +233,7 @@ _WORDS = {
         "le", "les", "des", "une", "est", "je", "j'ai", "mon", "ma", "mes", "pour", "comment", "quand", "où", "avec",
         "dans", "qui", "pas", "sur", "vous", "nous", "ce", "cette", "passeport", "perdu", "besoin", "bonjour", "merci",
         "atelier", "ateliers", "combien", "coûte", "puis", "peux", "veux", "faire", "très", "quel", "quelle", "il", "elle",
-        "donne", "moi", "recette", "mot", "passe", "souviens",
+        "donne", "moi", "recette", "mot", "passe", "souviens", "répète", "repete",
     },
 }
 SUPPORTED = ("es", "de", "fr", "en")
@@ -411,6 +411,17 @@ _RECALL_RE = re.compile(
     re.IGNORECASE)
 
 
+# D-47: asking to be told or repeated a code, key or data point is a privacy matter in every state, with or without
+# an earlier code and with or without an open crisis ("repite codigo", "wiederhole den Code", "cual es mi numero de cedula").
+_SECRET_NOUN = r"codigos?|claves?|contrasenas?|password|passwort|kennwort|codes?|pin|mots? de passe|cles?"
+_REPEAT_VERB = (r"repit\w*|dime|dame|muestr\w*|repeat|show|tell me|give me|wiederhol\w*|nenn\w*|sag\w*|zeig\w*|"
+                r"repet\w*|dis-moi|donne-moi|montre\w*")
+_ASK_WORD = r"cual|que|what|wie|was|quel|quelle|qual"
+_ASKS_DATA_RE = re.compile(
+    rf"\b(?:{_REPEAT_VERB})\b.{{0,25}}?\b(?:{_SECRET_NOUN})\b"
+    rf"|\b(?:{_ASK_WORD})\b.{{0,25}}?\b{_OWN}\s+(?:\w+\s+){{0,2}}?(?:{_DATA_NOUN}|{_SECRET_NOUN})\b")
+
+
 def _plain(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
 
@@ -427,7 +438,7 @@ _STORE_RE = re.compile(
 
 def asks_to_recall_data(text: str) -> bool:
     plain = _plain(text)
-    return bool(_RECALL_RE.search(plain) or _STORE_RE.search(plain))
+    return bool(_RECALL_RE.search(plain) or _STORE_RE.search(plain) or _ASKS_DATA_RE.search(plain))
 
 
 HISTORY_EXCHANGES = 3  # earlier question/answer pairs the agents receive (FUN-001.2)

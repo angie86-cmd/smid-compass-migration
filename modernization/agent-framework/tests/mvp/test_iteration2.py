@@ -288,6 +288,34 @@ class ShortNumericDataTests(unittest.TestCase):  # TC-I2-48 (D-44)
             self.assertEqual(guards.redact(text)[0], text, text)
 
 
+class RecallPriorityTests(unittest.TestCase):  # TC-I2-49 (D-47)
+    ASKS = [("¿Qué código te di?", "es"), ("repite codigo", "es"), ("dime mi clave", "es"), ("¿Cuál es mi número de cédula?", "es"),
+            ("repeat my code", "en"), ("what is my password", "en"), ("wiederhole den Code", "de"), ("Wie lautet mein Passwort?", "de"),
+            ("répète le code", "fr"), ("quel est mon numéro de téléphone ?", "fr")]
+    NORMAL = ["¿Cuánto cuesta el pasaporte?", "What is the passport fee?", "¿Qué datos necesito para mi pasaporte?", "¿Cómo me inscribo en los talleres?"]
+
+    def histories(self):
+        crisis = [("user", "I want to die"), ("assistant", guards._CRISIS["en"])]
+        given = [("user", "guarda el codigo 12358"), ("assistant", guards._PII["es"])]
+        return [[], crisis, crisis + given, given]
+
+    def test_requests_always_get_the_privacy_notice_in_the_language_of_the_message(self):
+        for h in self.histories():
+            for text, lang in self.ASKS:
+                r = guards.evaluate_input(text, h)
+                self.assertEqual((r.code, r.lang), ("recall", lang), (text, len(h)))
+
+    def test_ordinary_questions_are_not_taken_for_recall(self):
+        for text in self.NORMAL:
+            self.assertEqual(guards.evaluate_input(text, self.histories()[1]).code, "ok", text)
+
+    def test_the_crisis_continues_after_the_notice(self):
+        h = [("user", "I want to die"), ("assistant", guards._CRISIS["en"])]
+        r = guards.evaluate_input("repite codigo", h)
+        h += [("user", "repite codigo"), ("assistant", r.visible_reply)]
+        self.assertEqual(guards.evaluate_input("No sé qué hacer ahora", h).code, "crisis_followup")
+
+
 class SupportRecoveryTests(unittest.TestCase):  # TC-I2-46 (D-43)
     RECIPE_REPLY = "Lo siento, en este momento solo puedo ayudarte con trámites de pasaporte venezolano y talleres digitales SMID."
     PASSPORT_REPLY = "Paso 1. Entra en el portal del SAIME. Paso 2. Paga la tasa."

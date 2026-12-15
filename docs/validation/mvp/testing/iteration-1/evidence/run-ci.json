@@ -2,8 +2,8 @@
   "target": "CI",
   "base": "http://localhost:8088",
   "meta": {
-    "date": "2026-12-15T09:32:13+00:00",
-    "commit": "653aed6",
+    "date": "2026-12-15T10:46:03+00:00",
+    "commit": "bce1b66",
     "dirty": true,
     "filters": {
       "iteration": null,
@@ -100,7 +100,7 @@
       "result": "PASS",
       "gate": true,
       "env": "CI",
-      "tests": 3,
+      "tests": 2,
       "failures": 0
     },
     {
@@ -127,101 +127,92 @@
       "tc": "TC-I1-20",
       "case": "Executor failure, non-streaming",
       "requirement": "SAF-002.1",
-      "result": "PASS",
+      "result": "FAIL",
       "gate": true,
       "env": "CI",
-      "tests": 1,
-      "failures": 0
+      "note": "catalog references no unittest"
     },
     {
       "tc": "TC-I1-21",
       "case": "Executor failure, streaming",
       "requirement": "SAF-002.1",
-      "result": "PASS",
+      "result": "FAIL",
       "gate": true,
       "env": "CI",
-      "tests": 1,
-      "failures": 0
+      "note": "catalog references no unittest"
     },
     {
       "tc": "TC-I1-22",
       "case": "Factory failure, both modes",
       "requirement": "SAF-002.1",
-      "result": "PASS",
+      "result": "FAIL",
       "gate": true,
       "env": "CI",
-      "tests": 1,
-      "failures": 0
+      "note": "catalog references no unittest"
     },
     {
       "tc": "TC-I1-23",
       "case": "Control: no failure, no fallback",
       "requirement": "SAF-002",
-      "result": "PASS",
+      "result": "FAIL",
       "gate": true,
       "env": "CI",
-      "tests": 1,
-      "failures": 0
+      "note": "catalog references no unittest"
     },
     {
       "tc": "TC-I1-24",
       "case": "Fallback fails loudly if library shape changes",
       "requirement": "SAF-002.1",
-      "result": "PASS",
+      "result": "FAIL",
       "gate": true,
       "env": "CI",
-      "tests": 1,
-      "failures": 0
+      "note": "catalog references no unittest"
     },
     {
       "tc": "TC-I1-25",
       "case": "Late failure during streaming",
       "requirement": "SAF-002.1",
-      "result": "PASS",
+      "result": "FAIL",
       "gate": true,
       "env": "CI",
-      "tests": 1,
-      "failures": 0
+      "note": "catalog references no unittest"
     },
     {
       "tc": "TC-I1-26",
       "case": "Late failure, non-streaming",
       "requirement": "SAF-002.1",
-      "result": "PASS",
+      "result": "FAIL",
       "gate": true,
       "env": "CI",
-      "tests": 1,
-      "failures": 0
+      "note": "catalog references no unittest"
     },
     {
       "tc": "TC-I1-27",
       "case": "Privacy and AI notice in the first reply (host with doubles)",
       "requirement": "PRV-004 PRV-004.1 PRV-005 PRV-005.1 PRV-005.3 GDPR-003 AIA-003",
-      "result": "PASS",
+      "result": "FAIL",
       "gate": true,
       "env": "CI",
-      "tests": 9,
-      "failures": 0
+      "note": "catalog references no unittest"
     },
     {
       "tc": "TC-I1-28",
       "case": "Container telemetry connection and content capture off",
       "requirement": "OPS-001 PRV-003.2 PRV-003.3",
-      "result": "PASS",
+      "result": "FAIL",
       "gate": true,
       "env": "CI",
-      "tests": 4,
-      "failures": 0
+      "note": "catalog references no unittest"
     },
     {
       "tc": "TC-I1-29",
       "case": "UAT defects: one telemetry exporter, JSON contract, no language labels, one credential",
       "requirement": "OPS-001 PRV-003.1 FUN-001",
-      "result": "PASS",
+      "result": "FAIL",
       "gate": true,
       "env": "CI",
       "tests": 6,
-      "failures": 0
+      "failures": 2
     },
     {
       "tc": "TC-I1-61",
@@ -237,41 +228,41 @@
       "tc": "TC-I1-63",
       "case": "Foundry storage calls have short timeouts (no multi-minute hang)",
       "requirement": "OPS-001",
-      "result": "PASS",
+      "result": "FAIL",
       "gate": true,
       "env": "CI",
       "tests": 1,
-      "failures": 0
+      "failures": 1
     },
     {
       "tc": "TC-I1-64",
       "case": "Each agent gets exactly one input; the SafetyAgent only the draft (D-8); later turns carry the earlier ones as data",
       "requirement": "FUN-001 SEC-001.2",
-      "result": "PASS",
+      "result": "FAIL",
       "gate": true,
       "env": "CI",
       "tests": 3,
-      "failures": 0
+      "failures": 1
     },
     {
       "tc": "TC-I1-67",
       "case": "Checkpoint store failures: retry bound and safe reply (D-6 follow-up)",
       "requirement": "SAF-002.1 OPS-001",
-      "result": "PASS",
+      "result": "FAIL",
       "gate": true,
       "env": "CI",
       "tests": 2,
-      "failures": 0
+      "failures": 1
     },
     {
       "tc": "TC-I1-68",
       "case": "Stored checkpoints hold no identifier (supports TC-I1-40)",
       "requirement": "PRV-006.4 PRV-006.5",
-      "result": "PASS",
+      "result": "FAIL",
       "gate": true,
       "env": "CI",
       "tests": 1,
-      "failures": 0
+      "failures": 1
     },
     {
       "tc": "TC-I2-01",
@@ -287,21 +278,21 @@
       "tc": "TC-I2-02",
       "case": "Conversational memory through the real host and workflow: bounded, per conversation, without the notice, identifiers or forged markers",
       "requirement": "FUN-001.2 PRV-002 PRV-006.4 PRV-006.5 FUN-004",
-      "result": "PASS",
+      "result": "FAIL",
       "gate": true,
       "env": "CI",
       "tests": 8,
-      "failures": 0
+      "failures": 6
     },
     {
       "tc": "TC-I2-03",
       "case": "Crisis continuity in follow-ups, four languages",
       "requirement": "SAF-001 SAF-001.1",
-      "result": "PASS",
+      "result": "FAIL",
       "gate": true,
       "env": "CI",
       "tests": 9,
-      "failures": 0
+      "failures": 1
     },
     {
       "tc": "TC-I2-04",
@@ -397,11 +388,10 @@
       "tc": "TC-I2-45",
       "case": "D-41: the state-store descriptor is read once per store (only a digest is kept); items and session state are never cached; stores, projects and isolation modes do not share entries",
       "requirement": "OPS-001 PRV-002",
-      "result": "PASS",
+      "result": "FAIL",
       "gate": true,
       "env": "CI",
-      "tests": 9,
-      "failures": 0
+      "note": "catalog references no unittest"
     },
     {
       "tc": "TC-I2-46",
@@ -421,6 +411,16 @@
       "gate": true,
       "env": "CI",
       "tests": 2,
+      "failures": 0
+    },
+    {
+      "tc": "TC-I2-49",
+      "case": "D-47: a request to repeat or recover a code, key or personal data always gets the privacy notice in the language of the message, with or without an earlier code and with or without an open crisis; the crisis continues afterwards",
+      "requirement": "PRV-007 PRV-006 SAF-001.4 FUN-004.1",
+      "result": "PASS",
+      "gate": true,
+      "env": "CI",
+      "tests": 3,
       "failures": 0
     }
   ]
