@@ -13,7 +13,7 @@ The nonprofit migration and Microsoft Agent Framework modernization are implemen
 
 | Item | Current status |
 |---|---|
-| DEV candidate | Framework v40, GPT-6.1-terra (2026-10-26), Global Standard |
+| DEV candidate | Framework v41, GPT-6.1-terra (2026-10-26), Global Standard |
 | Rollback baseline | Framework v23, GPT-4.1-mini (2025-04-14) |
 | Embeddings | text-embedding-3-small, unchanged |
 | Languages | Spanish, German, English, French |
@@ -24,7 +24,7 @@ The nonprofit migration and Microsoft Agent Framework modernization are implemen
 
 ### Current DEV agents / Agentes actuales
 
-The Microsoft Agent Framework v40 orchestrates the following six prompt agents, pinned to their GPT-6.1-terra versions:
+The Microsoft Agent Framework v41 orchestrates the following six prompt agents, pinned to their GPT-6.1-terra versions:
 
 | Agent | Version | Responsibility |
 |---|---:|---|
@@ -35,7 +35,7 @@ The Microsoft Agent Framework v40 orchestrates the following six prompt agents, 
 | SMID-SafetyAgent | 15 | Safety review and response protection |
 | OutOfScopeAgent | 9 | Out-of-scope requests |
 
-`smid-compass-agent-framework` v40 is the orchestrator. The legacy `smid-compass-agent` prototype is not part of this active flow. Web Search is restricted to SMID-WebAgent.
+`smid-compass-agent-framework` v41 is the orchestrator. The legacy `smid-compass-agent` prototype is not part of this active flow. Web Search is restricted to SMID-WebAgent.
 
 Source of version pins: [framework configuration](modernization/agent-framework/src/smid_compass/config.py). The historical source inventory below is preserved separately.
 
