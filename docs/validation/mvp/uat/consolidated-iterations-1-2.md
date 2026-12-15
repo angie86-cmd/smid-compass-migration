@@ -223,6 +223,19 @@ R7-02 y R7-03: incompletos; no se declara aceptación integral de D-43/D-44.
 
 Identificador operativo de sesión reservado fuera del repositorio para investigación en DEV. No se ha inspeccionado la sesión ni verificado la persistencia mediante esta actualización. Aceptación formal pendiente.
 
+## Decisión de Product Owner — 15.12.2026 / PO decision
+
+**v42 (GPT-6.1-terra): aceptación condicionada exclusivamente para piloto interno en Azure DEV.** Se cierra el ciclo de correcciones de diciembre y se suspenden nuevas iteraciones y campañas hasta enero de 2027. La decisión no equivale a aceptación definitiva de las iteraciones 1 y 2 ni a autorización de lanzamiento público.
+
+- Se mantienen íntegros los resultados UAT: 14 PASS, 1 FAIL, 3 NOT RUN. R7-01.2 sigue FAIL; no se cierra el defecto.
+- Justificación PO: aunque el aviso de privacidad fue inconsistente, en la evidencia observada no se devolvió el código solicitado. Esto no demuestra protección universal ni eliminación efectiva de todos los datos.
+- **Observación durante el piloto:** recopilar feedback de los miembros internos sobre R7-01.2, especialmente si el aviso incorrecto persiste en turnos posteriores o si el asistente recupera espontáneamente la respuesta de privacidad dentro de la misma conversación. Registrar secuencia de entradas ficticias, idioma, respuesta y recurrencia, sin datos personales ni identificadores operativos en el repositorio. Una recuperación conversacional no implica que el defecto esté corregido en el software.
+- Presentación prevista en la Asamblea General del 15.12.2026 a las 19:00. Acceso previsto mediante el subdominio existente `compass-dev.savemyidentity.org`, sujeto a verificar versión activa, integración, aislamiento y restricción a miembros autorizados. Usar exclusivamente datos ficticios.
+- En enero de 2027: revisar feedback, evaluar recurrencia y priorizar correcciones, pruebas pendientes y requisitos de privacidad/retención antes de la aceptación definitiva y publicación en Linktree.
+- No se autoriza PROD, publicación pública definitiva ni merge por esta decisión. Si se observa divulgación de datos o un fallo de seguridad relevante, suspender el uso afectado y reevaluar el piloto.
+
+**EN:** PO accepts v42 with known limitations for internal DEV testing only. December development and campaigns stop; review resumes in January 2027. R7-01.2 remains FAIL and the three NOT RUN steps remain unchanged. Observe whether the incorrect privacy response persists or recovers in later turns of the same conversation, using synthetic data only. No public release approval.
+
 ## Trazabilidad con la versión anterior de la guía (28 casos) / Traceability to the previous 28-case guide
 
 | Caso nuevo | Sustituye a |
