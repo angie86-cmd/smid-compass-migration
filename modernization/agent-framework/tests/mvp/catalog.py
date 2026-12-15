@@ -130,6 +130,7 @@ CASES += [
     Case("TC-WEB-03", ("FUN-001",), 2, ("pilot",), "Hosted Agent v42 response", group="pilot"),
     Case("TC-WEB-04", ("PRV-002",), 2, ("pilot",), "Two independent member sessions", group="pilot"),
     Case("TC-WEB-05", ("PRV-003.1",), 2, ("pilot",), "No conversational content in web application logs", group="pilot"),
+    Case("TC-WEB-06", ("FUN-001", "PRV-002", "PRV-003.1"), 2, ("visual",), "Assembly UI: original logo, notices, mobile layout, processing and new conversation", group="pilot_visual"),
 ]
 
 BY_ID = {x.id: x for x in CASES}

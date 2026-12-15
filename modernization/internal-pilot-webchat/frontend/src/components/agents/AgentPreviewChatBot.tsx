@@ -124,6 +124,7 @@ export function AgentPreviewChatBot({
         // Empty div needed for proper animation when transitioning to non-empty state
         <div />
       )}
+      {chatContext.isResponding && <div className={styles.processing} role="status" aria-live="polite"><span className={styles.processingDot} aria-hidden="true" />SMID Compass está preparando tu respuesta…</div>}
       <div className={styles.inputContainer}>
         <ChatInput
           currentUserMessage={currentUserMessage}

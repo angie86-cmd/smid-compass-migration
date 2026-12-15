@@ -21,7 +21,7 @@ export interface IAgentIconProps {
 }
 
 export function AgentIcon({
-  iconName = "Avatar_Default.svg",
+  iconName = "SMID_Logo.jpg",
   iconClassName,
   alt = "",
 }: IAgentIconProps): ReactNode {
@@ -30,7 +30,7 @@ export function AgentIcon({
       <img
         alt={alt}
         className={iconClassName ?? styles.icon}
-        src={`static/assets/template-images/${iconName}`}
+        src={`/static/assets/${iconName}`}
       />
     </div>
   );

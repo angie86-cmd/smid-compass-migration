@@ -1,0 +1,61 @@
+{
+  "target": "DEV assembly UI",
+  "base": "https://compass-dev.savemyidentity.org",
+  "meta": {
+    "date": "2026-12-15T16:26:43+00:00",
+    "commit": "baea049",
+    "dirty": true,
+    "filters": {
+      "iteration": null,
+      "req": [],
+      "case": []
+    }
+  },
+  "deployment": {
+    "web_revision": "smid-compass-chat-dev--pilot-v3",
+    "web_image": "smidcompassdeva5bc33.azurecr.io/smid-compass-chat:pilot-v3",
+    "web_image_digest": "sha256:57e7a80157f125d28bae06277fac5a890d6689f5fef80123850a97dd96b88277",
+    "acr_task": "dt1k",
+    "rollback_revision_retained": "smid-compass-chat-dev--pilot-v2",
+    "agent_version": "42",
+    "agent_version_evidence": "Unchanged server guard and successful rendered responses; see pilot-v3-observation.json"
+  },
+  "rows": [
+    {
+      "tc": "TC-WEB-06",
+      "case": "Assembly UI smoke / Interfaz Asamblea",
+      "requirement": "FUN-001 PRV-002 PRV-003.1",
+      "result": "PASS",
+      "gate": true,
+      "env": "DEV assembly UI",
+      "checks": {
+        "logo_byte_identical": true,
+        "direct_access": true,
+        "js_css_loaded": true,
+        "spanish_content": true,
+        "backend_unchanged": true,
+        "inherited_cross_user_isolation": true,
+        "console_logs_without_test_content": true,
+        "logo_header_and_assistant_avatar_visible": true,
+        "exact_privacy_and_internal_notices_visible": true,
+        "spanish_placeholder_and_disclaimer_visible": true,
+        "processing_indicator_visible": true,
+        "new_conversation_clears_ui": true,
+        "reply_after_new_conversation_succeeds": true,
+        "prior_colombian_prompt_absent_after_reset": true,
+        "mobile_notices_input_and_answer_usable": true,
+        "mobile_no_horizontal_overflow_observed": true,
+        "v42_guarded_reply_rendered": true
+      },
+      "logo_sha256": "30dd201d9a3208758864d966316141dfd4e59d9ce1c168a4b28843dfcaf5904e",
+      "viewport": {
+        "desktop_window": "1280 x 752",
+        "responsive_content": "400 x 544"
+      },
+      "log_bytes": 863,
+      "content_hits": 0,
+      "reused_evidence": "run-pilot.json TC-WEB-04; unchanged app.py from baea049",
+      "scope": "Two synthetic UI requests separated by New conversation; no full integration suite, UAT, regression, RBAC or framework changes"
+    }
+  ]
+}

@@ -1,12 +1,13 @@
+param([ValidateSet('smid-compass-chat-dev--pilot-v2', 'smid-compass-chat-dev--o8wcwk5')][string]$Revision = 'smid-compass-chat-dev--pilot-v2')
 $ErrorActionPreference = 'Stop'
-# Restore the retained Hello World template, keeping the domain, certificate and secrets.
-# Restaura Hello World conservando dominio, certificado y secretos.
+# Restore the functional pilot-v2 by default; optionally the original Hello World.
+# Restaura pilot-v2 por defecto; Hello World es opcional. Conserva dominio y secretos.
 $app = az containerapp show -g rg-smid-compass-dev -n smid-compass-chat-dev -o json | ConvertFrom-Json
 if ($LASTEXITCODE) { throw 'Cannot read DEV app' }
-$old = az containerapp revision show -g rg-smid-compass-dev -n smid-compass-chat-dev --revision smid-compass-chat-dev--o8wcwk5 -o json | ConvertFrom-Json
+$old = az containerapp revision show -g rg-smid-compass-dev -n smid-compass-chat-dev --revision $Revision -o json | ConvertFrom-Json
 if ($LASTEXITCODE) { throw 'Cannot read retained revision' }
 $old.properties.template.revisionSuffix = 'rollback-' + (Get-Date -Format 'MMddHHmmss')
-$app.properties.configuration.ingress.targetPort = 80
+$app.properties.configuration.ingress.targetPort = if ($Revision -eq 'smid-compass-chat-dev--o8wcwk5') { 80 } else { 8080 }
 $secrets = az rest --method post --url "https://management.azure.com$($app.id)/listSecrets?api-version=2025-01-01" -o json | ConvertFrom-Json
 if ($LASTEXITCODE) { throw 'Cannot read existing secrets' }
 $app.properties.configuration.secrets = $secrets.value

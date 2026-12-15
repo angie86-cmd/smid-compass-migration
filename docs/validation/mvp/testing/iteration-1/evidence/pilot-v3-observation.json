@@ -1,0 +1,25 @@
+{
+  "case": "TC-WEB-06",
+  "date": "2026-12-15T16:26:33.248549+00:00",
+  "revision": "smid-compass-chat-dev--pilot-v3",
+  "method": "Automated native Chrome UI actions and accessibility/screenshot observation through Computer Use, in the second user-provided window. No screenshots with browser chrome saved to repository.",
+  "viewport": {
+    "desktop_window": "1280 x 752",
+    "responsive_content": "400 x 544"
+  },
+  "checks": {
+    "logo_header_and_assistant_avatar_visible": true,
+    "exact_privacy_and_internal_notices_visible": true,
+    "spanish_placeholder_and_disclaimer_visible": true,
+    "processing_indicator_visible": true,
+    "new_conversation_clears_ui": true,
+    "reply_after_new_conversation_succeeds": true,
+    "prior_colombian_prompt_absent_after_reset": true,
+    "mobile_notices_input_and_answer_usable": true,
+    "mobile_no_horizontal_overflow_observed": true,
+    "v42_guarded_reply_rendered": true
+  },
+  "version_basis": "Unchanged server app.py explicitly creates v42 sessions and only returns text when agent_reference.version equals 42. A rendered nonempty successful response was observed. No additional cross-user integration rerun.",
+  "synthetic_requests": 2,
+  "limitations": "Mobile check uses Chrome responsive viewport, not a physical handset. No UAT or quality/regression campaign. Latency remains a January item."
+}

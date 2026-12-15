@@ -8,7 +8,7 @@ export function ThemeProvider({ children }: PropsWithChildren): JSX.Element {
 
   return (
     <ThemeContext.Provider value={themeContext}>
-      <FluentProvider theme={themeContext.themeStyles}>
+      <FluentProvider theme={{ ...themeContext.themeStyles, colorBrandBackground: "#0074b8", colorBrandBackgroundHover: "#005e96", colorBrandForeground1: "#006da8" }}>
         {children}
       </FluentProvider>
     </ThemeContext.Provider>

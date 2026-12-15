@@ -29,7 +29,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
 
   return (
     <ChatInputFluent
-      aria-label="Chat Input"
+      aria-label="Escribe tu mensaje aquí"
       charactersRemainingMessage={(_value: number) => ``} // needed per fluentui-copilot API
       data-testid="chat-input"
       disableSend={isGenerating}
@@ -44,7 +44,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
       onSubmit={() => {
         onMessageSend(inputText ?? "");
       }}
-      placeholderValue="Type your message here..."
+      placeholderValue="Escribe tu mensaje aquí..."
     >
       <ImperativeControlPlugin ref={controlRef} />
     </ChatInputFluent>
