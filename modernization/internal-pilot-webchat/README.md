@@ -1,58 +1,89 @@
-# Internal DEV pilot / Piloto interno DEV
+# DEV web pilot / Piloto web DEV
 
-**NO-GO, 15.12.2026.** The web channel is deployed but chat is blocked. El canal web esta desplegado pero el chat esta bloqueado.
+Status / Estado: **GO for the technical DEV pilot / GO tecnico para el piloto DEV**, 15.12.2026. All four approved checks passed; this is not UAT or a broader release acceptance. Las cuatro comprobaciones aprobadas pasan; no es UAT ni aceptacion general de release.
 
-The PO request dated 15.12.2026 explicitly authorizes this temporary exception to the Foundry Publish architecture, deployment and push on `feature/internal-pilot-webchat`. No agent code, prompts, versions, DNS, certificates, PROD or Linktree were changed. La solicitud de la PO autoriza esta excepcion temporal; el agente v42 sigue congelado.
+## Approved scope / Alcance aprobado
 
-## Observed state / Estado observado
+PO approved direct access without HTTP Basic, passwords or Microsoft accounts, the minimal DEV RBAC extension, and rebuilding only the web image. This supersedes the earlier requirement for restricted member credentials and is a temporary exception to the Foundry Publish architecture. El acceso directo sin credenciales y la ampliacion RBAC DEV estan aprobados expresamente; sustituyen el requisito anterior. No agent code, prompts, versions, framework, PROD, DNS, certificates or Linktree changed.
 
-- URL: https://compass-dev.savemyidentity.org (restricted UI works; chat unavailable / interfaz restringida disponible, chat no disponible).
-- Existing registry / registro existente: `smidcompassdeva5bc33.azurecr.io`.
-- Image / imagen: `smid-compass-chat:pilot-v1`, digest `sha256:02f513c45bb34d04d8f7b93ddea56c8f842e76770f7b5a6e5d9c90708b969e59`.
-- ACR Task `dt1h`: Succeeded. Earlier `dt1g` failed on an unused TypeScript import, corrected before the successful build. No local Docker images used.
-- Revision / revision: `smid-compass-chat-dev--pilot-v1`; Healthy, Provisioned, RunningAtMaxScale. Resources remain 0.25 vCPU / 0.5 GiB; scale is 1 replica.
-- System identity / identidad: `c6dbe979-19b9-41b9-9ec4-6771a83b27d3`.
-- `AcrPull` at registry scope; custom role `SMID DEV internal pilot chat` (`d1f99e43-6b4f-486f-9a8d-0f820fdd359c`) at the existing `smid-compass` project scope. Exact permissions: [role.json](role.json). No agent write, publish or delete permission.
-- ACR uses system identity, administrator credentials were not enabled. HTTPS binding unchanged; ingress target port is now 8080.
-- Secrets `session-secret` and `member-hashes` are Container App secrets, referenced by environment variables. No secrets in the image or repository. Access logging disabled; no telemetry exporter configured. Existing agent telemetry is unchanged.
+## Runtime / Ejecucion
 
-## Blocking evidence / Evidencia del bloqueo
+- URL: https://compass-dev.savemyidentity.org
+- Web image / imagen web: `smidcompassdeva5bc33.azurecr.io/smid-compass-chat:pilot-v2`.
+- Digest: `sha256:4da42ba49c5c7798d21fd355d98b4ec1606974a8da5041c40075cb81ce27a064`.
+- ACR Task `dt1j`: Succeeded. Build was necessary to remove Basic authentication and add consumption controls. No local Docker images used; no Agent Framework image changed.
+- Revision / revision: `smid-compass-chat-dev--pilot-v2`. Healthy, Provisioned, RunningAtMaxScale.
+- Resources unchanged / recursos iguales: 0.25 vCPU, 0.5 GiB; min/max replicas 1/1; ingress port 8080. Existing HTTPS certificate and domain unchanged.
+- System Managed Identity: `c6dbe979-19b9-41b9-9ec4-6771a83b27d3`; registry pull uses this identity and `AcrPull`, without ACR administrator credentials.
 
-Managed identity can read agent metadata (HTTP 200). Creating a session with explicit `version_indicator.agent_version = "42"` returns HTTP 403, `UserError`: the service requires `Microsoft.CognitiveServices/accounts/AIServices/agents/write`. This was diagnosed inside the deployed container, without conversation content or token output. That permission was deliberately not granted: it would broaden the web identity to agent modifications. Stopped without an alternate API or architecture.
+## Access, isolation and privacy / Acceso, aislamiento y privacidad
 
-La identidad puede leer metadatos (200), pero la creacion de sesiones fijadas en v42 exige `agents/write` (403). No se concedio ese permiso de modificacion. Trabajo detenido conforme a la instruccion de la PO; no se valida el piloto ni se recomienda distribuir acceso.
+Open the URL directly. No username, password or Microsoft account. Do not publish to Linktree yet. Abrir directamente el enlace, sin credenciales. No publicar todavia en Linktree.
 
-| Check / Comprobacion | Result / Resultado |
+Each browser cookie jar receives a random signed owner identifier. The server derives a separate Foundry delegated user identity with HMAC; the browser cannot choose another identity or send session IDs in the request body. Each new conversation explicitly creates a session on v42. Turns send that session ID and previous response ID; the adapter rejects responses reporting another version. A separate browser profile or private window is required for separate people on a shared device. New conversation resets session references but preserves browser identity and quotas. It does not delete old Foundry state.
+
+Cada navegador tiene identificador aleatorio firmado y una identidad delegada distinta en Foundry. En equipos compartidos, usar perfiles o ventanas privadas separados. Nueva conversacion no borra el estado anterior en Foundry. No introducir datos personales. La version se fija expresamente en 42 y cualquier respuesta de otra version se rechaza.
+
+Cookies are Secure, HttpOnly, SameSite Strict, with a four-hour session lifetime. POST requires the exact site Origin; chat accepts JSON and at most 4000 input characters, with a 16000-byte request ceiling. Chat messages remain in React memory; the web app stores no message or answer content. Existing Foundry storage and agent telemetry policies remain unchanged.
+
+Access logging and Python logging are disabled; no web telemetry exporter is configured. SQLite stores only quota counts, time buckets and opaque identifiers; no IP addresses, prompts or answers. Browser identity/session references are in signed cookies. The old `member-hashes` secret is unused by pilot-v2 and retained only for old-revision rollback; it is not referenced by the new revision. Earlier credential files are obsolete and must not be distributed. No data-deletion claim is made.
+
+## Abuse and consumption controls / Limites de abuso y consumo
+
+Single worker and one replica are required for these controls:
+
+| Limit / Limite | Value / Valor |
 |---|---|
-| 1 HTTPS | PASS, valid TLS / TLS valido |
-| 2 Restricted access / Acceso restringido | PASS: authorized 200; anonymous and wrong credentials 401; foreign origin 403 |
-| 3 Hosted Agent v42 | FAIL: web returns 503; session creation receives upstream 403 |
-| 4 Session isolation / Aislamiento | BLOCKED by check 3 / bloqueado por comprobacion 3 |
-| 5 Content-free logs / Logs sin contenido | BLOCKED: no successful conversation to validate / sin conversacion correcta para validar |
+| Concurrent Foundry requests / Peticiones simultaneas | 2 globally; 1 per browser identity |
+| Global request quotas / Cuotas globales | 6/minute, 60/hour, 300/day |
+| Browser request quotas / Cuotas por navegador | 3/minute, 30/day |
+| New session attempts / Intentos de sesion nueva | 100/day globally |
+| Busy or quota exceeded / Ocupado o cuota agotada | HTTP 429 with Retry-After |
 
-Evidence / Evidencia: [run-pilot.json](../../docs/validation/mvp/testing/iteration-1/evidence/run-pilot.json). Exactly five integration cases, through the existing runner: `tests/mvp/run_mvp_tests.py --target pilot`. No UAT or Azure multiagent regression campaign was run.
+Counters use atomic SQLite transactions at `/tmp/smid-pilot-limits.sqlite`; failed upstream attempts consume quota too. New-conversation requests preserve identity and cannot reset quotas. Fixed UTC time buckets are used, so bursts can straddle boundaries. Cookie clearing bypasses browser quotas but not global quotas. Counters survive worker restarts while the replica filesystem survives, and reset on replica replacement/redeployment. These are pilot usage limits, not an absolute Azure billing cap or bot-proof identity verification. They were reviewed in code; no extra abuse test campaign was executed.
 
-The required local CI unit command was also run before commit: 24 case groups passed, 17 failed. The Windows application control policy blocks the installed `msgspec._core` DLL, preventing several test modules from importing; some groups therefore report `catalog references no unittest`. This environment blocker was not repaired. La suite unitaria local obligatoria no esta verde: Windows bloquea la DLL de msgspec. No se modifico el Agent Framework.
+Las cuotas globales siguen aplicando aunque se borren las cookies. Las cuotas se reinician al sustituir la replica; no constituyen un tope economico absoluto. Mantener una sola replica. No se ejecutaron campanas adicionales.
 
-## Member access / Acceso de miembros
+## RBAC extension / Ampliacion RBAC
 
-Do not distribute yet (NO-GO). Once unblocked and validated, assign one individual account to each member, never a shared password. Open the URL and enter its username/password in the browser's HTTP authentication prompt. No Microsoft account required. Use a private browser window, close it on departure, especially on shared computers. Browser history stays in React memory only; Foundry retains its existing server-side state under existing policies. New conversation creates a new session; it does not delete prior Foundry state.
+Existing role `SMID DEV internal pilot chat`, ID `d1f99e43-6b4f-486f-9a8d-0f820fdd359c`, retains its single assignment to the web Managed Identity at:
 
-No distribuir todavia. Una cuenta individual por miembro, sin compartir claves. Abrir la URL e introducir usuario y clave en el dialogo del navegador; no se necesita cuenta Microsoft. Usar ventana privada y cerrarla al terminar. Nueva conversacion no borra el estado anterior en Foundry.
+`/subscriptions/a5bc333b-cd24-4c66-95e0-18013949c94f/resourceGroups/rg-smid-compass-dev/providers/Microsoft.CognitiveServices/accounts/smid-compass-dev-a5bc33/projects/smid-compass`
 
-PO-only credential file outside Git / Archivo privado para la PO fuera de Git:
-`C:\Users\angie\.codex\private\smid-internal-pilot\member-access.json` (20 pseudonymous accounts). Do not attach this file to issues or logs. `provision_secrets.py` generates new credentials and invalidates prior sessions if deliberately rerun; it is not part of container startup.
+Only two DataActions were added:
+
+- `Microsoft.CognitiveServices/accounts/AIServices/agents/write`: explicitly required by the observed HTTP 403 for creating a v42 session.
+- `Microsoft.CognitiveServices/accounts/AIServices/endpoints/interact/action`: documented permission for endpoint Responses interaction.
+
+No new assignments, wildcard, ARM management actions, Owner, Contributor or Foundry User grants. Exact current definition: [role.json](role.json). The PO explicitly accepted the temporary risk: agent write can also create/update agents and versions within DEV; it is not session-only. The adapter does not invoke those operations. [Official Microsoft permission reference](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agent-permissions).
+
+La PO acepta temporalmente el riesgo de escritura de agentes en este proyecto DEV. La aplicacion no modifica agentes. Revision y posible reduccion obligatorias en enero.
+
+## Approved verification / Verificacion aprobada
+
+| Case / Caso | Result / Resultado |
+|---|---|
+| Direct access without credentials / Acceso sin credenciales | PASS: both browsers and JS bundle 200, no authentication challenge |
+| Agent response / Respuesta | PASS: nonempty response reporting version 42 |
+| Session isolation / Aislamiento | PASS: distinct session IDs and owners; no cross-session synthetic marker |
+| Content-free logs / Logs sin contenido | PASS: query succeeded, zero synthetic-content matches in the last 300 console log lines |
+
+Only four cases run through the existing runner: `tests/mvp/run_mvp_tests.py --target pilot`. TC-WEB-02 is historical. Synthetic data only. Results: [run-pilot.json](../../docs/validation/mvp/testing/iteration-1/evidence/run-pilot.json). The earlier restricted pilot NO-GO is archived in [run-pilot-v1.json](../../docs/validation/mvp/testing/iteration-1/evidence/run-pilot-v1.json).
+
+No UAT, agent regression campaign or full unit-suite repeat. The local msgspec DLL issue is documented separately in [MSGSPEC-LOCAL-BLOCKER.md](MSGSPEC-LOCAL-BLOCKER.md), and does not explain the Foundry 403. No se repitio la suite unitaria completa por instruccion expresa de la PO.
 
 ## Rollback and Terraform / Reversion y Terraform
 
-Previous Hello World revision / revision anterior: `smid-compass-chat-dev--o8wcwk5`, image `mcr.microsoft.com/k8se/quickstart:latest`, target port 80. The old revision is retained. [rollback.ps1](rollback.ps1) restores its template in a new revision and port 80 atomically, preserving the existing domain/certificate and current secrets. Run only if rollback is wanted; it has not been executed. It does not remove identity, roles or secrets. No claim of data deletion is made.
+Previous revisions are retained: `pilot-v1` (Basic authentication, earlier NO-GO) and Hello World `o8wcwk5`. [rollback.ps1](rollback.ps1) restores the original Hello World template and port 80 in a new revision, preserving domain/certificate and current secrets. This withdraws the chat; it does not restore a validated pilot. It has not been executed. It does not remove identity, roles, secrets or Foundry conversations.
 
-Reconcile in Terraform before the next apply: system identity; ACR identity registry entry; AcrPull assignment; custom role plus project assignment; two secret references; container image digest and env references; port 8080; revision suffix; scale 1/1. No Terraform apply was executed. Reconciliar todos estos cambios antes del siguiente apply; ningun apply ejecutado.
+La reversion a Hello World retira el chat; no recupera un piloto validado. No se ha ejecutado. Para retirar los dos permisos RBAC anadidos, eliminarlos de DataActions en una copia de la definicion actual y ejecutar `az role definition update`, tras la decision correspondiente.
 
-January / Enero: resolve the session-creation RBAC requirement with PO/platform review, without changing frozen v42; complete checks 3-5; repair the local DLL policy through the approved workstation process; reconcile Terraform; replace temporary member credentials with the agreed durable access policy and define pilot end/revocation. Until then, NO-GO.
+Reconcile before the next Terraform apply: system identity; ACR system-identity registry entry; AcrPull; project custom role assignment and its two added DataActions; session-secret reference; new image digest, revision suffix and removal of MEMBER_HASHES env reference; port 8080; replica scale 1/1. No Terraform apply executed. Reconciliar estos cambios antes del proximo apply.
 
-## Upstream attribution / Atribucion
+## January / Enero
 
-React chat components and their dependencies reused from [Microsoft Azure sample](https://github.com/Azure-Samples/get-started-with-ai-agents), commit `abf8f3dabb2c30c004e9851dde0dc10f98aee6b3`. MIT license retained in [LICENSE.microsoft](LICENSE.microsoft). The sample backend, infrastructure and deployment tooling are not used. Only App.tsx is replaced to connect the existing chat components to the adapter; unused upstream source modules are omitted from this checkout (removed after the successful image build; they were not imported or bundled into the deployed UI).
+Review and reduce `agents/write` if the platform offers a narrower session API/permission; review all inherited pilot permissions, including obsolete invoke/session permissions. Define end date, operator ownership, sustainable bot/consumption controls, budget alerts and storage retention/revocation. Reconcile Terraform and handle the local msgspec workstation issue separately. Revisar privilegios, limites, presupuesto, retencion y retirada del piloto; no dar por resuelto el problema local de DLL.
 
-Protocol references / Referencias: [sessions](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/manage-hosted-sessions), [user isolation](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/isolate-sessions-per-user), [permissions](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agent-permissions).
+## Attribution / Atribucion
+
+Microsoft React chat components reused from [Azure sample](https://github.com/Azure-Samples/get-started-with-ai-agents), commit `abf8f3dabb2c30c004e9851dde0dc10f98aee6b3`. MIT license retained in [LICENSE.microsoft](LICENSE.microsoft). Reused UI components are unchanged; App.tsx connects them to the adapter. No sample infrastructure or agent backend is deployed.

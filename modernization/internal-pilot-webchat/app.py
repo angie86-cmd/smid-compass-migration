@@ -1,39 +1,61 @@
 """Internal DEV adapter. Never logs content, credentials or upstream errors."""
 import hashlib
 import hmac
-import json
 import logging
 import os
 import secrets
+import sqlite3
+import threading
+import time
 from datetime import timedelta
 
 import requests
 from azure.identity import ManagedIdentityCredential
 from flask import Flask, Response, g, jsonify, request, session
-from werkzeug.security import check_password_hash
 
 logging.disable(logging.CRITICAL)
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 app.config.update(SECRET_KEY=os.environ["SESSION_SECRET"], SESSION_COOKIE_SECURE=True,
                   SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Strict",
                   PERMANENT_SESSION_LIFETIME=timedelta(hours=4), MAX_CONTENT_LENGTH=16000)
-MEMBERS = json.loads(os.environ["MEMBER_HASHES"])
 BASE = "https://smid-compass-dev-a5bc33.services.ai.azure.com/api/projects/smid-compass/agents/smid-compass-agent-framework"
 credential = ManagedIdentityCredential()
+slots = threading.BoundedSemaphore(2)
+state_lock = threading.Lock()
+busy_owners = set()
+LIMIT_DB = os.environ.get("LIMIT_DB", "/tmp/smid-pilot-limits.sqlite")
+with sqlite3.connect(LIMIT_DB) as db:
+    db.execute("CREATE TABLE IF NOT EXISTS limits (scope TEXT, bucket INTEGER, period INTEGER, count INTEGER, PRIMARY KEY(scope,bucket,period))")
+
+
+def budget(owner, new_session):
+    """Atomic global and browser quotas. No IP, messages or answers are stored."""
+    now = int(time.time())
+    rules = [("global", 60, 6), ("global", 3600, 60), ("global", 86400, 300),
+             (owner, 60, 3), (owner, 86400, 30)]
+    if new_session:
+        rules.append(("sessions", 86400, 100))
+    with sqlite3.connect(LIMIT_DB, timeout=5) as db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("DELETE FROM limits WHERE (bucket+1)*period < ?", (now - 86400,))
+        for scope, period, maximum in rules:
+            row = db.execute("SELECT count FROM limits WHERE scope=? AND bucket=? AND period=?", (scope, now // period, period)).fetchone()
+            if row and row[0] >= maximum:
+                return False
+        for scope, period, maximum in rules:
+            db.execute("INSERT INTO limits VALUES(?,?,?,1) ON CONFLICT(scope,bucket,period) DO UPDATE SET count=count+1", (scope, now // period, period))
+    return True
 
 
 @app.before_request
 def authorize():
     if request.path == "/healthz":
         return None
-    auth = request.authorization
-    if not auth or auth.type != "basic" or auth.username not in MEMBERS or not check_password_hash(MEMBERS[auth.username], auth.password or ""):
-        return Response("Acceso restringido / Restricted access", 401, {"WWW-Authenticate": 'Basic realm="SMID internal pilot", charset="UTF-8"'})
-    g.user = hmac.new(app.secret_key.encode(), auth.username.encode(), hashlib.sha256).hexdigest()
-    if session.get("owner") != g.user:
+    if not session.get("owner"):
         session.clear()
-        session["owner"] = g.user
+        session["owner"] = secrets.token_hex(32)
         session.permanent = True
+    g.user = hmac.new(app.secret_key.encode(), session["owner"].encode(), hashlib.sha256).hexdigest()
     if request.method == "POST" and request.headers.get("Origin") != "https://compass-dev.savemyidentity.org":
         return jsonify(error="Unauthorized origin"), 403
 
@@ -67,17 +89,27 @@ def index():
 
 @app.post("/api/new")
 def new_chat():
-    session.clear()
+    # Keep browser identity and quotas; only the conversation is reset.
+    session.pop("sid", None)
+    session.pop("previous", None)
     return jsonify(ok=True)
 
 
 @app.post("/api/chat")
 def chat():
+    if not request.is_json:
+        return jsonify(error="JSON required"), 415
     body = request.get_json(silent=True) or {}
     message = body.get("message")
     if not isinstance(message, str) or not message.strip() or len(message) > 4000:
         return jsonify(error="Message required, maximum 4000 characters"), 400
+    with state_lock:
+        if g.user in busy_owners or not slots.acquire(blocking=False):
+            return jsonify(error="Ocupado / Busy"), 429, {"Retry-After": "60"}
+        busy_owners.add(g.user)
     try:
+        if not budget(g.user, not session.get("sid")):
+            return jsonify(error="Limite del piloto / Pilot usage limit"), 429, {"Retry-After": "60"}
         # Fail closed if idle-session routing could resolve to another version.
         agent = upstream("GET", "")
         if str(agent.get("versions", {}).get("latest", {}).get("version")) != "42":
@@ -102,3 +134,7 @@ def chat():
         session.pop("sid", None)
         session.pop("previous", None)
         return jsonify(error="Servicio no disponible / Service unavailable. Nueva conversación / New conversation"), 503
+    finally:
+        with state_lock:
+            busy_owners.discard(g.user)
+        slots.release()

@@ -1627,7 +1627,8 @@ def main():
         run_ci(selected)
     elif a.target == "pilot":
         from pilot_web import run
-        run(rec)
+        run(rec, {c.id for c in selected})
+        CTX.deployed_version = next((r.get("version") for r in rows if r["tc"] == "TC-WEB-03" and r["result"] == "PASS"), None)
     else:
         wanted = {c.group for c in selected}
         if wanted & {"console", "telemetry"}:
@@ -1640,7 +1641,7 @@ def main():
     meta = {"date": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "commit": git("rev-parse", "--short", "HEAD"),
             "dirty": bool(git("status", "--porcelain")), "filters": {"iteration": a.iteration, "req": a.req, "case": a.case}}
     out = {"target": CTX.label, "base": CTX.base if not CTX.remote else "DEV Hosted Agent endpoint", "meta": meta,
-           "deployment": deployment_info() if CTX.remote else None, "rows": rows}
+           "deployment": ({"version": CTX.deployed_version, "web_revision": "smid-compass-chat-dev--pilot-v2"} if a.target == "pilot" else deployment_info() if CTX.remote else None), "rows": rows}
     ev = TESTING / "iteration-1" / "evidence"
     ev.mkdir(parents=True, exist_ok=True)
     name = "run-pilot" if a.target == "pilot" else "run-ci" if a.target == "ci" else "run-dev" if a.target == "dev" else ("run-local-dependency-down" if a.dependency_down else "run-local")

@@ -2,71 +2,71 @@
   "target": "Internal DEV web pilot",
   "base": "https://compass-dev.savemyidentity.org",
   "meta": {
-    "date": "2026-12-15T12:45:45+00:00",
-    "commit": "e88c5ee",
+    "date": "2026-12-15T16:00:37+00:00",
+    "commit": "01d76a5",
     "dirty": true,
     "filters": {
       "iteration": null,
       "req": [],
       "case": []
-    }
+    },
+    "scope": "Four PO-approved direct-access integration checks only; no UAT or full unit-suite repeat"
   },
   "deployment": {
     "version": "42",
-    "web_revision": "smid-compass-chat-dev--pilot-v1",
-    "agent_integration": "BLOCKED: session creation requires agents/write"
+    "web_revision": "smid-compass-chat-dev--pilot-v2",
+    "web_image": "smidcompassdeva5bc33.azurecr.io/smid-compass-chat:pilot-v2",
+    "web_image_digest": "sha256:4da42ba49c5c7798d21fd355d98b4ec1606974a8da5041c40075cb81ce27a064",
+    "acr_task": "dt1j"
   },
   "rows": [
     {
       "tc": "TC-WEB-01",
-      "case": "Internal DEV web channel",
+      "case": "Direct DEV web channel",
       "requirement": "SEC-001",
       "result": "PASS",
       "gate": true,
       "env": "Internal DEV web pilot",
       "status": 200,
-      "tls_verified": true
-    },
-    {
-      "tc": "TC-WEB-02",
-      "case": "Internal DEV web channel",
-      "requirement": "SEC-001",
-      "result": "PASS",
-      "gate": true,
-      "env": "Internal DEV web pilot",
-      "authorized": 200,
-      "anonymous": 401,
-      "wrong": 401,
-      "foreign_origin": 403
+      "second_browser_status": 200,
+      "bundle_status": 200,
+      "tls_verified": true,
+      "credentials_sent": false,
+      "authentication_challenge": false
     },
     {
       "tc": "TC-WEB-03",
-      "case": "Internal DEV web channel",
+      "case": "Direct DEV web channel",
       "requirement": "FUN-001",
-      "result": "FAIL",
+      "result": "PASS",
       "gate": true,
       "env": "Internal DEV web pilot",
-      "status": 503,
-      "version": null,
-      "nonempty": false
+      "status": 200,
+      "version": "42",
+      "nonempty": true
     },
     {
       "tc": "TC-WEB-04",
-      "case": "Internal DEV web channel",
+      "case": "Direct DEV web channel",
       "requirement": "PRV-002",
-      "result": "BLOCKED",
+      "result": "PASS",
       "gate": true,
       "env": "Internal DEV web pilot",
-      "blocked_by": "first response failed"
+      "status": 200,
+      "distinct_sessions_and_owners": true,
+      "no_cross_marker": true
     },
     {
       "tc": "TC-WEB-05",
-      "case": "Internal DEV web channel",
+      "case": "Direct DEV web channel",
       "requirement": "PRV-003.1",
-      "result": "BLOCKED",
+      "result": "PASS",
       "gate": true,
       "env": "Internal DEV web pilot",
-      "blocked_by": "conversation validation failed"
+      "log_query_success": true,
+      "log_bytes": 863,
+      "content_hits": 0,
+      "limit": "Last 300 console log lines of pilot-v2 only; existing agent telemetry unchanged"
     }
   ]
 }

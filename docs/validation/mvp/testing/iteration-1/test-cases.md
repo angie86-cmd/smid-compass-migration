@@ -79,12 +79,12 @@ Cases `agent-inputs.json`: `passport_es`, `passport_de`, `workshop_es`, `oos_es`
 
 ## Internal DEV web pilot / Piloto web interno DEV (15.12.2026)
 
-Explicit PO exception to the Foundry Publish scope: Microsoft sample UI, existing DEV Container App, frozen v42. Run only these five integration cases with `--target pilot`; no agent regression or UAT campaign. Excepcion explicita de la PO: interfaz Microsoft, Container App DEV existente y v42 congelada. Solo cinco comprobaciones, sin regresion del agente ni UAT.
+Explicit PO exception to the Foundry Publish scope: Microsoft sample UI, existing DEV Container App, frozen v42. PO update: direct access without credentials. Run only the four current integration cases with `--target pilot`; TC-WEB-02 is historical. No agent regression or UAT campaign. Excepcion explicita de la PO: interfaz Microsoft, Container App DEV existente y v42 congelada. Actualizacion PO: acceso directo; solo cuatro comprobaciones actuales, sin regresion del agente ni UAT.
 
 | Case | Requirement | Expected / Esperado | Env |
 |---|---|---|---|
-| TC-WEB-01 | SEC-001 | HTTPS certificate accepted at the configured domain / HTTPS valido | pilot |
-| TC-WEB-02 | SEC-001 | Members get 200; anonymous and wrong credentials get 401; foreign origins get 403 / Acceso de miembros y rechazo | pilot |
+| TC-WEB-01 | SEC-001 | Direct HTTPS access and JS bundle without credentials or authentication challenge / Acceso directo sin credenciales | pilot |
+| TC-WEB-02 | SEC-001 | Historical, superseded by PO approval of direct access / Historico, sustituido por acceso directo aprobado | historical |
 | TC-WEB-03 | FUN-001 | Nonempty synthetic response, reported agent version exactly 42 / Respuesta sintetica no vacia, v42 | pilot |
 | TC-WEB-04 | PRV-002 | Two users have distinct session IDs and ownership; second conversation has no first synthetic marker / Sesiones y propietarios distintos sin marcador cruzado | pilot |
 | TC-WEB-05 | PRV-003.1 | Web revision console logs contain neither synthetic inputs nor answers; logs retrieved successfully / Logs de la revision sin entradas ni respuestas sinteticas | pilot |

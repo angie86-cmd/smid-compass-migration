@@ -125,8 +125,8 @@ CASES = [
 ]
 
 CASES += [
-    Case("TC-WEB-01", ("SEC-001",), 2, ("pilot",), "HTTPS on the pilot domain", group="pilot"),
-    Case("TC-WEB-02", ("SEC-001",), 2, ("pilot",), "Member access and unauthorized rejection", group="pilot"),
+    Case("TC-WEB-01", ("SEC-001",), 2, ("pilot",), "Direct HTTPS access without credentials", group="pilot"),
+    Case("TC-WEB-02", ("SEC-001",), 2, ("historical",), "Superseded: member access and unauthorized rejection", group="pilot"),
     Case("TC-WEB-03", ("FUN-001",), 2, ("pilot",), "Hosted Agent v42 response", group="pilot"),
     Case("TC-WEB-04", ("PRV-002",), 2, ("pilot",), "Two independent member sessions", group="pilot"),
     Case("TC-WEB-05", ("PRV-003.1",), 2, ("pilot",), "No conversational content in web application logs", group="pilot"),
