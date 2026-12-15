@@ -2,9 +2,9 @@
   "target": "CI",
   "base": "http://localhost:8088",
   "meta": {
-    "date": "2026-12-14T22:45:30+00:00",
-    "commit": "e296dab",
-    "dirty": false,
+    "date": "2026-12-15T09:32:13+00:00",
+    "commit": "653aed6",
+    "dirty": true,
     "filters": {
       "iteration": null,
       "req": [],
@@ -411,6 +411,16 @@
       "gate": true,
       "env": "CI",
       "tests": 5,
+      "failures": 0
+    },
+    {
+      "tc": "TC-I2-48",
+      "case": "D-44: short numeric codes and ID numbers (4+ digits after a code, key or ID word, or a message that is only a number) are blocked and redacted before storage (es/de/en/fr); prices, amounts, times and postal codes are not",
+      "requirement": "PRV-006 PRV-006.4 PRV-006.5 PRV-007",
+      "result": "PASS",
+      "gate": true,
+      "env": "CI",
+      "tests": 2,
       "failures": 0
     }
   ]

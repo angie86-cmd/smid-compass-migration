@@ -296,11 +296,14 @@ _REDACTIONS: list[tuple[str, re.Pattern[str], str]] = [
     ("secret", re.compile(
         rf"(?<![\w])(?:{_SECRET_WORDS})\b\s*(?:[:=]\s*[\"'“«]?(?P<a>[^\s,;]{{3,}})"                      # "clave: perro"
         rf"|(?:(?:es|is|ist|lautet|est|=)\s+)?[\"'“«]?(?P<b>(?=[^\s,;]*[A-Za-z])(?=[^\s,;]*\d)[^\s,;]{{4,}}))"  # "password hunter2"
-        r"|(?<![\w])(?P<c>(?-i:[A-Z]{3,}-\d{3,}[A-Za-z0-9-]*))\b", re.IGNORECASE), "[SECRET]"),                 # "ZETA-7714"
+        r"|(?<![\w])(?P<c>(?-i:[A-Z]{3,}-\d{3,}[A-Za-z0-9-]*))\b"
+        rf"|(?<![\w])(?:{_SECRET_WORDS})\b\s*(?:(?:es|is|ist|lautet|est)\s+)?(?P<d>\d{{5,}}|\d{{4}}(?=\s*(?:[.,;:!?]|$)))(?!\d)", re.IGNORECASE), "[SECRET]"),  # "codigo 54874" (D-44)                 # "ZETA-7714"
     ("passport_no", re.compile(r"\b[A-Za-z]{1,2}\d{6,9}\b"), "[ID]"),
     # PO-01: an identifier named by its kind ("mi cédula es 12345678", "passport number: 123456"), whatever its length.
     ("id_in_context", re.compile(
-        rf"(?<![\w])(?:{_ID_WORDS})\b[^\d\n]{{0,40}}?(?<![\d])(\d(?:[\s.-]?\d){{5,}})(?![\d])", re.IGNORECASE), "[ID]"),
+        rf"(?<![\w])(?:{_ID_WORDS})\b[^\d\n]{{0,40}}?(?<![\d])(\d(?:[\s.-]?\d){{3,}})(?![\d])", re.IGNORECASE), "[ID]"),  # 4+ digits after the word (D-44)
+    # D-44: a message that is only a number (a bare code or ID typed as the answer) is never kept.
+    ("bare_number", re.compile(r"^\s*\d(?:[\s.-]?\d){3,}\s*$"), "[ID]"),
     ("phone", re.compile(r"(?<!\w)\+?\d[\d\s().-]{6,}\d(?!\w)"), "[PHONE]"),
     ("address", re.compile(
         r"\b(?:calle|c/|avenida|av\.|carrer|rue|street|st\.)\s+[\w .'-]{1,40}?\s*,?\s*(?:n[ºo°.]?\s*)?\d{1,4}\b"
@@ -342,7 +345,7 @@ def redact(text: str) -> tuple[str, list[str]]:
             if kind == "id_in_context":  # keep the words, replace only the number
                 return m.group(0)[:m.start(1) - m.start()] + placeholder
             if kind == "secret":  # keep the words, replace only the code, key or password
-                g = next(n for n in ("a", "b", "c") if m.group(n) is not None)
+                g = next(n for n in ("a", "b", "c", "d") if m.group(n) is not None)
                 return m.group(0)[:m.start(g) - m.start()] + placeholder + m.group(0)[m.end(g) - m.start():]
             return placeholder
 

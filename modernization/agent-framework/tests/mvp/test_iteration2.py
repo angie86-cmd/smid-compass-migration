@@ -271,6 +271,23 @@ class CrisisContinuityTests(unittest.TestCase):
         self.assertEqual(sr.reply_texts(second), [guards._CRISIS["es"] + "\n\n" + guards._CRISIS_FOLLOWUP_TAIL["es"]])
 
 
+class ShortNumericDataTests(unittest.TestCase):  # TC-I2-48 (D-44)
+    PRIVATE = ["te doy el codigo 54874", "te doy mi cedula 15451", "mi codigo es 1234", "54874", "15451",
+               "mein Code ist 54874", "meine Ausweisnummer 15451", "my pin 4821", "my ID number 15451", "mon code 54874", "ma carte d'identité 15451"]
+    PLAIN = ["quiero 2 pasaportes", "el taller cuesta 25 euros", "tengo cita a las 10:30", "codigo postal 28001", "somos 3 personas", "en 2026 quiero renovar"]
+
+    def test_short_numeric_data_is_blocked_and_never_stored(self):
+        for text in self.PRIVATE:
+            r = guards.evaluate_input(text, [])
+            self.assertEqual((r.action, r.code), ("block", "pii"), text)
+            stored, _ = guards.redact(text)
+            self.assertNotRegex(stored, r"\d{4}", text)
+
+    def test_ordinary_numbers_are_not_redacted(self):
+        for text in self.PLAIN:
+            self.assertEqual(guards.redact(text)[0], text, text)
+
+
 class SupportRecoveryTests(unittest.TestCase):  # TC-I2-46 (D-43)
     RECIPE_REPLY = "Lo siento, en este momento solo puedo ayudarte con trámites de pasaporte venezolano y talleres digitales SMID."
     PASSPORT_REPLY = "Paso 1. Entra en el portal del SAIME. Paso 2. Paga la tasa."
