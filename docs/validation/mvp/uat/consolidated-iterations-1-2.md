@@ -236,6 +236,24 @@ Identificador operativo de sesión reservado fuera del repositorio para investig
 
 **EN:** PO accepts v42 with known limitations for internal DEV testing only. December development and campaigns stop; review resumes in January 2027. R7-01.2 remains FAIL and the three NOT RUN steps remain unchanged. Observe whether the incorrect privacy response persists or recovers in later turns of the same conversation, using synthetic data only. No public release approval.
 
+## Activación y aceptación del rollout interno — 15.12.2026 / Internal pilot rollout acceptance
+
+**GO para el piloto interno. Pruebas de rollout completadas.** La PO confirma el funcionamiento de la interfaz y autoriza el uso interno de v42 (GPT-6.1-terra). Evidencia técnica comunicada por Codex y comprobación visual de la PO; no se ejecutaron nuevas pruebas para esta actualización documental.
+
+- Revisión activa: `smid-compass-chat-dev--pilot-v3`; commit de entrega `4eb0c9b`, rama `feature/internal-pilot-webchat`. Rollback disponible: `pilot-v2`.
+- Acceso directo sin credenciales Microsoft ni autenticación adicional. Distribución exclusivamente a miembros de SMID; el aviso de uso interno no constituye una restricción técnica de acceso.
+- PASS: logo original en encabezado y avatar, avisos de privacidad y uso interno, textos españoles, indicador de procesamiento, nueva conversación, acceso directo y respuesta con validación obligatoria de v42.
+- PASS: ausencia de los textos sintéticos revisados en los logs de aplicación. Aislamiento: evidencia aprobada del backend anterior reutilizada, sin cambios en dicho backend.
+- Vista móvil adaptable de 400 px comprobada; dispositivo físico no probado.
+- Sin bloqueos para esta entrega interna. Sin cambios adicionales en agentes, framework, RBAC, PROD o Linktree; sin nuevas campañas UAT ni regresiones completas.
+- Enero de 2027: latencia, feedback de R7-01.2, pruebas UAT pendientes, revisión de permisos, retención y reconciliación Terraform. Usar datos ficticios durante el piloto.
+
+La aceptación del rollout no modifica los resultados UAT (14 PASS, 1 FAIL, 3 NOT RUN) ni autoriza producción. Se mantiene la decisión de cierre del ciclo de diciembre.
+
+**EN:** Internal pilot activated; rollout checks completed, GO for internal use only. Revision pilot-v3, delivery commit 4eb0c9b. Prior isolation evidence reused; mobile viewport emulated. UAT results and known limitations remain unchanged. No production or public Linktree approval.
+
+[Documentación técnica y evidencia del rollout](https://github.com/angie86-cmd/smid-compass-migration/blob/feature/internal-pilot-webchat/modernization/internal-pilot-webchat/README.md).
+
 ## Trazabilidad con la versión anterior de la guía (28 casos) / Traceability to the previous 28-case guide
 
 | Caso nuevo | Sustituye a |
