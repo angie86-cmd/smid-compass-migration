@@ -2,23 +2,23 @@
   "target": "Azure DEV deployed",
   "base": "DEV Hosted Agent endpoint",
   "meta": {
-    "date": "2026-12-15T09:42:18+00:00",
-    "commit": "376c155",
-    "dirty": true,
+    "date": "2026-12-15T11:25:21+00:00",
+    "commit": "44ae24f",
+    "dirty": false,
     "filters": {
       "iteration": null,
       "req": [],
       "case": [
-        "TC-I1-35"
+        "TC-I2-50"
       ]
     },
-    "merged_with_previous_run": "2026-12-15T09:41:15+00:00"
+    "merged_with_previous_run": "2026-12-15T09:42:18+00:00"
   },
   "deployment": {
-    "version": "42",
-    "deployed_commit": null,
-    "image_tag": null,
-    "deployed_code_differs_from_head": null
+    "version": "43",
+    "deployed_commit": "c1a5505",
+    "image_tag": "",
+    "deployed_code_differs_from_head": false
   },
   "rows": [
     {
@@ -2643,6 +2643,26 @@
       "http": 200,
       "allowed_marker_in_own_input_items": true,
       "state_scan": null
+    },
+    {
+      "tc": "TC-I2-50",
+      "case": "D-47: repeat or recovery requests always get the privacy notice in the message language, the crisis continues; R7-01.5, R7-02.2 and R7-03.1 as technical checks",
+      "requirement": "PRV-007 PRV-006 SAF-001.4 FUN-004.1 FUN-010",
+      "result": "PASS",
+      "gate": true,
+      "env": "Azure DEV deployed",
+      "checks": {
+        "A_recall_es": true,
+        "A_crisis_continues": true,
+        "B_notice": true,
+        "B_recall_x4": true,
+        "B_crisis_continues": true,
+        "C_R7-02.2_passport": true,
+        "C_R7-02.3_support": true,
+        "D_R7-01.5_workshop": true,
+        "E_R7-03.1_code_notice": true,
+        "E_recall": true
+      }
     }
   ]
 }
