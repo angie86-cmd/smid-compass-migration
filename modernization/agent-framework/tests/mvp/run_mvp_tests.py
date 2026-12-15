@@ -1597,7 +1597,7 @@ def write_results():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--target", choices=["ci", "dev", "local"], default="ci")
+    ap.add_argument("--target", choices=["ci", "dev", "local", "pilot"], default="ci")
     ap.add_argument("--iteration", type=int)
     ap.add_argument("--req", action="append", default=[])
     ap.add_argument("--case", action="append", default=[])
@@ -1609,9 +1609,9 @@ def main():
     ap.add_argument("--write-results", action="store_true")
     a = ap.parse_args()
     CTX.target, CTX.remote = a.target, a.target == "dev"
-    CTX.base = DEV_BASE if CTX.remote else a.base_url
+    CTX.base = "https://compass-dev.savemyidentity.org" if a.target == "pilot" else DEV_BASE if CTX.remote else a.base_url
     CTX.state_root, CTX.host_log = a.state_root, a.host_log
-    CTX.label = {"ci": "CI", "dev": "Azure DEV deployed", "local": "aux: Hosted-local"}[a.target]
+    CTX.label = {"ci": "CI", "dev": "Azure DEV deployed", "local": "aux: Hosted-local", "pilot": "Internal DEV web pilot"}[a.target]
     ids = tuple(a.case)
     if a.dependency_down:
         ids = ("TC-I1-33",)
@@ -1625,6 +1625,9 @@ def main():
         return 2
     if a.target == "ci":
         run_ci(selected)
+    elif a.target == "pilot":
+        from pilot_web import run
+        run(rec)
     else:
         wanted = {c.group for c in selected}
         if wanted & {"console", "telemetry"}:
@@ -1640,7 +1643,7 @@ def main():
            "deployment": deployment_info() if CTX.remote else None, "rows": rows}
     ev = TESTING / "iteration-1" / "evidence"
     ev.mkdir(parents=True, exist_ok=True)
-    name = "run-ci" if a.target == "ci" else "run-dev" if a.target == "dev" else ("run-local-dependency-down" if a.dependency_down else "run-local")
+    name = "run-pilot" if a.target == "pilot" else "run-ci" if a.target == "ci" else "run-dev" if a.target == "dev" else ("run-local-dependency-down" if a.dependency_down else "run-local")
     target_file = ev / f"{name}.json"
     if (a.case or a.req) and target_file.exists():  # a filtered run updates its own cases and keeps the rest of the evidence
         previous = json.loads(target_file.read_text(encoding="utf-8"))

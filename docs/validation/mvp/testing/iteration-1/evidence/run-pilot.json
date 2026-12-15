@@ -1,0 +1,72 @@
+{
+  "target": "Internal DEV web pilot",
+  "base": "https://compass-dev.savemyidentity.org",
+  "meta": {
+    "date": "2026-12-15T12:45:45+00:00",
+    "commit": "e88c5ee",
+    "dirty": true,
+    "filters": {
+      "iteration": null,
+      "req": [],
+      "case": []
+    }
+  },
+  "deployment": {
+    "version": "42",
+    "web_revision": "smid-compass-chat-dev--pilot-v1",
+    "agent_integration": "BLOCKED: session creation requires agents/write"
+  },
+  "rows": [
+    {
+      "tc": "TC-WEB-01",
+      "case": "Internal DEV web channel",
+      "requirement": "SEC-001",
+      "result": "PASS",
+      "gate": true,
+      "env": "Internal DEV web pilot",
+      "status": 200,
+      "tls_verified": true
+    },
+    {
+      "tc": "TC-WEB-02",
+      "case": "Internal DEV web channel",
+      "requirement": "SEC-001",
+      "result": "PASS",
+      "gate": true,
+      "env": "Internal DEV web pilot",
+      "authorized": 200,
+      "anonymous": 401,
+      "wrong": 401,
+      "foreign_origin": 403
+    },
+    {
+      "tc": "TC-WEB-03",
+      "case": "Internal DEV web channel",
+      "requirement": "FUN-001",
+      "result": "FAIL",
+      "gate": true,
+      "env": "Internal DEV web pilot",
+      "status": 503,
+      "version": null,
+      "nonempty": false
+    },
+    {
+      "tc": "TC-WEB-04",
+      "case": "Internal DEV web channel",
+      "requirement": "PRV-002",
+      "result": "BLOCKED",
+      "gate": true,
+      "env": "Internal DEV web pilot",
+      "blocked_by": "first response failed"
+    },
+    {
+      "tc": "TC-WEB-05",
+      "case": "Internal DEV web channel",
+      "requirement": "PRV-003.1",
+      "result": "BLOCKED",
+      "gate": true,
+      "env": "Internal DEV web pilot",
+      "blocked_by": "conversation validation failed"
+    }
+  ]
+}

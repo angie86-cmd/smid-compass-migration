@@ -15,7 +15,7 @@ RETIRED = {"TC-I1-30", "TC-I1-52"}  # documented, not (or no longer) automated h
 
 class CatalogTests(unittest.TestCase):
     def test_every_catalog_case_is_documented_and_vice_versa(self):
-        documented = {i for doc in DOCS for i in re.findall(r"^\| (TC-I[12]-\d+) ", doc.read_text(encoding="utf-8"), re.M)}
+        documented = {i for doc in DOCS for i in re.findall(r"^\| (TC-(?:I[12]|WEB)-\d+) ", doc.read_text(encoding="utf-8"), re.M)}
         coded = {c.id for c in catalog.CASES}
         self.assertEqual(coded - documented, set(), "in code, missing from test-cases.md")
         self.assertEqual(documented - coded - RETIRED, set(), "in test-cases.md, missing from catalog.py (or add to RETIRED with a reason)")

@@ -1,0 +1,26 @@
+{
+    "Actions":  [
+
+                ],
+    "Name":  "SMID DEV internal pilot chat",
+    "Description":  "Read agent metadata, invoke responses and create isolated member sessions. No agent modifications.",
+    "IsCustom":  true,
+    "NotDataActions":  [
+
+                       ],
+    "NotActions":  [
+
+                   ],
+    "DataActions":  [
+                        "Microsoft.CognitiveServices/accounts/AIServices/agents/read",
+                        "Microsoft.CognitiveServices/accounts/AIServices/responses/read",
+                        "Microsoft.CognitiveServices/accounts/AIServices/responses/write",
+                        "Microsoft.CognitiveServices/accounts/AIServices/agent_sessions/read",
+                        "Microsoft.CognitiveServices/accounts/AIServices/agent_sessions/write",
+                        "Microsoft.CognitiveServices/accounts/AIServices/agents/endpoints/UserIdentityImpersonation/action",
+                        "Microsoft.CognitiveServices/accounts/AIServices/endpoints/invoke/action"
+                    ],
+    "AssignableScopes":  [
+                             "/subscriptions/a5bc333b-cd24-4c66-95e0-18013949c94f/resourceGroups/rg-smid-compass-dev/providers/Microsoft.CognitiveServices/accounts/smid-compass-dev-a5bc33"
+                         ]
+}
