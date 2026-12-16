@@ -1,5 +1,14 @@
 # SMID Compass — de DEV al piloto en Linktree
 
+## Pilot update / Actualización del piloto — 2026-12-15
+
+The internal DEV web pilot is active and its rollout checks are approved. The implemented Azure Container Apps web chat is a temporary PO-authorized exception to the earlier native Foundry Publish plan below. Internal feedback is the current focus; public Linktree rollout remains a separate future decision. December development is closed until January 2027.
+
+Piloto web interno DEV activo, con pruebas de rollout aprobadas. La interfaz en Azure Container Apps es una excepción temporal autorizada al plan anterior de Foundry Publish. Se recopilará feedback interno; publicación en Linktree pendiente de decisión independiente.
+
+[Rollout record](https://github.com/angie86-cmd/smid-compass-migration/blob/4eb0c9bb3784d98bd98dad1c672f3b7948e5f887/modernization/internal-pilot-webchat/README.md) · [PO acceptance record](https://github.com/angie86-cmd/smid-compass-migration/blob/fa60d97b172062cf0f4bb9fee3f60b2b5cd93706/docs/validation/mvp/uat/consolidated-iterations-1-2.md)
+
+
 Objetivo: validar la migración con pruebas básicas de usuario, construir un MVP con requisitos y pruebas en GitHub y abrir un piloto pequeño desde el Linktree de SMID. La evolución del piloto informará la futura integración en [savemyidentity.org](https://savemyidentity.org/).
 
 ## 1. Primero · Pruebas de usuario en DEV
