@@ -1,5 +1,14 @@
 # SMID Compass MVP implementation plan
 
+## Milestone update / Actualización — 2026-12-15
+
+Internal DEV pilot rollout completed and approved with hosted v42 and web revision pilot-v3. The PO closed December development; formal iteration 1/2 acceptance remains pending (round 7: 14 PASS, 1 FAIL, 3 NOT RUN). January 2027 work: internal feedback, D-47, remaining UAT, latency, permissions, retention and Terraform reconciliation. No public release authorized.
+
+Piloto interno DEV aprobado con v42 y pilot-v3. Ciclo de diciembre cerrado; aceptación formal de las iteraciones 1/2 pendiente. En enero: feedback, D-47, UAT pendiente, latencia, permisos, retención y reconciliación Terraform.
+
+[PO decision](https://github.com/angie86-cmd/smid-compass-migration/blob/fa60d97b172062cf0f4bb9fee3f60b2b5cd93706/docs/validation/mvp/uat/consolidated-iterations-1-2.md) · [Rollout evidence](https://github.com/angie86-cmd/smid-compass-migration/blob/4eb0c9bb3784d98bd98dad1c672f3b7948e5f887/modernization/internal-pilot-webchat/README.md)
+
+
 > **Working note:** We use AI-assisted agile development. Because this is an MVP, each sprint lasts at most two days. Track each sprint as **Not completed** or **Completed**.
 
 Use the [MVP specification](../specs/mvp/requirements.md) as the source of truth. Implement and verify one end-to-end flow at a time. Link changes and evidence to the applicable requirement IDs.
