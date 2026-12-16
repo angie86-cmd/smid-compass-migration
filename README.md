@@ -4,18 +4,18 @@
 
 **SMID Compass — AI Guidance for Identity & Opportunity** is a multilingual generative AI initiative developed for [Save My Identity (SMID)](https://savemyidentity.org/), a nonprofit organization supporting the Venezuelan migrant community. It addresses a practical social challenge: during periods of crisis, demand for migration and identity-related guidance increases rapidly, while reliable information is dispersed across multiple sources and volunteer capacity is limited. The solution aims to improve digital inclusion, provide accessible guidance around the clock, reduce repetitive inquiries and preserve institutional knowledge.
 
-Built on **Microsoft Foundry and Microsoft Agent Framework**, SMID Compass uses a specialized multi-agent architecture that classifies requests, routes them to domain-specific agents, retrieves information from curated documents through Retrieval-Augmented Generation (RAG), consults official sources through controlled web search when needed, and applies safety validation before delivering user-facing responses. Its initial scope covers Venezuelan passport procedures, identity-related migration guidance and SMID workshops in Spanish, German, English and French. Privacy-by-design, session isolation, AI guardrails, human oversight and GDPR and EU AI Act requirements are integral to the design. The assistant provides information; it does not make migration decisions or replace official authorities or qualified human support.
+Built on **Microsoft Foundry and Microsoft Agent Framework**, SMID Compass uses a specialized multi-agent architecture that classifies requests, routes them to domain-specific agents, retrieves information from curated documents through Retrieval-Augmented Generation (RAG), consults official sources through controlled web search when needed, and applies safety validation before delivering user-facing responses. Its initial scope covers Venezuelan passport procedures, identity-related migration guidance and SMID workshops in Spanish, German, English and French. Privacy-by-design, session isolation, AI guardrails, human oversight and GDPR and EU AI Act requirements are integral to the design.
 
-The project combines AI product development, cloud architecture, responsible AI, automated testing, requirements traceability and sustainable nonprofit operations. Its Social Return on Investment (SROI) business case projects **over 200 volunteer hours potentially freed per year** in a web-pilot adoption scenario; this is an estimate, not a measured operational result. The functional solution has been migrated and modernized in the nonprofit Azure DEV environment. A technical GO for a controlled internal web pilot was recorded on December 15, 2026; this does not constitute formal MVP acceptance or public production release approval.
+The project combines AI product development, cloud architecture, responsible AI, automated testing, requirements traceability and sustainable nonprofit operations. Its Social Return on Investment (SROI) business case projects **over 200 volunteer hours potentially freed per year** in a web-pilot adoption scenario. The functional solution has been migrated and modernized in the nonprofit Azure DEV environment. The internal pilot rollout began in December 2026.
 
 <details>
 <summary>Resumen en español</summary>
 
 **SMID Compass — AI Guidance for Identity & Opportunity** es una iniciativa multilingüe de IA generativa de Save My Identity (SMID) para facilitar el acceso a orientación confiable sobre migración, identidad, pasaportes venezolanos y talleres de la organización. Busca mejorar la inclusión digital, preservar el conocimiento institucional, reducir consultas repetitivas y ampliar la capacidad del voluntariado, especialmente durante situaciones de crisis.
 
-La solución utiliza Microsoft Foundry y Microsoft Agent Framework, una arquitectura multiagente especializada, RAG sobre documentación curada, búsqueda web controlada, validación de seguridad, aislamiento de sesiones y privacidad desde el diseño. Integra requisitos del RGPD y del Reglamento de IA de la UE, supervisión humana, pruebas automatizadas y trazabilidad. Ofrece orientación en español, alemán, inglés y francés, sin sustituir a las autoridades competentes ni al apoyo humano cualificado.
+La solución utiliza Microsoft Foundry y Microsoft Agent Framework, una arquitectura multiagente especializada, RAG sobre documentación curada, búsqueda web controlada, validación de seguridad, aislamiento de sesiones y privacidad desde el diseño. Integra requisitos del RGPD y del Reglamento de IA de la UE, supervisión humana, pruebas automatizadas y trazabilidad. Ofrece orientación en español, alemán, inglés y francés.
 
-El caso de negocio de retorno social (SROI) estima un potencial ahorro de más de 200 horas de voluntariado al año en un escenario de piloto web; no es un resultado operativo medido. La solución funcional está migrada y modernizada en Azure DEV de la organización. El 15 de diciembre de 2026 se registró el GO técnico para un piloto web interno controlado, sin que esto implique la aceptación formal del MVP ni la autorización de producción pública.
+El caso de negocio de retorno social (SROI) estima un potencial ahorro de más de 200 horas de voluntariado al año en un escenario de piloto web. La solución funcional está migrada y modernizada en Azure DEV de la organización. El rollout del piloto interno comenzó en diciembre de 2026.
 
 </details>
 
@@ -26,54 +26,65 @@ This repository documents the migration and modernization of SMID Compass from a
 1. Preserve an immutable source snapshot of the original Microsoft Foundry implementation.
 2. Build and document a reproducible target environment for the nonprofit tenant using Infrastructure as Code.
 
-## Current project status / Estado actual — 2026-12-10
+## Current project status / Estado actual — 2026-12-16
 
-The nonprofit migration and Microsoft Agent Framework modernization are implemented in Azure DEV. MVP iterations 1 and 2 remain **Not completed — pending corrections and formal PO acceptance**. Integration into main (PR #3) is not production release approval.
+**Internal pilot rollout: ACTIVE / GO (2026-12-15).** Migration to the nonprofit Azure tenant and Microsoft Agent Framework modernization are complete in DEV. The functional pilot was presented at the SMID General Assembly on December 15. December development is closed; the next phase focuses on internal feedback and January 2027 improvements.
 
 | Item | Current status |
 |---|---|
-| DEV candidate | Framework v24, GPT-6.1-terra (2026-10-26), Global Standard |
-| Rollback baseline | Framework v23, GPT-4.1-mini (2025-04-14) |
+| Nonprofit migration and parity | Complete; validated |
+| Active DEV pilot | Hosted Agent v42, GPT-6.1-terra (2026-10-26), Global Standard |
+| Web deployment | Azure Container Apps, revision `smid-compass-chat-dev--pilot-v3`; delivery commit `4eb0c9b` |
+| Access | Direct HTTPS chat without a Microsoft account; distribution limited to internal SMID participants |
+| Rollout verification | PASS: direct access, v42 response, session isolation (previous accepted backend evidence), content-free application log checks, branded responsive UI and new conversation |
+| Rollback | Web pilot-v2; v41 hosted-agent rollback; historical GPT-4.1-mini baseline v23 |
 | Embeddings | text-embedding-3-small, unchanged |
 | Languages | Spanish, German, English, French |
-| Capabilities | Passport and workshop guidance, File Search, controlled Web Search, bounded conversational memory, privacy guards and safety review |
-| v23 technical baseline | 33 unit PASS; DEV 75 PASS, 0 FAIL, 1 PARTIAL (TC-I1-40, alternative evidence TC-I1-68 accepted) |
-| v24 PO UAT | 7 PASS, 8 FAIL; formal acceptance pending |
-| PROD / public pilot | Pending acceptance, deployment and verification of anonymous public chat access |
+| Capabilities | Passport and workshop guidance, RAG/File Search, controlled Web Search, bounded conversational memory, privacy guards and safety review |
+| Latest consolidated PO UAT | Round 7, v42: 14 PASS, 1 FAIL, 3 NOT RUN across 18 steps |
+| MVP iterations 1 and 2 | Conditional acceptance for internal pilot only; formal acceptance remains pending |
+| PROD / public rollout | Separate release decision pending; Linktree not activated |
+
+The internal pilot is a controlled DEV deployment, not a public production release. The latest implementation and evidence remain in their respective development branches; this README records the deployed state without merging code.
 
 ### Current DEV agents / Agentes actuales
 
-The Microsoft Agent Framework v24 orchestrates the following six prompt agents, pinned to their GPT-6.1-terra versions:
+The deployed Microsoft Agent Framework v42 orchestrates six specialized prompt agents, pinned to their GPT-6.1-terra versions:
 
 | Agent | Version | Responsibility |
 |---|---:|---|
-| SMID-RouterAgent | 8 | Intent classification and routing |
-| SMID-PassGuide | 19 | Venezuelan passport guidance using File Search |
-| SMID-WorkshopGuide | 9 | SMID workshop guidance using File Search |
-| SMID-WebAgent | 3 | Controlled Web Search for current information and official sources |
-| SMID-SafetyAgent | 14 | Safety review and response protection |
+| SMID-RouterAgent | 12 | Intent classification and routing |
+| SMID-PassGuide | 29 | Venezuelan passport guidance using File Search |
+| SMID-WorkshopGuide | 13 | SMID workshop guidance using File Search |
+| SMID-WebAgent | 7 | Controlled Web Search for current information and official sources |
+| SMID-SafetyAgent | 15 | Safety review and response protection |
 | OutOfScopeAgent | 9 | Out-of-scope requests |
 
-`smid-compass-agent-framework` v24 is the orchestrator. The legacy `smid-compass-agent` prototype is not part of this active flow. Web Search is restricted to SMID-WebAgent.
-
-Source of version pins: [framework configuration](modernization/agent-framework/src/smid_compass/config.py). The historical source inventory below is preserved separately.
+`smid-compass-agent-framework` v42 is the deployed orchestrator. Web Search is restricted to SMID-WebAgent. The historical source inventory below is preserved separately.
 
 ### Model decision / Decisión de modelo
 
-GPT-6.1-terra is the selected DEV candidate because Foundry catalog indicators suggest better quality, safety and throughput with lower estimated model cost than GPT-4.1-mini. Actual savings and security improvements must be validated on SMID workloads. The previous model remains available for rollback.
+GPT-6.1-terra is the selected DEV model. The evaluation compares model quality, safety, throughput and estimated cost; operational savings remain subject to workload measurement. The Terra deployment was imported into DEV Terraform state on December 11 (follow-up plan: No changes); the previous model remains available as a historical rollback baseline. Billing references use official Microsoft Azure rates.
 
-See [Model Evaluation](docs/architecture/model-evaluation.md) for the comparison with GPT-6.2-astra, observed token consumption, Azure service costs, nonprofit credit and cost projections. Terraform reconciliation and comparable automated regression for Terra remain pending.
+See [Model Evaluation](docs/architecture/model-evaluation.md) and the [latest technical results](https://github.com/angie86-cmd/smid-compass-migration/blob/fa60d97b172062cf0f4bb9fee3f60b2b5cd93706/docs/validation/mvp/testing/iteration-1/results.md).
 
-### Next steps / Próximos pasos
+### Next steps / Próximos pasos — January 2027
 
-Correct UAT findings on official passport pricing, consular location, workshop wording, crisis guidance and conversational context. Revalidate security, privacy and functionality with Terra, then repeat affected UAT cases. D-6 latency remains open. Obtain explicit PO acceptance before PROD deployment and public pilot; verify public access without Microsoft accounts or manual credential renewal. Target: before the General Assembly on 2026-12-15, subject to acceptance.
+- Collect internal pilot feedback and monitor consumption, response quality and latency.
+- Review D-47 (privacy-notice consistency, R7-01.2), complete outstanding UAT and regressions, and prioritize latency improvements (D-6/D-41).
+- Review pilot permissions, retention, sustainable consumption controls and Terraform reconciliation before the next apply.
+- Prepare formal MVP acceptance and a separate public rollout decision after reviewing pilot evidence.
 
-- [Consolidated UAT results](docs/validation/mvp/uat/consolidated-iterations-1-2.md)
+### Project documentation / Documentación del proyecto
+
+- [Latest internal pilot rollout and technical evidence](https://github.com/angie86-cmd/smid-compass-migration/blob/4eb0c9bb3784d98bd98dad1c672f3b7948e5f887/modernization/internal-pilot-webchat/README.md)
+- [Consolidated UAT and Product Owner decision, December 15](https://github.com/angie86-cmd/smid-compass-migration/blob/fa60d97b172062cf0f4bb9fee3f60b2b5cd93706/docs/validation/mvp/uat/consolidated-iterations-1-2.md)
+- [Latest technical test results](https://github.com/angie86-cmd/smid-compass-migration/blob/fa60d97b172062cf0f4bb9fee3f60b2b5cd93706/docs/validation/mvp/testing/iteration-1/results.md)
 - [MVP implementation plan](docs/plans/compass-mvp-implementation.md)
 - [Testing strategy](docs/validation/testing-strategy.md)
 - [Release readiness](docs/validation/mvp/release-readiness.md)
 
-**ES:** La migración y modernización están implementadas en DEV. GPT-6.1-terra es el candidato actual; GPT-4.1-mini se conserva como baseline. Las iteraciones 1 y 2 siguen pendientes de correcciones, regresión y aceptación formal. La integración en main no autoriza PROD. El acceso público anónimo debe verificarse antes del piloto. El análisis económico y sus limitaciones están en [Model Evaluation](docs/architecture/model-evaluation.md).
+**ES:** Migración y modernización completadas en Azure DEV. Piloto interno activo desde el 15 de diciembre de 2026, con v42 y GPT-6.1-terra. Pruebas de rollout aprobadas y presentación en la Asamblea General realizada. El desarrollo de diciembre queda cerrado; en enero de 2027 se revisarán el feedback, la latencia, las pruebas pendientes, los permisos, la retención y la reconciliación Terraform. La aceptación definitiva del MVP y el lanzamiento público se gestionan por separado.
 
 ## Source architecture (historical snapshot)
 
