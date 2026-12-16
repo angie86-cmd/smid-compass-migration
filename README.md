@@ -19,14 +19,49 @@ El caso de negocio de retorno social (SROI) estima un potencial ahorro de más d
 
 </details>
 
-## Repository purpose
+## Repository Purpose
 
-This repository documents the migration and modernization of SMID Compass from a private Azure tenant to the Save My Identity nonprofit Azure tenant. It serves two purposes:
+This repository documents the end-to-end transition of SMID Compass from its original private Azure tenant into an institutionally governed, reproducible solution within Save My Identity's nonprofit Azure environment.
 
-1. Preserve an immutable source snapshot of the original Microsoft Foundry implementation.
-2. Build and document a reproducible target environment for the nonprofit tenant using Infrastructure as Code.
+It covers the preservation of the original implementation, cross-tenant cloud migration, application and knowledge reconstruction, modernization of agent orchestration, product engineering and validation, and controlled rollout. The repository provides a version-controlled record of architectural decisions, requirements, infrastructure, deployment artifacts and acceptance evidence.
 
-## Current project status / Estado actual — 2026-12-16
+## Migration and Modernization Strategy
+
+### Strategic Objectives
+
+The migration was undertaken to transfer SMID Compass from a privately managed Azure environment into Save My Identity's nonprofit tenant, establishing institutional ownership, sustainable operating costs, controlled access and a maintainable technology foundation. The objective was not simply to relocate resources, but to enable the nonprofit to operate, govern and progressively extend its own AI platform.
+
+The strategy addressed four priorities: **business continuity**, by preserving a working reference implementation; **risk reduction**, by separating tenant migration from functional modernization; **operational sustainability**, through nonprofit cloud resources, Infrastructure as Code and cost controls; and **controlled delivery**, through evidence-based validation and staged rollout decisions.
+
+### Migration Approach and Architectural Decisions
+
+A **parity-first, rebuild-and-validate approach** was selected instead of combining the tenant transfer with a redesign. Azure identities, resource identifiers and agent-service references are tenant-specific, so the target environment was reconstructed using new identities, resource mappings and least-privilege access controls. The original implementation was retained as an immutable reference while the target environment was established independently.
+
+Infrastructure was provisioned declaratively with Terraform, using AzureRM and AzAPI where appropriate. Application-layer resources, including knowledge files, vector stores, agent definitions and workflow configurations, were restored through version-controlled manifests and supported service interfaces. This separation made the infrastructure reproducible without forcing application artifacts into unsuitable provisioning mechanisms.
+
+Functional parity was established before modernization began. This created a validated reference against which subsequent architecture, safety, retrieval and conversational changes could be evaluated independently. The modernization phase then addressed the transition from Foundry declarative workflows to Microsoft Agent Framework and introduced the capabilities required for the operational MVP.
+
+### Execution Framework and Decision Gates
+
+| Workstream | Approach and deliverable | Decision gate / outcome |
+|---|---|---|
+| Source preservation and discovery (Phase 0) | Inventory and preserve the original infrastructure, model deployments, agents, prompts, knowledge mappings, guardrails and workflow definitions. | Immutable source baseline established at `source-snapshot-v1`. |
+| Target architecture and feasibility (Phases 1–2) | Define migration boundaries, assess tenant permissions, service availability, regional support, model versions and quotas. | Target architecture approved; nonprofit preflight passed; Sweden Central selected. |
+| Cloud foundation (Phases 3–4) | Reconstruct the DEV environment with Terraform, including Foundry, model deployments, managed identities, RBAC, observability and budget controls. | Infrastructure deployed and validated before application restoration. |
+| Knowledge and application reconstruction (Phases 5–7) | Re-upload source documents, recreate vector stores, map new resource references, restore agent configurations and reproduce workflow routing. | Knowledge, six source agents and workflow restored; deviations and historical limitations documented. |
+| Functional parity and baseline (Phases 8–9) | Compare restored behavior against the original implementation using controlled end-to-end tests, then freeze the validated configuration. | Six of six parity smoke tests passed on November 13, 2026; modernization can proceed from a validated baseline. |
+| Agent architecture modernization (Phase 11) | Transition orchestration to Microsoft Agent Framework, deploy the Hosted Agent in DEV, introduce controlled Web Search, multilingual context, privacy and safety improvements, and model evaluation. | Modernized DEV architecture deployed; versioned candidates, automated tests and UAT evidence maintained. |
+| Controlled pilot and release progression | Validate the web delivery channel, collect internal user feedback and monitor service behavior before broader exposure. | Internal DEV pilot activated December 15, 2026; public production rollout remains a separate decision. |
+
+### Governance, Risk and Release Management
+
+Migration and modernization are governed through versioned architecture decisions, requirements, acceptance criteria, traceability, automated regression testing and Product Owner review. The validated source and parity baselines, version-pinned deployments and retained rollback options support controlled recovery. Data protection, safety, access management, telemetry and cost controls are assessed as part of operational readiness.
+
+The original migration plan proposed an initial PROD parity pilot (Phase 10) followed by modernization promotion. The executed rollout followed a different sequence: the parity milestone was validated in DEV, modernization proceeded in DEV, and the first operational pilot was deployed internally in DEV on December 15, 2026. Production deployment is therefore a future, independently authorized release gate rather than a completed migration activity.
+
+Detailed planning and evidence: [Migration Plan v1](docs/plans/nonprofit-migration-plan-v1.md) · [Target Migration Architecture v1](docs/architecture/target-migration-architecture-v1.md) · [Nonprofit Preflight](docs/preflight/nonprofit-preflight.md) · [Parity Validation](docs/validation/phase-8-parity-validation.md) · [Agent Framework Modernization](modernization/agent-framework/README.md).
+
+## Current Project Status — December 16, 2026
 
 **Internal pilot rollout: ACTIVE / GO (2026-12-15).** Migration to the nonprofit Azure tenant and Microsoft Agent Framework modernization are complete in DEV. The functional pilot was presented at the SMID General Assembly on December 15. December development is closed; the next phase focuses on internal feedback and January 2027 improvements.
 
@@ -47,7 +82,7 @@ This repository documents the migration and modernization of SMID Compass from a
 
 The internal pilot is a controlled DEV deployment, not a public production release. The latest implementation and evidence remain in their respective development branches; this README records the deployed state without merging code.
 
-### Current DEV agents / Agentes actuales
+### Current DEV Architecture and Agent Responsibilities
 
 The deployed Microsoft Agent Framework v42 orchestrates six specialized prompt agents, pinned to their GPT-6.1-terra versions:
 
@@ -62,20 +97,20 @@ The deployed Microsoft Agent Framework v42 orchestrates six specialized prompt a
 
 `smid-compass-agent-framework` v42 is the deployed orchestrator. Web Search is restricted to SMID-WebAgent. The historical source inventory below is preserved separately.
 
-### Model decision / Decisión de modelo
+### Model Selection and Cost Management
 
 GPT-6.1-terra is the selected DEV model. The evaluation compares model quality, safety, throughput and estimated cost; operational savings remain subject to workload measurement. The Terra deployment was imported into DEV Terraform state on December 11 (follow-up plan: No changes); the previous model remains available as a historical rollback baseline. Billing references use official Microsoft Azure rates.
 
 See [Model Evaluation](docs/architecture/model-evaluation.md) and the [latest technical results](https://github.com/angie86-cmd/smid-compass-migration/blob/fa60d97b172062cf0f4bb9fee3f60b2b5cd93706/docs/validation/mvp/testing/iteration-1/results.md).
 
-### Next steps / Próximos pasos — January 2027
+### Next Steps — January 2027
 
 - Collect internal pilot feedback and monitor consumption, response quality and latency.
 - Review D-47 (privacy-notice consistency, R7-01.2), complete outstanding UAT and regressions, and prioritize latency improvements (D-6/D-41).
 - Review pilot permissions, retention, sustainable consumption controls and Terraform reconciliation before the next apply.
 - Prepare formal MVP acceptance and a separate public rollout decision after reviewing pilot evidence.
 
-### Project documentation / Documentación del proyecto
+### Project Documentation
 
 - [Latest internal pilot rollout and technical evidence](https://github.com/angie86-cmd/smid-compass-migration/blob/4eb0c9bb3784d98bd98dad1c672f3b7948e5f887/modernization/internal-pilot-webchat/README.md)
 - [Consolidated UAT and Product Owner decision, December 15](https://github.com/angie86-cmd/smid-compass-migration/blob/fa60d97b172062cf0f4bb9fee3f60b2b5cd93706/docs/validation/mvp/uat/consolidated-iterations-1-2.md)
@@ -84,9 +119,7 @@ See [Model Evaluation](docs/architecture/model-evaluation.md) and the [latest te
 - [Testing strategy](docs/validation/testing-strategy.md)
 - [Release readiness](docs/validation/mvp/release-readiness.md)
 
-**ES:** Migración y modernización completadas en Azure DEV. Piloto interno activo desde el 15 de diciembre de 2026, con v42 y GPT-6.1-terra. Pruebas de rollout aprobadas y presentación en la Asamblea General realizada. El desarrollo de diciembre queda cerrado; en enero de 2027 se revisarán el feedback, la latencia, las pruebas pendientes, los permisos, la retención y la reconciliación Terraform. La aceptación definitiva del MVP y el lanzamiento público se gestionan por separado.
-
-## Source architecture (historical snapshot)
+## Source Architecture (Historical Snapshot)
 
 Historical source components:
 
@@ -129,24 +162,7 @@ Knowledge/Data:
 - No Fine-tuning configured
 - No Evaluations requiring migration identified
 
-## Migration principle
-
-The private tenant will remain untouched until the nonprofit development environment has been recreated and validated.
-
-The migration strategy is:
-
-Source inventory
-→ Source configuration backup
-→ Terraform target architecture
-→ Nonprofit DEV deployment
-→ Agent/data recreation
-→ Workflow modernization
-→ Testing and validation
-→ Production deployment
-
-Do not assume source resource IDs, endpoints, client IDs, principal IDs, agent GUIDs, blueprint IDs or API keys can be reused in the target tenant.
-
-## Historical migration status (parity milestone)
+## Historical Migration Milestone — November 2026
 
 Historical status refresh: **2026-11-13**
 
@@ -168,7 +184,7 @@ Application-layer restoration status:
 - Phase 8 parity validation: **COMPLETE — PARITY SMOKE TEST PASSED** — see [docs/validation/phase-8-parity-validation.md](docs/validation/phase-8-parity-validation.md)
 - Phase 9 baseline freeze: **COMPLETE (documentation)** — nonprofit parity baseline validated; Git tag `nonprofit-parity-v1` to be created manually
 
-## Historical migration status overview
+### Phase Completion and Technical Evidence
 
 - Phase 0 — Source preservation: **COMPLETE**
 - Phase 1 — Target architecture: **COMPLETE**
@@ -185,11 +201,7 @@ The migration-to-parity milestone is complete. At the November parity milestone,
 
 Historical phase at 2026-11-13: **Parity baseline freeze; modernization was the next engineering phase**.
 
-Strategy: migrate → validate parity → modernize
-
-Work resumed on **2026-11-04** after a pause of approximately one month.
-
-Phase 4 infrastructure validation is now complete. Validation confirmed:
+Phase 4 infrastructure validation was completed in November 2026. Validation confirmed:
 - correct nonprofit tenant and subscription context
 - `gpt-4.1-mini` deployment: version `2025-04-14`, GlobalStandard, capacity 50
 - `text-embedding-3-small` deployment: version `1`, GlobalStandard, capacity 120
@@ -232,11 +244,11 @@ Phase 8 completed on **2026-11-13**. A migration parity smoke validation — not
 
 Phase 9 completed (documentation) on **2026-11-13**: the source-parity migration is reconstructed, end-to-end parity smoke validation passed, validation evidence is stored in the repository, and this repository state represents the validated nonprofit parity baseline. The Git tag `nonprofit-parity-v1` marking this baseline is to be created manually (not created by this update).
 
-Historical next objective (2026-11-13): begin **Modernization v2 — Microsoft Agent Framework migration in DEV**. For the current objective, see the project status above.
+At the November 13 parity milestone, Modernization v2 was the next engineering objective. The deployed modernization and internal pilot are recorded in the current project status above.
 
 See [docs/architecture/target-migration-architecture-v1.md](docs/architecture/target-migration-architecture-v1.md), [docs/plans/nonprofit-migration-plan-v1.md](docs/plans/nonprofit-migration-plan-v1.md), [target/migration/README.md](target/migration/README.md), and [docs/preflight/nonprofit-preflight.md](docs/preflight/nonprofit-preflight.md).
 
-## Repository rules
+## Repository Rules
 
 Files under source/ represent the original tenant and should not be edited to make them suitable for the target environment.
 
