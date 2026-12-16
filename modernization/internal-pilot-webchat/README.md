@@ -1,12 +1,12 @@
-# DEV web pilot / Piloto web DEV
+# DEV Web Pilot
 
 Status / Estado: **GO for the technical DEV pilot / GO tecnico para el piloto DEV**, 15.12.2026. The four integration checks remain the accepted baseline; assembly UI verification is recorded separately below. This is not UAT or a broader release acceptance. La integracion aprobada se mantiene; la verificacion visual de Asamblea se documenta por separado. No es UAT ni aceptacion general de release.
 
-## Approved scope / Alcance aprobado
+## Approved Scope
 
 PO approved direct access without HTTP Basic, passwords or Microsoft accounts, the minimal DEV RBAC extension, and rebuilding only the web image. This supersedes the earlier requirement for restricted member credentials and is a temporary exception to the Foundry Publish architecture. El acceso directo sin credenciales y la ampliacion RBAC DEV estan aprobados expresamente; sustituyen el requisito anterior. No agent code, prompts, versions, framework, PROD, DNS, certificates or Linktree changed.
 
-## Runtime / Ejecucion
+## Runtime
 
 - URL: https://compass-dev.savemyidentity.org
 - Web image / imagen web: `smidcompassdeva5bc33.azurecr.io/smid-compass-chat:pilot-v3`.
@@ -16,7 +16,7 @@ PO approved direct access without HTTP Basic, passwords or Microsoft accounts, t
 - Resources unchanged / recursos iguales: 0.25 vCPU, 0.5 GiB; min/max replicas 1/1; ingress port 8080. Existing HTTPS certificate and domain unchanged.
 - System Managed Identity: `c6dbe979-19b9-41b9-9ec4-6771a83b27d3`; registry pull uses this identity and `AcrPull`, without ACR administrator credentials.
 
-## Access, isolation and privacy / Acceso, aislamiento y privacidad
+## Access, Isolation and Privacy
 
 Open the URL directly. No username, password or Microsoft account. Do not publish to Linktree yet. Abrir directamente el enlace, sin credenciales. No publicar todavia en Linktree.
 
@@ -28,7 +28,7 @@ Cookies are Secure, HttpOnly, SameSite Strict, with a four-hour session lifetime
 
 Access logging and Python logging are disabled; no web telemetry exporter is configured. SQLite stores only quota counts, time buckets and opaque identifiers; no IP addresses, prompts or answers. Browser identity/session references are in signed cookies. The old `member-hashes` secret is unused by pilot-v2 and pilot-v3 and retained only for old-revision rollback; it is not referenced by the new revision. Earlier credential files are obsolete and must not be distributed. No data-deletion claim is made.
 
-## Abuse and consumption controls / Limites de abuso y consumo
+## Abuse and Consumption Controls
 
 Single worker and one replica are required for these controls:
 
@@ -44,7 +44,7 @@ Counters use atomic SQLite transactions at `/tmp/smid-pilot-limits.sqlite`; fail
 
 Las cuotas globales siguen aplicando aunque se borren las cookies. Las cuotas se reinician al sustituir la replica; no constituyen un tope economico absoluto. Mantener una sola replica. No se ejecutaron campanas adicionales.
 
-## RBAC extension / Ampliacion RBAC
+## RBAC Extension
 
 Existing role `SMID DEV internal pilot chat`, ID `d1f99e43-6b4f-486f-9a8d-0f820fdd359c`, retains its single assignment to the web Managed Identity at:
 
@@ -59,7 +59,7 @@ No new assignments, wildcard, ARM management actions, Owner, Contributor or Foun
 
 La PO acepta temporalmente el riesgo de escritura de agentes en este proyecto DEV. La aplicacion no modifica agentes. Revision y posible reduccion obligatorias en enero.
 
-## Approved verification / Verificacion aprobada
+## Approved Verification
 
 | Case / Caso | Result / Resultado |
 |---|---|
@@ -72,7 +72,7 @@ Only four cases run through the existing runner: `tests/mvp/run_mvp_tests.py --t
 
 No UAT, agent regression campaign or full unit-suite repeat. The local msgspec DLL issue is documented separately in [MSGSPEC-LOCAL-BLOCKER.md](MSGSPEC-LOCAL-BLOCKER.md), and does not explain the Foundry 403. No se repitio la suite unitaria completa por instruccion expresa de la PO.
 
-## Rollback and Terraform / Reversion y Terraform
+## Rollback and Terraform
 
 Previous functional revision `pilot-v2` is retained. [rollback.ps1](rollback.ps1) now defaults to restoring its exact template/image and port 8080 in a new revision, preserving domain/certificate and current secrets. Optionally select Hello World `o8wcwk5` to withdraw the chat. It has not been executed. It does not remove identity, roles, secrets or Foundry conversations.
 
@@ -80,16 +80,16 @@ La reversion por defecto restaura el piloto funcional v2; Hello World sigue disp
 
 Reconcile before the next Terraform apply: system identity; ACR system-identity registry entry; AcrPull; project custom role assignment and its two added DataActions; session-secret reference; current pilot-v3 image digest/revision suffix and prior removal of MEMBER_HASHES env reference; port 8080; replica scale 1/1. No Terraform apply executed. Reconciliar estos cambios antes del proximo apply.
 
-## January / Enero
+## January 2027
 
 Observed latency remains a January item; no performance optimization was attempted. La latencia queda pendiente para enero. Review and reduce `agents/write` if the platform offers a narrower session API/permission; review all inherited pilot permissions, including obsolete invoke/session permissions. Define end date, operator ownership, sustainable bot/consumption controls, budget alerts and storage retention/revocation. Reconcile Terraform and handle the local msgspec workstation issue separately. Revisar privilegios, limites, presupuesto, retencion y retirada del piloto; no dar por resuelto el problema local de DLL.
 
-## Attribution / Atribucion
+## Attribution
 
 Microsoft React chat components reused from [Azure sample](https://github.com/Azure-Samples/get-started-with-ai-agents), commit `abf8f3dabb2c30c004e9851dde0dc10f98aee6b3`. MIT license retained in [LICENSE.microsoft](LICENSE.microsoft). The reused UI components have only the requested logo, Spanish labels, processing indicator and styling adjustments; App.tsx connects them to the unchanged adapter. No sample infrastructure or agent backend is deployed.
 
 
-## Assembly UI update / Interfaz de Asamblea (15.12.2026)
+## General Assembly UI Update — December 15, 2026
 
 Original [SMID_Logo.jpg](../../docs/public/logo/SMID_Logo.jpg) is committed in its supplied location and copied byte-for-byte to `frontend/public/assets/SMID_Logo.jpg`. SHA256: `30dd201d9a3208758864d966316141dfd4e59d9ce1c168a4b28843dfcaf5904e`. No crop, redesign or aspect-ratio change. The same asset is used by header and assistant avatar; the obsolete template-images path causing the broken icon was replaced. Logo original incluido sin alteraciones, tanto en encabezado como en avatar.
 
