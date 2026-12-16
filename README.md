@@ -1,11 +1,30 @@
 # SMID Compass Migration
 
-SMID Compass is a Microsoft Foundry multi-agent solution being migrated from a private Azure tenant to the Save My Identity nonprofit Azure tenant.
+## Abstract
 
-This repository serves two purposes:
+**SMID Compass — AI Guidance for Identity & Opportunity** is a multilingual generative AI initiative developed for [Save My Identity (SMID)](https://savemyidentity.org/), a nonprofit organization supporting the Venezuelan migrant community. It addresses a practical social challenge: during periods of crisis, demand for migration and identity-related guidance increases rapidly, while reliable information is dispersed across multiple sources and volunteer capacity is limited. The solution aims to improve digital inclusion, provide accessible guidance around the clock, reduce repetitive inquiries and preserve institutional knowledge.
 
-1. Preserve an immutable source snapshot of the existing Microsoft Foundry implementation.
-2. Build a reproducible target environment for the nonprofit tenant using Infrastructure as Code.
+Built on **Microsoft Foundry and Microsoft Agent Framework**, SMID Compass uses a specialized multi-agent architecture that classifies requests, routes them to domain-specific agents, retrieves information from curated documents through Retrieval-Augmented Generation (RAG), consults official sources through controlled web search when needed, and applies safety validation before delivering user-facing responses. Its initial scope covers Venezuelan passport procedures, identity-related migration guidance and SMID workshops in Spanish, German, English and French. Privacy-by-design, session isolation, AI guardrails, human oversight and GDPR and EU AI Act requirements are integral to the design. The assistant provides information; it does not make migration decisions or replace official authorities or qualified human support.
+
+The project combines AI product development, cloud architecture, responsible AI, automated testing, requirements traceability and sustainable nonprofit operations. Its Social Return on Investment (SROI) business case projects **over 200 volunteer hours potentially freed per year** in a web-pilot adoption scenario; this is an estimate, not a measured operational result. The functional solution has been migrated and modernized in the nonprofit Azure DEV environment. A technical GO for a controlled internal web pilot was recorded on December 15, 2026; this does not constitute formal MVP acceptance or public production release approval.
+
+<details>
+<summary>Resumen en español</summary>
+
+**SMID Compass — AI Guidance for Identity & Opportunity** es una iniciativa multilingüe de IA generativa de Save My Identity (SMID) para facilitar el acceso a orientación confiable sobre migración, identidad, pasaportes venezolanos y talleres de la organización. Busca mejorar la inclusión digital, preservar el conocimiento institucional, reducir consultas repetitivas y ampliar la capacidad del voluntariado, especialmente durante situaciones de crisis.
+
+La solución utiliza Microsoft Foundry y Microsoft Agent Framework, una arquitectura multiagente especializada, RAG sobre documentación curada, búsqueda web controlada, validación de seguridad, aislamiento de sesiones y privacidad desde el diseño. Integra requisitos del RGPD y del Reglamento de IA de la UE, supervisión humana, pruebas automatizadas y trazabilidad. Ofrece orientación en español, alemán, inglés y francés, sin sustituir a las autoridades competentes ni al apoyo humano cualificado.
+
+El caso de negocio de retorno social (SROI) estima un potencial ahorro de más de 200 horas de voluntariado al año en un escenario de piloto web; no es un resultado operativo medido. La solución funcional está migrada y modernizada en Azure DEV de la organización. El 15 de diciembre de 2026 se registró el GO técnico para un piloto web interno controlado, sin que esto implique la aceptación formal del MVP ni la autorización de producción pública.
+
+</details>
+
+## Repository purpose
+
+This repository documents the migration and modernization of SMID Compass from a private Azure tenant to the Save My Identity nonprofit Azure tenant. It serves two purposes:
+
+1. Preserve an immutable source snapshot of the original Microsoft Foundry implementation.
+2. Build and document a reproducible target environment for the nonprofit tenant using Infrastructure as Code.
 
 ## Current project status / Estado actual — 2026-12-10
 
