@@ -1,6 +1,14 @@
 # MVP release readiness / Preparación del lanzamiento del MVP
 
-**Current decision / Decisión actual: NO-GO.** Acceptance review pending. / Revisión de aceptación pendiente.
+**Current decision / Decisión actual — 2026-12-15:** GO for internal DEV pilot; public production release remains NO-GO pending formal acceptance. / GO para piloto interno en DEV; lanzamiento público pendiente de aceptación formal.
+
+Hosted v42 (GPT-6.1-terra), web revision pilot-v3, rollout checks completed. Round 7 UAT: 14 PASS, 1 FAIL, 3 NOT RUN; D-47 remains open. December development closed; January 2027 review covers pilot feedback, latency, pending tests, permissions, retention and Terraform reconciliation.
+
+Versión v42, revisión web pilot-v3; pruebas de rollout completadas. UAT ronda 7: 14 PASS, 1 FAIL, 3 NOT RUN; D-47 abierto. Revisión en enero de 2027.
+
+[PO decision and rollout acceptance](https://github.com/angie86-cmd/smid-compass-migration/blob/fa60d97b172062cf0f4bb9fee3f60b2b5cd93706/docs/validation/mvp/uat/consolidated-iterations-1-2.md) · [Technical pilot evidence](https://github.com/angie86-cmd/smid-compass-migration/blob/4eb0c9bb3784d98bd98dad1c672f3b7948e5f887/modernization/internal-pilot-webchat/README.md)
+
+The approved web pilot is a temporary DEV exception to the earlier Foundry Publish plan. The public release gate and historical checks below remain applicable to the future public-release decision, subject to architecture review. / El piloto web es una excepción temporal en DEV al plan anterior de Foundry Publish. Las condiciones de lanzamiento público siguen pendientes de revisión.
 
 Test flow and gates / Flujo de pruebas: [testing-strategy.md](../testing-strategy.md).
 
