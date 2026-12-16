@@ -2,7 +2,7 @@
 
 This directory holds planning, specifications, and validation documentation for SMID Compass.
 
-## Current milestone / Hito actual — December 2026
+## Current Milestone — December 2026
 
 **Internal pilot rollout: GO, activated December 15, 2026.** Azure DEV hosted v42 and web revision pilot-v3. December development is closed; January 2027 focuses on feedback, outstanding UAT, latency, permissions, retention and Terraform reconciliation.
 
