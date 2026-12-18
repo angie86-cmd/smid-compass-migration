@@ -27,9 +27,50 @@ It covers the preservation of the original implementation, cross-tenant cloud mi
 
 ## AI Product Strategy
 
-The original July 2026 business case established the product vision, community needs, strategic positioning and a sustainable nonprofit operating model. The product strategy connects customer value, AI economics, architecture, validation, adoption and responsible AI with the ongoing internal pilot.
+The product strategy for SMID Compass was established in July 2026 through a business case combining community needs, market insights, technology assessment, financial sustainability and social impact.
 
-Read the full [SMID Compass — AI Product Strategy](docs/product/ai_product_strategy.md) (English and Spanish).
+The strategy connects six key dimensions:
+
+| Strategic dimension | Approach |
+|---|---|
+| Customer Value | Address recurring community needs and improve access to reliable information through a specialized AI service. |
+| Product Positioning | Focus on domain-specific knowledge, multilingual accessibility and curated information sources. |
+| Business Viability | Evaluate adoption scenarios, operating costs, cloud funding opportunities and social return on investment. |
+| AI Economics & Architecture | Balance response quality, model capabilities, latency, resource consumption and cost-to-serve. |
+| Product Adoption | Introduce the product through an internal pilot, user feedback, iterative improvements and a controlled public rollout. |
+| Responsible AI | Integrate privacy, security, safety, human oversight and regulatory requirements throughout the product lifecycle. |
+
+The initial product scope prioritizes two core use cases: Venezuelan passport and identity-related guidance, and access to SMID workshops and digital education.
+
+During the business case analysis, Microsoft Foundry on Azure was selected based on a comparative evaluation of technical capabilities, operating costs, maintainability and governance across cloud platforms and open-source alternatives.
+
+The **USD 2,000 annual Microsoft Azure nonprofit credit grant** serves as the reference funding amount for the social return scenarios. The web-pilot scenario estimates 210 volunteer hours potentially freed and €4,192 in annual social value. The strategy evaluates adoption, AI resource consumption and the social value generated relative to the available funding.
+
+Read the full [SMID Compass — AI Product Strategy](docs/product/ai_product_strategy.md) for the adoption scenarios, SROI model, business case assumptions and product success metrics (English and Spanish).
+
+<details>
+<summary>Estrategia de producto de IA — Resumen en español</summary>
+
+La estrategia de producto de SMID Compass se estableció en julio de 2026 mediante un caso de negocio que integra las necesidades de la comunidad, el análisis del mercado, la evaluación tecnológica, la sostenibilidad financiera y el impacto social.
+
+| Dimensión estratégica | Enfoque |
+|---|---|
+| Valor para el usuario | Atender las necesidades recurrentes de la comunidad y mejorar el acceso a información confiable mediante un servicio especializado de IA. |
+| Posicionamiento | Conocimiento especializado, accesibilidad multilingüe y fuentes de información seleccionadas. |
+| Viabilidad | Evaluar escenarios de adopción, costes operativos, financiamiento en la nube y retorno social de la inversión. |
+| Economía y arquitectura de IA | Equilibrar la calidad de las respuestas, las capacidades de los modelos, la latencia, el consumo de recursos y el coste del servicio. |
+| Adopción del producto | Introducir el producto mediante un piloto interno, opiniones de usuarios, mejoras iterativas y un despliegue público controlado. |
+| IA responsable | Integrar la privacidad, la seguridad, la supervisión humana y los requisitos regulatorios durante todo el ciclo de vida del producto. |
+
+El alcance inicial prioriza dos casos de uso: orientación sobre pasaportes e identidad venezolana, y acceso a los talleres y la formación digital de SMID.
+
+Durante el análisis del caso de negocio se seleccionó Microsoft Foundry en Azure mediante una evaluación comparativa de las capacidades técnicas, los costes operativos, la mantenibilidad y la gobernanza de plataformas en la nube y alternativas de código abierto.
+
+Los **2.000 USD anuales en créditos de Microsoft Azure para organizaciones sin fines de lucro** son el importe de referencia del financiamiento para los escenarios de retorno social. El escenario de piloto web estima 210 horas de voluntariado potencialmente liberadas y 4.192 € de valor social anual.
+
+Consulta la [estrategia de producto completa](docs/product/ai_product_strategy.md) para conocer los escenarios de adopción, el modelo de SROI, los supuestos del caso de negocio y los indicadores de éxito.
+
+</details>
 
 ## Migration and Modernization Strategy
 
