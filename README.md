@@ -25,6 +25,12 @@ This repository documents the end-to-end transition of SMID Compass from its ori
 
 It covers the preservation of the original implementation, cross-tenant cloud migration, application and knowledge reconstruction, modernization of agent orchestration, product engineering and validation, and controlled rollout. The repository provides a version-controlled record of architectural decisions, requirements, infrastructure, deployment artifacts and acceptance evidence.
 
+## AI Product Strategy
+
+The original July 2026 business case established the product vision, community needs, strategic positioning and a sustainable nonprofit operating model. The product strategy connects customer value, AI economics, architecture, validation, adoption and responsible AI with the ongoing internal pilot.
+
+Read the full [SMID Compass — AI Product Strategy](docs/product/ai_product_strategy.md) (English and Spanish).
+
 ## Migration and Modernization Strategy
 
 ### Strategic Objectives
